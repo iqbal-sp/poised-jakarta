@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Poised Jakarta — Progress Konsep Website & Dashboard</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  :root {
+    --ink: #1c1b19; --mute: #6b6862; --line: #e4e0d8; --soft: #f6f3ee; --accent: #8a7a63;
+    --blue: #2f5fd6; --bluebg: #e8efff; --yel: #fff1b8;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; }
+  h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0; }
+  h2 { font-size: 20pt; letter-spacing: -0.01em; margin-bottom: 4mm; }
+  h3 { font-size: 12.5pt; margin: 6mm 0 2mm; }
+  p { margin: 0 0 3mm; }
+  .eyebrow { font-size: 8pt; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 2mm; }
+  .lead { font-size: 12pt; color: var(--mute); max-width: 150mm; }
+  .muted { color: var(--mute); }
+  .small { font-size: 9pt; }
+  .page { page-break-before: always; }
+  .avoid { page-break-inside: avoid; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+  th { text-align: left; font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); font-weight: 600; border-bottom: 1px solid var(--ink); padding: 2mm 2mm 1.5mm 0; }
+  td { border-bottom: 1px solid var(--line); padding: 2mm 2mm 2mm 0; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; } li { margin-bottom: 1mm; }
+  .card { background: var(--soft); border-radius: 3mm; padding: 5mm 6mm; margin: 3mm 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+  figure { margin: 3mm 0 4mm; page-break-inside: avoid; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 1.5mm; }
+  figcaption { font-size: 8.5pt; color: var(--mute); margin-top: 1.5mm; }
+  .tall img { max-height: 200mm; width: auto; max-width: 100%; margin: 0 auto; }
+  .q { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 600; padding: .6mm 2mm; border-radius: 1mm; }
+  .tag.yel { background: var(--yel); } .tag.blue { background: var(--bluebg); color: var(--blue); border: 1px solid var(--blue); }
+  .tag.gray { background: #ececec; color: #555; }
+  .check li { list-style: none; position: relative; padding-left: 1mm; }
+  .check li::before { content: "☐"; position: absolute; left: -5mm; color: var(--accent); }
+  .num { font-weight: 600; color: var(--accent); }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .brand { font-size: 11pt; letter-spacing: .35em; font-weight: 700; }
+  .cover h1 { font-size: 34pt; letter-spacing: -0.02em; margin: 6mm 0 4mm; font-weight: 600; }
+  .cover .tagline { font-family: Georgia, serif; font-style: italic; font-size: 16pt; color: var(--accent); }
+  .cover .meta { border-top: 1px solid var(--ink); padding-top: 4mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; font-size: 9pt; }
+  .cover .meta b { display: block; font-size: 7.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); font-weight: 600; margin-bottom: 1mm; }
+  .toc { margin-top: 10mm; columns: 2; column-gap: 10mm; font-size: 10pt; }
+  .toc div { break-inside: avoid; padding: 1.2mm 0; border-bottom: 1px solid var(--line); }
+  .sitemap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; margin: 3mm 0 5mm; }
+  .sitemap .box { border: 1px solid var(--ink); border-radius: 2mm; padding: 3mm; font-size: 9pt; }
+  .sitemap .box b { display: block; font-size: 10.5pt; margin-bottom: 1mm; }
+  .sitemap .box.main { grid-column: span 5; background: var(--soft); border-color: var(--line); }
+  .chapters { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; font-size: 9.5pt; }
+  .chapters div { border-bottom: 1px solid var(--line); padding: 1.5mm 0; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="cover">
+  <div>
+    <div class="brand">POISED</div>
+  </div>
+  <div>
+    <div class="eyebrow">Progress Konsep · Wireframe</div>
+    <h1>Website &amp; Dashboard Admin<br>Poised Jakarta</h1>
+    <div class="tagline">Movement with intention.</div>
+    <p class="lead" style="margin-top:8mm">Dokumen ini merangkum konsep yang sudah disusun: struktur website, alur cerita halaman Home, cara menampilkan kelas dan jadwal, alur booking lewat WhatsApp, serta dashboard sederhana untuk admin. Mohon ditinjau dan diberi masukan sebelum kami lanjut ke tahap desain visual.</p>
+    <div class="toc">
+      <div><span class="num">01</span> Ringkasan</div>
+      <div><span class="num">02</span> Arah &amp; prinsip</div>
+      <div><span class="num">03</span> Struktur website</div>
+      <div><span class="num">04</span> Home sebagai cerita</div>
+      <div><span class="num">05</span> Kelas, pengajar &amp; detail</div>
+      <div><span class="num">06</span> Jadwal &amp; booking</div>
+      <div><span class="num">07</span> Halaman lain</div>
+      <div><span class="num">08</span> Dashboard admin</div>
+      <div><span class="num">09</span> Konten yang bisa diubah admin</div>
+      <div><span class="num">10</span> Yang kami butuhkan &amp; langkah berikutnya</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><b>Tanggal</b>25 November 2026</div>
+    <div><b>Tahap</b>Konsep &amp; wireframe (low-fidelity)</div>
+    <div><b>Versi</b>v1 — untuk ditinjau</div>
+  </div>
+</section>
+
+<!-- 01 RINGKASAN -->
+<section class="page">
+  <div class="eyebrow">01 · Ringkasan</div>
+  <h2>Apa yang sudah selesai</h2>
+  <ul>
+    <li><b>Struktur website</b> yang ringkas: satu halaman Home yang bercerita, ditambah halaman Schedule, Studio, Contact, dan 404.</li>
+    <li><b>Alur Home</b> berupa 11 bagian (chapter) yang dibaca seperti cerita saat di-scroll, dengan suasana tenang dan sesuai karakter Poised.</li>
+    <li><b>Kelas</b> hanya yang tercantum di dokumen studio, dengan deskripsi sesuai dokumen. Detail kelas muncul sebagai panel dari sisi kanan.</li>
+    <li><b>Jadwal &amp; ketersediaan slot</b>: booking tetap lewat WhatsApp; website menampilkan sisa slot, status penuh, dan daftar waitlist.</li>
+    <li><b>Dashboard admin</b> yang sangat sederhana: 4 menu, semua status diubah manual oleh admin.</li>
+    <li><b>Peta konten</b>: setiap area website yang bisa diubah admin sudah ditandai.</li>
+  </ul>
+  <div class="card">
+    <b>Tentang wireframe di dokumen ini</b>
+    <p class="small muted" style="margin:2mm 0 0">Wireframe sengaja dibuat abu-abu (tanpa warna, logo, dan font final) agar fokus pada struktur dan alur. Identitas visual akan diterapkan di tahap berikutnya. Teks atau data yang belum tersedia ditandai <i>dummy</i> / <i>TBD</i>. Pada gambar, label <span class="tag yel">kuning</span> adalah catatan perilaku/interaksi, dan label <span class="tag blue">✎ EDITABLE</span> menandai bagian yang bisa diubah admin.</p>
+  </div>
+
+  <div class="eyebrow" style="margin-top:8mm">02 · Arah &amp; prinsip</div>
+  <h2>Tenang, jelas, dan setia pada isi studio</h2>
+  <div class="grid2">
+    <div>
+      <h3>Untuk siapa</h3>
+      <p>Perempuan urban di Jakarta, termasuk profesional yang sibuk, dari pemula hingga yang sudah rutin berlatih, yang mencari cara bergerak yang lembut dan penuh kesadaran.</p>
+      <h3>Pesan utama</h3>
+      <p class="q">“A studio for intentional movement”</p>
+      <p>Bergerak untuk merawat diri, bukan sebagai hukuman.</p>
+    </div>
+    <div>
+      <h3>Prinsip yang kami pegang</h3>
+      <ul>
+        <li><b>Ringkas</b>: sedikit halaman; informasi digabung ke Home, popup, atau panel samping.</li>
+        <li><b>Setia pada dokumen studio</b>: nama kelas, deskripsi, dan pengajar mengikuti dokumen yang diberikan, tanpa klaim tambahan.</li>
+        <li><b>Tenang</b>: animasi pelan dan secukupnya, banyak ruang kosong.</li>
+        <li><b>Bahasa Inggris dulu</b>, versi Bahasa Indonesia menyusul.</li>
+        <li><b>Mudah dikelola</b> oleh admin tanpa latar belakang teknis.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 03 STRUKTUR -->
+<section class="page">
+  <div class="eyebrow">03 · Struktur website</div>
+  <h2>Satu Home yang bercerita, empat halaman pendukung</h2>
+  <div class="sitemap">
+    <div class="box main"><b>Home</b>Hero · Manifesto · Five ways to move · Classes <i class="muted">(+ panel detail kelas)</i> · Teachers <i class="muted">(+ popup profil)</i> · Studio · Schedule · Pricing · FAQ · You · Visit</div>
+    <div class="box"><b>Schedule</b>Jadwal mingguan lengkap + filter kategori &amp; pengajar</div>
+    <div class="box"><b>Studio</b>Galeri ruang, fasilitas, lokasi &amp; cara ke sana</div>
+    <div class="box"><b>Contact</b>Kontak, form ke WhatsApp, peta</div>
+    <div class="box"><b>404</b>Halaman tidak ditemukan</div>
+    <div class="box" style="border-style:dashed"><b>Admin</b>Dashboard untuk 2 admin (tidak terlihat publik)</div>
+  </div>
+  <table>
+    <tr><th style="width:32%">Topik</th><th>Ditampilkan di</th></tr>
+    <tr><td>Kelas (semua kategori)</td><td>Section <b>Classes</b> di Home, dengan tab kategori. Klik kelas membuka <b>panel detail dari kanan</b>.</td></tr>
+    <tr><td>Pengajar</td><td>Section <b>Teachers</b> di Home. Klik pengajar membuka <b>popup profil</b>.</td></tr>
+    <tr><td>Jadwal</td><td>Cuplikan minggu ini di Home, lalu “View full schedule” ke halaman <b>Schedule</b>.</td></tr>
+    <tr><td>Harga &amp; paket</td><td>Section <b>Pricing</b> di Home (tab Class Packs / Memberships / Private).</td></tr>
+    <tr><td>FAQ</td><td>Section <b>FAQ</b> di Home.</td></tr>
+  </table>
+  <p class="small muted">Menu header: Classes, Schedule, Teachers, Studio, Pricing, FAQ, Contact, dan tombol <b>Book a Class</b> yang selalu terlihat.</p>
+</section>
+
+<!-- 04 HOME STORY -->
+<section class="page">
+  <div class="eyebrow">04 · Home sebagai cerita</div>
+  <h2>11 chapter, dibaca seperti cerita saat di-scroll</h2>
+  <p>Urutannya mengikuti perjalanan calon member: <b>rasa → nilai → pilihan → orang → tempat → waktu → komitmen → keraguan → komunitas → undangan.</b></p>
+  <div class="grid2" style="grid-template-columns: 1.35fr 1fr; align-items:start">
+    <div>
+      <table>
+        <tr><th>#</th><th>Chapter</th><th>Headline</th></tr>
+        <tr><td>1</td><td>Arrive (Hero)</td><td class="q">Movement with intention.</td></tr>
+        <tr><td>2</td><td>Pause (Manifesto)</td><td>Kalimat muncul satu per satu: <span class="q">“…to know your body a little better each day.”</span></td></tr>
+        <tr><td>3</td><td>Five ways to move</td><td>Barre · Pilates · Yoga · Movements · You</td></tr>
+        <tr><td>4</td><td>The practice (Classes)</td><td class="q">Find your way to move</td></tr>
+        <tr><td>5</td><td>The teachers</td><td class="q">Meet the inspiring teachers</td></tr>
+        <tr><td>6</td><td>The space (Studio)</td><td class="q">A space to come home to</td></tr>
+        <tr><td>7</td><td>Make time (Schedule)</td><td class="q">Make time for yourself</td></tr>
+        <tr><td>8</td><td>Your rhythm (Pricing)</td><td class="q">Find your rhythm</td></tr>
+        <tr><td>9</td><td>Before you come (FAQ)</td><td class="q">Before your first class</td></tr>
+        <tr><td>10</td><td>You (Instagram)</td><td class="q">…the greatest project you will ever work on: yourself.</td></tr>
+        <tr><td>11</td><td>See you on the mat</td><td class="q">See you on the mat.</td></tr>
+      </table>
+      <div class="card avoid">
+        <b>Prinsip gerak (animasi)</b>
+        <ul class="small" style="margin:2mm 0 0">
+          <li>Satu efek per chapter, pelan dan halus (fade &amp; geser kecil).</li>
+          <li>Hanya Manifesto dan Five ways yang “tertahan” saat di-scroll.</li>
+          <li>Scroll tetap normal (tidak dibajak); versi tanpa animasi tersedia untuk pengguna yang mematikan animasi.</li>
+          <li>Tombol kecil “Book a class” selalu terlihat setelah Hero.</li>
+        </ul>
+      </div>
+    </div>
+    <figure class="tall"><img src="img/home-full.png" alt="Home full"><figcaption>Gambaran utuh halaman Home (wireframe)</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <div class="eyebrow">04 · Home — detail chapter</div>
+  <figure><img src="img/ch01-hero.png"><figcaption><b>Ch1 · Hero.</b> Foto atau video studio dengan headline “Movement with intention.” dan tombol Book a class.</figcaption></figure>
+  <figure><img src="img/ch02-manifesto.png"><figcaption><b>Ch2 · Manifesto.</b> Kalimat muncul satu per satu; kalimat yang sudah lewat meredup. Pesan penutup: bergerak sebagai cara merawat diri.</figcaption></figure>
+</section>
+<section class="page">
+  <figure><img src="img/ch03-pillars.png"><figcaption><b>Ch3 · Five ways to move.</b> Lima pilar dengan satu kalimat masing-masing; “You” mengarah ke Instagram.</figcaption></figure>
+  <figure><img src="img/ch06-studio.png"><figcaption><b>Ch6 · Studio.</b> Cuplikan ruang studio, lanjut ke halaman Studio.</figcaption></figure>
+</section>
+<section class="page">
+  <figure><img src="img/ch08-pricing.png"><figcaption><b>Ch8 · Pricing.</b> Tab Class Packs / Memberships / Private, kartu paket dengan tombol “Buy via WhatsApp”, info private session dan ketentuan singkat. Harga masih dummy.</figcaption></figure>
+  <figure><img src="img/ch09-faq.png"><figcaption><b>Ch9 · FAQ.</b> Pertanyaan yang paling sering ditanyakan dalam bentuk accordion.</figcaption></figure>
+</section>
+<section class="page">
+  <figure><img src="img/ch10-you.png"><figcaption><b>Ch10 · You.</b> Kutipan dari studio sebagai puncak emosional, dengan galeri Instagram.</figcaption></figure>
+  <figure><img src="img/ch11-visit.png"><figcaption><b>Ch11 · See you on the mat.</b> Penutup dengan alamat, tombol Book a class dan Get directions.</figcaption></figure>
+</section>
+
+<!-- 05 KELAS -->
+<section class="page">
+  <div class="eyebrow">05 · Kelas, pengajar &amp; detail</div>
+  <h2>Semua kelas di satu section, detail di panel samping</h2>
+  <table>
+    <tr><th>Kategori</th><th>Kelas (sesuai dokumen studio)</th></tr>
+    <tr><td>Barre · 8</td><td>Poised Barre, Barre Resistance, Barre on the Ball, The Upper Edit, The Lower Edit, Barre Unwind, Barreless, Barre-belles</td></tr>
+    <tr><td>Pilates · 2</td><td>Mat Pilates, Reformer Pilates (private &amp; small group, maks. 3 orang)</td></tr>
+    <tr><td>Yoga · 7</td><td>Hatha Yoga, Vinyasa Flow, Gentle Flow, Mindful Vinyasa, Sunday Vinyasa Flow, Yoga After Hours, Yin Yoga</td></tr>
+    <tr><td>Movements · 3</td><td>Toning by Poised, Raks Sharki (Belly Dance), Ballet Fitness</td></tr>
+    <tr><td>Express Class</td><td>45 menit saat makan siang, Senin–Jumat (5 kelas)</td></tr>
+    <tr><td>Private Class</td><td>Kelas apa pun bisa dibuat private; Reformer Pilates tersedia sebagai private</td></tr>
+  </table>
+  <figure><img src="img/ch04-classes.png" style="max-height:150mm; width:auto; max-width:100%"><figcaption><b>Ch4 · Classes.</b> Tab kategori, deskripsi kategori, dan kartu kelas. Teks kartu = kalimat pertama deskripsi dari dokumen studio.</figcaption></figure>
+</section>
+<section class="page">
+  <div class="grid2">
+    <figure><img src="img/drawer-vinyasa.png"><figcaption><b>Panel detail kelas</b> (contoh: Mindful Vinyasa). Deskripsi lengkap, profil singkat pengajar, pilihan tanggal beserta sisa slot, dan tombol Book via WhatsApp.</figcaption></figure>
+    <figure><img src="img/drawer-reformer.png"><figcaption><b>Varian kelas private</b> (contoh: Reformer Pilates). Ada blok “Good to know” (grip socks), dua pengajar, dan “How to book” menggantikan jadwal.</figcaption></figure>
+  </div>
+  <div class="grid2">
+    <figure><img src="img/ch05-teachers.png"><figcaption><b>Ch5 · Teachers.</b> Sepuluh pengajar; klik kartu membuka popup profil.</figcaption></figure>
+    <figure><img src="img/popup-teacher.png"><figcaption><b>Popup pengajar.</b> Foto, bio, dan daftar kelas yang diajar (setiap kelas bisa diklik).</figcaption></figure>
+  </div>
+</section>
+
+<!-- 06 JADWAL & BOOKING -->
+<section class="page">
+  <div class="eyebrow">06 · Jadwal &amp; booking</div>
+  <h2>Booking tetap lewat WhatsApp, website menunjukkan yang tersedia</h2>
+  <div class="grid2">
+    <div>
+      <h3>Alur untuk member</h3>
+      <ol style="padding-left:5mm; margin:0 0 3mm">
+        <li>Melihat jadwal dan sisa slot di website.</li>
+        <li>Klik <b>Book via WhatsApp</b>: pesan otomatis terisi nama kelas, pengajar, tanggal, dan jam.</li>
+        <li>Chat dengan admin dan melakukan pembayaran.</li>
+        <li>Admin mencatat di dashboard; slot di website ikut berkurang.</li>
+      </ol>
+      <h3>Jika sesi penuh</h3>
+      <ul>
+        <li>Website menampilkan <b>daftar waitlist</b> (nama depan + inisial, mis. “Sarah K.”).</li>
+        <li>Website menyarankan <b>tanggal berikutnya yang masih ada slot</b>, lengkap dengan tombol Book via WhatsApp.</li>
+        <li>Atau member bisa <b>Join waitlist via WhatsApp</b>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Status yang terlihat di website</h3>
+      <table>
+        <tr><th>Tampilan</th><th>Artinya</th></tr>
+        <tr><td>3 of 5 spots left</td><td>Masih tersedia</td></tr>
+        <tr><td><b>1 spot left</b></td><td>Hampir penuh (ditonjolkan)</td></tr>
+        <tr><td>Full · 2 on waitlist</td><td>Penuh; tampil waitlist + tanggal lain</td></tr>
+      </table>
+      <div class="card small">
+        <b>Privasi.</b> Nama hanya tampil dengan izin member (ditanyakan admin di chat) dan dalam format nama depan + inisial. Nomor WhatsApp <b>tidak pernah</b> ditampilkan.<br><br>
+        <b>Catatan.</b> Ketersediaan seakurat update admin. Di bawah jadwal ada keterangan: <span class="q">“Availability is updated by our team. We’ll confirm your spot on WhatsApp.”</span>
+      </div>
+    </div>
+  </div>
+  <figure><img src="img/ch07-schedule.png" style="max-height:110mm; width:auto; max-width:100%"><figcaption><b>Ch7 · Schedule di Home.</b> Tab hari, status slot, contoh sesi penuh dengan waitlist dan tanggal berikutnya.</figcaption></figure>
+</section>
+
+<!-- 07 HALAMAN LAIN -->
+<section class="page">
+  <div class="eyebrow">07 · Halaman lain</div>
+  <h2>Schedule, Studio, dan Contact</h2>
+  <figure><img src="img/page-schedule.png" style="max-height:160mm; width:auto; max-width:100%"><figcaption><b>Halaman Schedule.</b> Jadwal 7 hari, navigasi minggu, filter kategori &amp; pengajar, status slot di setiap sesi. Sesi penuh membuka panel detail kelas pada tanggal tersebut.</figcaption></figure>
+</section>
+<section class="page">
+  <div class="grid2" style="align-items:start">
+    <figure><img src="img/page-studio.png"><figcaption><b>Halaman Studio.</b> Galeri 7 area (entrance, front desk, reformer room, yoga room, barre room, changing room, lockers), fasilitas, lokasi &amp; cara ke studio.</figcaption></figure>
+    <figure><img src="img/page-contact.png"><figcaption><b>Halaman Contact.</b> Kontak (WhatsApp, Instagram, email, alamat, jam buka), form yang membuka WhatsApp dengan pesan terisi, dan peta.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 08 DASHBOARD -->
+<section class="page">
+  <div class="eyebrow">08 · Dashboard admin</div>
+  <h2>Sesederhana mungkin: 4 menu</h2>
+  <p>Untuk <b>2 admin</b>, digunakan di <b>laptop</b>. Login cukup dengan kode yang dikirim ke email (tanpa password). Tampilan dashboard dalam Bahasa Indonesia. Tidak ada fitur rumit: tidak ada otomatisasi, drag-and-drop, atau laporan. Semua status diubah dan dicek <b>manual</b> oleh admin.</p>
+  <table>
+    <tr><th style="width:24%">Menu</th><th>Fungsi</th></tr>
+    <tr><td><b>Jadwal</b></td><td>Daftar sesi minggu ini. Klik sesi untuk melihat peserta &amp; waitlist, mengubah status, menambah nama. Ada <b>jadwal mingguan tetap</b> (berulang) yang otomatis membuat sesi 2 minggu ke depan.</td></tr>
+    <tr><td><b>Konten</b></td><td>Ubah teks &amp; foto website. Urutannya sama dengan urutan website. Klik Simpan, langsung tayang.</td></tr>
+    <tr><td><b>Kelas &amp; Pengajar</b></td><td>Nama, deskripsi, catatan, foto, pengajar, <b>kuota per kelas</b>, tampil/sembunyi. Profil pengajar: foto, nama, bio.</td></tr>
+    <tr><td><b>Pengaturan</b></td><td>WhatsApp, Instagram, email, alamat, jam buka, link peta, logo, pengumuman, email admin.</td></tr>
+  </table>
+  <h3>Status booking (diubah manual)</h3>
+  <table>
+    <tr><th>Status</th><th>Arti</th><th>Mengisi slot?</th></tr>
+    <tr><td><b>Ditahan</b></td><td>Sudah chat, belum bayar</td><td>Ya</td></tr>
+    <tr><td><b>Lunas</b></td><td>Pembayaran sudah dicek admin</td><td>Ya</td></tr>
+    <tr><td><b>Waitlist</b></td><td>Sesi penuh, mengantre</td><td>Tidak</td></tr>
+    <tr><td><b>Batal</b></td><td>Tidak jadi</td><td>Tidak</td></tr>
+  </table>
+  <p class="small muted">Jika ada yang batal, admin mengubah status orang pertama di waitlist menjadi “Ditahan” lalu menghubunginya lewat WhatsApp seperti biasa. Kuota yang dihitung adalah <b>kapasitas per sesi</b>; pencatatan sisa kelas di paket member belum termasuk tahap ini.</p>
+  <figure><img src="img/d1-jadwal.png" style="max-height:56mm; width:auto; max-width:100%"><figcaption><b>Jadwal.</b> Halaman pertama setelah login: sesi per hari, terisi/kuota, waitlist, sesi dibatalkan.</figcaption></figure>
+</section>
+<section class="page">
+  <figure><img src="img/d2-sesi.png"><figcaption><b>Detail sesi.</b> Daftar peserta &amp; waitlist dengan dropdown status dan centang “tampilkan nama”, form tambah nama, dan pengaturan khusus tanggal itu (pengajar &amp; kuota).</figcaption></figure>
+  <figure><img src="img/d3-mingguan.png"><figcaption><b>Jadwal mingguan tetap.</b> Tabel hari, jam, kelas, pengajar, dan kuota. Tambah baris, pilih dari dropdown, Simpan.</figcaption></figure>
+</section>
+<section class="page">
+  <figure><img src="img/d4-konten.png"><figcaption><b>Konten.</b> Daftar bagian mengikuti urutan website; form teks &amp; foto; contoh daftar berulang (FAQ) dengan tambah, ubah, hapus.</figcaption></figure>
+  <figure><img src="img/d5-kelas.png"><figcaption><b>Kelas &amp; Pengajar.</b> Daftar kelas di kiri, form ubah kelas di kanan (termasuk kuota default dan saklar tampil di website).</figcaption></figure>
+</section>
+<section class="page">
+  <figure><img src="img/d6-pengaturan.png" style="max-height:150mm; width:auto; max-width:100%"><figcaption><b>Pengaturan.</b> Kontak, lokasi, logo, pengumuman, dan dua email admin.</figcaption></figure>
+
+  <!-- 09 PETA KONTEN -->
+  <div class="eyebrow" style="margin-top:6mm">09 · Konten yang bisa diubah admin</div>
+  <h2>Peta konten</h2>
+  <p class="small">Di wireframe, setiap area yang bisa diubah ditandai <span class="tag blue">✎ EDITABLE</span>. Yang tidak ditandai (layout, urutan section, menu, warna, font, perilaku tombol) tetap diatur di kode, agar tampilan website selalu konsisten.</p>
+</section>
+<section class="page">
+  <table>
+    <tr><th style="width:26%">Area</th><th>Bisa diganti</th><th style="width:22%">Menu</th></tr>
+    <tr><td>Header &amp; footer</td><td>Logo, kontak, alamat, jam buka, tagline, pengumuman</td><td>Pengaturan</td></tr>
+    <tr><td>Ch1 Hero</td><td>Eyebrow, headline, subline, label tombol, foto/video</td><td>Konten</td></tr>
+    <tr><td>Ch2 Manifesto</td><td>Sampai 5 baris kalimat, label, teks penutup</td><td>Konten</td></tr>
+    <tr><td>Ch3 Five ways</td><td>Foto + satu kalimat per pilar</td><td>Konten</td></tr>
+    <tr><td>Ch4 Classes</td><td>Judul section, intro kategori, intro Express &amp; Private, semua kelas</td><td>Konten · Kelas</td></tr>
+    <tr><td>Ch5 Teachers</td><td>Judul section, semua pengajar</td><td>Konten · Pengajar</td></tr>
+    <tr><td>Ch6 Studio</td><td>Judul section, 4 foto</td><td>Konten</td></tr>
+    <tr><td>Ch7 Schedule</td><td>Judul section, keterangan; sesi, slot, waitlist</td><td>Konten · Jadwal</td></tr>
+    <tr><td>Ch8 Pricing</td><td>Judul section, paket per tab, private sessions, ketentuan singkat</td><td>Konten</td></tr>
+    <tr><td>Ch9 FAQ</td><td>Judul section, tanya-jawab</td><td>Konten</td></tr>
+    <tr><td>Ch10 You</td><td>Kutipan, subline, 6 foto Instagram, label tombol</td><td>Konten</td></tr>
+    <tr><td>Ch11 Visit</td><td>Headline; alamat, jam buka, peta</td><td>Konten · Pengaturan</td></tr>
+    <tr><td>Popup pengajar</td><td>Foto, nama, bio</td><td>Pengajar</td></tr>
+    <tr><td>Panel detail kelas</td><td>Teks, catatan, foto, pengajar, kuota; tanggal &amp; slot</td><td>Kelas · Jadwal</td></tr>
+    <tr><td>Halaman Schedule</td><td>Judul &amp; intro; isi jadwal</td><td>Konten · Jadwal</td></tr>
+    <tr><td>Halaman Studio</td><td>Judul &amp; intro, foto + caption, fasilitas, cara ke studio</td><td>Konten</td></tr>
+    <tr><td>Halaman Contact</td><td>Judul &amp; intro, topik form; kontak &amp; peta</td><td>Konten · Pengaturan</td></tr>
+    <tr><td>Halaman 404</td><td>Tetap (diatur di kode)</td><td>—</td></tr>
+  </table>
+</section>
+
+<!-- 10 KEBUTUHAN -->
+<section class="page">
+  <div class="eyebrow">10 · Yang kami butuhkan &amp; langkah berikutnya</div>
+  <h2>Mohon persetujuan &amp; data berikut</h2>
+  <div class="grid2">
+    <div>
+      <h3>Perlu persetujuan</h3>
+      <ul class="check">
+        <li>Struktur website &amp; urutan 11 chapter Home.</li>
+        <li>Dua kalimat pembuka Manifesto (bukan dari dokumen studio): <span class="q">“The city asks you to rush. Here, we ask you to slow down.”</span></li>
+        <li>Media Hero: video pendek atau foto.</li>
+        <li>Alur booking via WhatsApp + tampilan slot &amp; waitlist (nama depan + inisial).</li>
+        <li>Lingkup dashboard admin (4 menu, status manual).</li>
+      </ul>
+      <h3>Identitas visual</h3>
+      <ul class="check">
+        <li>Logo (file asli), warna, dan font brand, atau referensi gaya yang disukai.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Data &amp; konten</h3>
+      <ul class="check">
+        <li>Jadwal kelas lengkap (hari &amp; jam), termasuk jam Express Class.</li>
+        <li>Kuota (kapasitas) per kelas.</li>
+        <li>Harga, nama paket, dan masa berlaku.</li>
+        <li>Kebijakan pembatalan &amp; keterlambatan.</li>
+        <li>Alamat, petunjuk arah, jam buka, nomor WhatsApp, akun Instagram, email.</li>
+        <li>Bio Anne, Stephanie, dan Nadiah.</li>
+        <li>Pengajar untuk Hatha Yoga, Vinyasa Flow, dan Ballet Fitness.</li>
+        <li>Deskripsi kelas Yin Yoga.</li>
+        <li>Foto: studio (7 area), pengajar, kelas, dan suasana untuk Hero &amp; pilar.</li>
+        <li>Email dua admin yang akan memakai dashboard.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Langkah berikutnya</h3>
+  <table>
+    <tr><th style="width:8%">#</th><th style="width:30%">Tahap</th><th>Isi</th></tr>
+    <tr><td>1</td><td>Masukan konsep</td><td>Revisi struktur &amp; alur berdasarkan masukan dari dokumen ini.</td></tr>
+    <tr><td>2</td><td>Desain visual</td><td>Menerapkan identitas visual Poised (warna, font, foto) ke halaman utama, termasuk versi mobile.</td></tr>
+    <tr><td>3</td><td>Pengembangan</td><td>Membangun website dan dashboard admin, lalu mengisi konten &amp; data asli.</td></tr>
+    <tr><td>4</td><td>Uji coba &amp; peluncuran</td><td>Uji bersama admin, perbaikan, lalu website tayang. Versi Bahasa Indonesia menyusul.</td></tr>
+  </table>
+  <p class="muted small" style="margin-top:6mm">Terima kasih. Kami tunggu masukan dan datanya untuk melanjutkan ke tahap berikutnya.</p>
+</section>
+
+</body>
+</html>

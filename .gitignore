@@ -1,0 +1,12 @@
+# OS / editor
+.DS_Store
+node_modules/
+.vercel/
+
+# local tooling
+.claude/
+.impeccable/
+
+# large working files kept out of the repo
+/*.png
+docs/references/

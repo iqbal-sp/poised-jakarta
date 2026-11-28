@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1100" height="647" viewBox="0 0 1100 647" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect id="Feather mask" width="1100" height="647" fill="url(#paint0_radial_0_6)"/>
+<defs>
+<radialGradient id="paint0_radial_0_6" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(550 323.5) scale(550 323.5)">
+<stop stop-color="white"/>
+<stop offset="0.5" stop-color="white" stop-opacity="0.85"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poised — Home (Hero + Manifesto)</title>
+<!--
+  Figma: Work-area-iqbal · Frame 13 (1178:1858) = Hero (1168:1322) + Manifesto (1175:1836).
+  Stack: HTML + CSS + vanilla JS + GSAP (ScrollTrigger) + Lenis (smooth scroll, driven by the GSAP ticker).
+  Both sections are drawn on a fixed 1440px design canvas and scaled to the viewport width (desktop prototype).
+  Fonts (Svetze, Acumin Variable Concept, Geist) must be installed locally, as in Figma.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ MOBILE / TABLET NOTICE (desktop-only for now) ============ -->
+<div class="notice" role="status">
+  <div class="notice__inner">
+    <p class="notice__logo">POISED</p>
+    <img class="notice__star" src="assets/marker-active.svg" alt="">
+    <h1 class="notice__title">Versi mobile &amp; tablet<br>sedang kami siapkan.</h1>
+    <p class="notice__body">Untuk sementara, halaman ini baru bisa dilihat di desktop. Silakan buka di laptop atau komputer, atau perlebar jendela browser.</p>
+    <p class="notice__meta">Minimal 1025px · lebar sekarang <span data-vw>—</span>px</p>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<!-- Hero = exactly one screen. The 1440×847 Figma composition sits centred in a canvas that fills the viewport;
+     full-bleed layers (grain, sunlight, header, scroll hint) stretch to the canvas edges. -->
+<section class="sec sec--hero" aria-label="Poised">
+  <div class="canvas canvas--hero">
+    <div class="noise noise--full"></div>
+
+    <div class="stage">
+      <img class="abs" src="assets/arc-a.svg" alt="" style="left:-712px;top:466px;width:1507px;height:1507px">
+      <img class="abs" src="assets/arc-a.svg" alt="" style="left:645px;top:479px;width:1507px;height:1507px">
+      <img class="abs" src="assets/arc-b.svg" alt="" style="left:-60px;top:255px;width:1507px;height:1507px">
+      <img class="abs" src="assets/arc-c.svg" alt="" style="left:43px;top:-1081px;width:1506px;height:1506px">
+      <img class="abs star" src="assets/star.svg" alt="" style="left:394px;top:306px">
+      <img class="abs star" src="assets/star.svg" alt="" style="left:1236px;top:486px">
+      <img class="abs star" src="assets/star.svg" alt="" style="left:152px;top:467px">
+
+      <h1 class="logo">POISED</h1>
+
+      <!-- data-depth: how far each photo drifts with the mouse (parallax) -->
+      <figure class="photo" data-cursor-hover data-photo data-depth="0.5" style="left:523px;top:198px;width:394px;height:440px">
+        <img src="assets/photo-center.png" alt="Two members at the barre by the studio window" style="object-position:bottom">
+      </figure>
+      <figure class="photo" data-cursor-hover data-photo data-depth="1.1" style="left:214px;top:366px;width:248px;height:248px">
+        <img src="assets/photo-left.png" alt="A member stretching on a mat beside the barre">
+      </figure>
+      <figure class="photo" data-cursor-hover data-photo data-depth="0.85" style="left:1020px;top:255px;width:230px;height:230px">
+        <img src="assets/photo-right.png" alt="Reformer machines in the Poised studio">
+      </figure>
+    </div>
+
+    <!-- Sunlight FX: warm glow + palm/flower shadow (mouse reactive) -->
+    <div class="sunfx" aria-hidden="true">
+      <div class="sunglow" data-glow></div>
+      <div class="leaf leaf--hero" data-leaf data-leaf-strength="1">
+        <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
+          <img src="assets/leaf-shadow.png" alt="">
+        </div></div></div>
+      </div>
+    </div>
+
+    <header class="header">
+      <button class="menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-open>
+        <span class="menu__label"><span class="roll" data-text="Menu">Menu</span></span>
+        <!-- Figma 1174:1406: two dot pairs (3.5px dots) crossed in a 20px frame -->
+        <span class="menu__icon" aria-hidden="true">
+          <img class="menu__dots menu__dots--v" src="assets/menu-dots-v.svg" alt="" width="3.5" height="17">
+          <img class="menu__dots menu__dots--h" src="assets/menu-dots-h.svg" alt="" width="16.6108" height="3.5">
+        </span>
+      </button>
+    </header>
+
+    <div class="stage stage--front">
+      <div class="intro">
+        <p>A relaxing studio located in Jakarta offers barre, Pilates, yoga, and various ways to move your body. Everyone is welcome to join, regardless of their experience level!</p>
+        <a class="cta" href="#" data-magnetic data-cursor="blend">
+          <span class="cta__fill" aria-hidden="true"></span>
+          <!-- Figma CTA 1220:2418: gradient pill · dot · label · dot -->
+          <span class="cta__inner" data-magnetic-inner>
+            <img class="cta__dot cta__dot--l" src="assets/menu/dot.svg" alt="" aria-hidden="true">
+            <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
+            <img class="cta__dot cta__dot--r" src="assets/menu/dot.svg" alt="" aria-hidden="true">
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <a class="scrollhint" href="#manifesto" data-cursor="arrow-down">
+      <span>Scroll to begin</span>
+      <span class="scrollhint__icon"><img src="assets/icon-arrow-down.svg" alt=""></span>
+    </a>
+
+    <div class="hero-veil" data-veil aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- ============ MANIFESTO ============ -->
+<section class="sec sec--manifesto" id="manifesto" aria-label="Manifesto">
+  <!-- Liquid edge: the manifesto rises over the hero as a long, soft fade (no hard surface),
+       with a warm breathing glow travelling just ahead of it. -->
+  <div class="liquid" aria-hidden="true">
+    <div class="liquid__glow"></div>
+    <div class="liquid__body"><div class="noise noise--full"></div></div>
+  </div>
+
+  <div class="canvas canvas--manifesto" data-w="1440" data-h="960">
+    <div class="noise" style="left:-48px;top:0;width:1536px;height:960px"></div>
+    <!-- "Drifting sand": the grain, redrawn in WebGL so the cursor can blow it around (sand.js) -->
+    <canvas class="sand" data-sand aria-hidden="true"></canvas>
+
+    <div class="seam"></div>
+
+    <div class="leaf leaf--manifesto" data-leaf data-leaf-strength=".7" aria-hidden="true">
+      <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
+        <img src="assets/leaf-shadow.png" alt="">
+      </div></div></div>
+    </div>
+
+    <div class="sunline" data-sunline aria-hidden="true"><img src="assets/sunlight.svg" alt=""></div>
+
+    <!-- Breathing aura: a soft peach / clay / sage glow that follows the word being revealed (6s breath) -->
+    <div class="aura" data-aura aria-hidden="true">
+      <div class="aura__breath" data-aura-breath>
+        <i class="aura__blob aura__blob--peach"></i>
+        <i class="aura__blob aura__blob--clay"></i>
+        <i class="aura__blob aura__blob--sage"></i>
+      </div>
+    </div>
+
+    <div class="rail" aria-hidden="true"><div class="rail__fill" data-railfill></div></div>
+    <div class="markers" data-markers aria-hidden="true"></div>
+    <p class="counter" data-counter>01 / 05</p>
+
+    <div class="lines" data-lines>
+      <p class="line">The city asks you to rush.</p>
+      <p class="line">Here, we ask you to slow down.</p>
+      <p class="line">To find strength, mobility and good posture.</p>
+      <p class="line">To know your body a little better each day.</p>
+      <p class="line">And to feel at peace within yourself.</p>
+    </div>
+
+    <div class="closing" data-closing>
+      <h2 data-closing-item>A STUDIO FOR INTENTIONAL MOVEMENT</h2>
+      <p data-closing-item>Movement here isn’t a punishment. It’s how we look after ourselves together as a Poised community.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CH3 · FIVE WAYS TO MOVE ============
+     Figma: Ch3 · BG polish — B · Frosted slider band (1201:1233). Start state = "Frame 16" (image clipped in the middle).
+     Adjusted on request: title on one line, card gap 24px, section tightened from 1068 to 900 design px so it fits one screen.
+     Scroll: the clipped image opens to full bleed as the section arrives (once half of it is visible), then — pinned —
+     the background frosts over, the hairlines draw, the title rises and the cards slide in. -->
+<section class="sec sec--ch3" id="ways" aria-label="Five ways to move">
+  <div class="canvas canvas--ch3">
+    <div class="noise noise--full"></div>
+
+    <div class="ch3__bg" data-ch3-bg aria-hidden="true">
+      <img src="assets/ch3/bg-top.jpg" alt="" data-ch3-bgimg>
+    </div>
+    <div class="ch3__veil" data-ch3-veil aria-hidden="true"></div>
+    <div class="ch3__frost" data-ch3-frost aria-hidden="true"></div>
+    <i class="ch3__hairline" data-ch3-line style="top:176px" aria-hidden="true"></i>
+    <i class="ch3__hairline" data-ch3-line style="top:856px" aria-hidden="true"></i>
+
+    <h2 class="ch3__title">
+      <span class="ch3__line"><span data-ch3-title>FIVE WAYS TO MOVE</span></span>
+    </h2>
+
+    <div class="ch3__viewport" data-ch3-viewport data-cursor="arrow-right">
+      <!-- Ch3 / Pillar Card (Figma 1200:1162): Default = photo only (the light rest scrim is dropped on request,
+           so no overlay shows while cards animate in/out); Hover = scrim,
+           name + one-liner + link fade/slide up (300ms ease-out), photo scales 1.04 -->
+      <ul class="ch3__track" data-ch3-track>
+        <li class="ch3__card" data-ch3-card>
+          <img src="assets/ch3/card-barre.jpg" alt="" draggable="false">
+          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
+          <div class="ch3__info">
+            <div class="ch3__text">
+              <p class="ch3__name">Barre</p>
+              <p class="ch3__blurb">Ballet feels, gentle on the body, and super strong.</p>
+            </div>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+          </div>
+        </li>
+        <li class="ch3__card" data-ch3-card>
+          <img src="assets/ch3/card-pilates.jpg" alt="" draggable="false">
+          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
+          <div class="ch3__info">
+            <div class="ch3__text">
+              <p class="ch3__name">Pilates</p>
+              <p class="ch3__blurb">Focus on control, core, and breath—whether on the mat or reformer.</p>
+            </div>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+          </div>
+        </li>
+        <li class="ch3__card" data-ch3-card>
+          <img src="assets/ch3/card-yoga.jpg" alt="" draggable="false">
+          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
+          <div class="ch3__info">
+            <div class="ch3__text">
+              <p class="ch3__name">Yoga</p>
+              <p class="ch3__blurb">From laid-back Hatha to a chill evening flow into yin.</p>
+            </div>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+          </div>
+        </li>
+        <li class="ch3__card" data-ch3-card>
+          <img src="assets/ch3/card-movements.jpg" alt="" draggable="false">
+          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
+          <div class="ch3__info">
+            <div class="ch3__text">
+              <p class="ch3__name">Movements</p>
+              <p class="ch3__blurb">Toning, belly dance, and ballet—movement that brings pure joy.</p>
+            </div>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+          </div>
+        </li>
+        <li class="ch3__card" data-ch3-card>
+          <img src="assets/ch3/card-you.jpg" alt="" draggable="false">
+          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
+          <div class="ch3__info">
+            <div class="ch3__text">
+              <p class="ch3__name">You</p>
+              <p class="ch3__blurb">The best project you can dive into is yourself. Seriously, it’s a fun ride!</p>
+            </div>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="ch3__controls" data-ch3-controls>
+      <button class="ch3__arrow" type="button" data-ch3-prev aria-label="Previous" data-cursor="arrow-left"><img src="assets/ch3/arrow-left.svg" alt=""></button>
+      <p class="ch3__count" data-ch3-count>01 / 05</p>
+      <span class="ch3__bar" aria-hidden="true"><i data-ch3-bar></i></span>
+      <button class="ch3__arrow" type="button" data-ch3-next aria-label="Next" data-cursor="arrow-right"><img src="assets/ch3/arrow-right.svg" alt=""></button>
+    </div>
+
+    <div class="ch3__dim" data-ch3-dim aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- ============ CH4 · THE PRACTICE (classes) ============
+     Figma: Frame 18 (1197:1909), tightened from 960 to 900 design px. Always exactly one screen: the composition is
+     scaled to fit (like the hero), the photo panel stays full height and the right-hand content is centred. Class imagery: 1209:1238. Rises over Ch3 (which holds and dims underneath).
+     Tabs switch the category; arrows / thumbnails step through its classes. Content lives in classes.js. -->
+<section class="sec sec--ch4" id="classes" aria-label="Classes">
+  <div class="canvas canvas--ch4">
+    <div class="noise noise--full ch4__noise"></div>
+
+    <!-- left: photo panel (Figma export: colour adjust + vignette baked in) -->
+    <div class="ch4__panel" data-ch4-panel>
+      <img src="assets/ch4/panel.jpg" alt="Two members working at the barre" data-ch4-panelimg>
+    </div>
+    <div class="ch4__intro" data-ch4-intro>
+      <h2 class="ch4__intro-title">Find your way to move</h2>
+      <p class="ch4__intro-body">Barre, Pilates, Yoga and Movements — plus Express and Private classes. Choose a category to explore its classes</p>
+    </div>
+
+    <!-- right side: the 852×900 Figma area (x 588→1440), centred in whatever space is left of the screen -->
+    <div class="ch4__stage">
+    <img class="ch4__ornament" src="assets/ch4/ornament.svg" alt="" aria-hidden="true" style="left:729px;top:155px" data-ch4-orn>
+    <img class="ch4__ornament" src="assets/ch4/ornament.svg" alt="" aria-hidden="true" style="left:80px;top:714px" data-ch4-orn>
+
+    <!-- category tabs -->
+    <div class="ch4__tabs" role="tablist" aria-label="Class categories" data-ch4-tabs>
+      <span class="ch4__tab-line" data-ch4-tabline aria-hidden="true"></span>
+    </div>
+
+    <!-- category → class carousel -->
+    <div class="ch4__col" role="tabpanel" data-ch4-col>
+      <div class="ch4__top">
+        <h3 class="ch4__cat" data-ch4-cat>Barre</h3>
+        <div class="ch4__capsule" data-ch4-capsule data-cursor="label" data-cursor-label="View|detail">
+          <div class="ch4__shots" data-ch4-shots></div>
+          <span class="ch4__shade" aria-hidden="true"></span>
+          <div class="ch4__label" data-ch4-label>
+            <span class="ch4__day" data-ch4-day></span>
+            <span class="ch4__name" data-ch4-name></span>
+          </div>
+        </div>
+        <div class="ch4__nav" data-ch4-nav>
+          <button class="ch4__arrow" type="button" aria-label="Previous class" data-ch4-prev data-cursor="arrow-left"><img src="assets/ch4/arrow-left.svg" alt=""></button>
+          <div class="ch4__thumbs" data-ch4-thumbs></div>
+          <button class="ch4__arrow" type="button" aria-label="Next class" data-ch4-next data-cursor="arrow-right"><img src="assets/ch4/arrow-right.svg" alt=""></button>
+        </div>
+      </div>
+      <p class="ch4__desc" data-ch4-desc aria-live="polite"></p>
+    </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ============ MENU PANEL (Figma 1220:2259) ============
+     Slides in from the right and sits exactly over the Menu button: 40px from the top, 80px from the right
+     (same as the header), scaled with the hero so it always fits the screen. -->
+<div class="menu-panel" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
+  <div class="menu-panel__scrim" data-menu-close></div>
+  <aside class="menu-panel__card" data-menu-card>
+    <div class="menu-panel__inner">
+      <div class="menu-panel__bg" aria-hidden="true"></div>
+      <div class="menu-panel__frost" aria-hidden="true"></div>
+
+      <button class="menu-close" type="button" data-menu-close data-menu-item>
+        <span class="menu-close__label"><span class="roll" data-text="Close">Close</span></span><span class="menu-close__icon"><img src="assets/menu/close.svg" alt=""></span>
+      </button>
+
+      <div class="menu-panel__body">
+        <div class="menu-group">
+          <p class="menu-group__title" data-menu-item>Menu</p>
+          <ul class="menu-nav">
+          <li><a class="menu-link" href="#classes" data-menu-item><span class="menu-link__num">01</span><span class="menu-link__label"><span class="roll" data-text="Classes">Classes</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">02</span><span class="menu-link__label"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Teachers">Teachers</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="Studio">Studio</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">05</span><span class="menu-link__label"><span class="roll" data-text="Pricing">Pricing</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">06</span><span class="menu-link__label"><span class="roll" data-text="FAQ">FAQ</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">07</span><span class="menu-link__label"><span class="roll" data-text="Contact">Contact</span></span></a></li>
+          </ul>
+        </div>
+        <img class="menu-divider" src="assets/menu/divider.svg" alt="" aria-hidden="true" data-menu-item>
+        <div class="menu-group">
+          <p class="menu-group__title" data-menu-item>Social media</p>
+          <ul class="menu-nav">
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">01</span><span class="menu-link__label"><span class="roll" data-text="Instagram">Instagram</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">02</span><span class="menu-link__label"><span class="roll" data-text="Threads">Threads</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Tiktok">Tiktok</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="X">X</span></span></a></li>
+          </ul>
+        </div>
+        <div class="menu-panel__cta" data-menu-item>
+        <a class="cta cta--menu" href="#" data-cursor="blend" data-magnetic>
+          <span class="cta__fill" aria-hidden="true"></span>
+          <span class="cta__inner" data-magnetic-inner>
+            <img class="cta__dot cta__dot--l" src="assets/menu/dot.svg" alt="" aria-hidden="true">
+            <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
+          </span>
+        </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
+<script src="cursor.js"></script>
+<script src="main.js"></script>
+<script src="sand.js"></script>
+<script src="classes.js"></script>
+</body>
+</html>
