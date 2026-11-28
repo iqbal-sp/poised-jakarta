@@ -3,7 +3,7 @@
    - Follow: both chase the pointer with GSAP quickTo — the dot almost immediately, the ring with a longer,
      softer lag — so they trail each other and settle together.
    - Hover on anything interactive: the ring grows (×1.9). The dot stays a dot…
-       data-cursor="arrow-right" | "arrow-left" | "arrow-down"  → …unless it's an icon control: the dot gives way to that icon,
+       data-cursor="arrow-right" | "arrow-left" | "arrow-down"  → …unless it's an icon target (drag area, link, side card): the dot gives way to that icon,
                                                                  centred in the ring
        data-cursor="blend"                                     → buttons: dot + ring take on the button's colour and
                                                                  fade out, as if the cursor melts into the button

@@ -347,6 +347,91 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* every caption is written to fit two lines; balance makes both lines the same width; min-height = 2 lines */
 .ch4__desc{width:100%;min-height:42px;font:400 14px/1.5 var(--sans);color:#E3BCC3;text-align:center;text-wrap:balance}
 
+/* ---------- CH5 · INSPIRING TEACHERS (Figma 1232:2700) ----------
+   One screen, fitted like Ch4: main.js sets --c5s = min(vw/1440, vh/960) and the canvas size (--c5w × --c5h);
+   the 1440×960 composition is centred in it. Cards / tags are placed on the arc by teachers.js (transforms only). */
+.sec--ch5{height:100vh;background:#A77482}
+.canvas--ch5{width:var(--c5w,1440px);height:var(--c5h,960px);transform:scale(var(--c5s,1));background:#A77482}
+.ch5__noise::after{opacity:.08}
+.ch5__stage{position:absolute;left:50%;top:50%;width:1440px;height:960px;margin:-480px 0 0 -720px}
+
+/* warm sunlight from the top: 1500×1000 ellipse, its svg carries a 40px blur bleed */
+.ch5__sun{position:absolute;left:-30px;top:-160px;width:1500px;height:1000px;pointer-events:none;will-change:transform,opacity}
+.ch5__sun img{position:absolute;left:-40px;top:-40px;width:1580px;height:1080px;max-width:none}
+/* leaf shadow (feathered): 1150×676 at (520,-70), radial feather mask, multiply 32% */
+.leaf--teachers{left:520px;top:-70px;width:1150px;height:676px;opacity:.32;
+  -webkit-mask:url(assets/teachers/leaf-mask.svg) 0 0/1150px 676px no-repeat;
+          mask:url(assets/teachers/leaf-mask.svg) 0 0/1150px 676px no-repeat}
+
+.ch5__sky{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.ch5__orbit{position:absolute;pointer-events:none;will-change:transform}
+.ch5__orbit > img:first-child{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.ch5__orbit--outer{left:-970px;top:240px;width:3380px;height:3380px}
+.ch5__orbit--ring{left:-815px;top:395px;width:3070px;height:3070px}
+.ch5__orbit--track{left:-640px;top:570px;width:2720px;height:2720px}
+.ch5__star{position:absolute;max-width:none;will-change:transform,opacity}
+.ch5__crown{position:absolute;left:711px;top:386px;width:18px;height:18px;max-width:none;pointer-events:none;will-change:transform}
+
+.ch5__halo{position:absolute;left:596px;top:410px;width:248px;height:320px;border:1px solid rgba(253,238,242,.7);
+  border-radius:124px 124px 0 0;pointer-events:none;will-change:transform,opacity}
+
+/* drag surface: the lower half of the stage (wider than it, for wide screens) */
+.ch5__drag{position:absolute;left:-480px;top:380px;width:2400px;height:580px;cursor:grab;touch-action:pan-y}
+.ch5__drag.is-dragging,.is-dragging .ch5__card{cursor:grabbing}
+.ch5__arc{position:absolute;left:0;top:0;width:1440px;height:960px;pointer-events:none;user-select:none}
+/* each card is the active size (220×292, arched top) and scaled down off-centre (168 / 220) */
+.ch5__card{position:absolute;left:-110px;top:-146px;width:220px;height:292px;padding:0;border-radius:110px 110px 0 0;overflow:hidden;
+  pointer-events:auto;will-change:transform,opacity;-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.ch5__card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+  transition:transform .9s cubic-bezier(.16,1,.3,1)}
+.ch5__veil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
+  background:linear-gradient(180deg,rgba(255,217,184,.18),rgba(167,116,130,.25))}
+.ch5__card.is-active:hover img,.ch5__card.is-active:focus-visible img{transform:scale(1.05)}
+.ch5__card:focus-visible{outline:1px solid #FDEEF2;outline-offset:4px}
+.ch5__tag{position:absolute;left:0;top:0;font:500 10px/normal var(--sans);color:rgba(253,238,242,.8);text-transform:uppercase;
+  white-space:nowrap;pointer-events:none;will-change:transform,opacity}
+
+.ch5__info{position:absolute;left:500px;top:768px;width:440px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.ch5__who{width:100%;display:flex;flex-direction:column;gap:8px}
+.ch5__name{display:block;overflow:hidden;font:400 46px/1 var(--serif);color:#FDEEF2;padding-bottom:.1em;margin-bottom:-.1em}
+.ch5__classes{display:block;overflow:hidden;font:400 14px/normal var(--sans);color:rgba(253,238,242,.85);white-space:nowrap}
+.ch5__name > span,.ch5__classes > span{display:inline-block;will-change:transform}
+
+.ch5__controls{position:absolute;left:1120px;top:120px;width:240px;height:60px}
+.ch5__current{position:absolute;left:0;top:6px;display:block;overflow:hidden;font:300 26px/normal var(--sans);color:#FDEEF2;
+  font-variant-numeric:tabular-nums}
+.ch5__current > span{display:inline-block;will-change:transform}
+.ch5__total{position:absolute;left:36px;top:16px;font:400 12px/normal var(--sans);letter-spacing:1.92px;color:rgba(253,238,242,.7);white-space:nowrap}
+/* arrows: 44px rings; a soft fill grows from the centre on hover (next keeps a faint fill at rest, as in Figma)
+   and the arrow passes through — it slides out on its side and a copy slides in from the other */
+.ch5__arrow{position:absolute;top:0;width:44px;height:44px;border-radius:22px;border:1px solid rgba(253,238,242,.6);
+  display:grid;place-items:center;isolation:isolate;color:#FDEEF2;transition:border-color .45s ease}
+.ch5__arrow--prev{left:136px}
+.ch5__arrow--next{left:192px}
+.ch5__arrow::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:rgba(253,238,242,.2);
+  transform:scale(0);transition:transform .55s cubic-bezier(.16,1,.3,1)}
+.ch5__arrow--next::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-2;background:rgba(253,238,242,.12)}
+.ch5__arrow:hover,.ch5__arrow:focus-visible{border-color:#FDEEF2}
+.ch5__arrow:hover::before,.ch5__arrow:focus-visible::before{transform:scale(1)}
+.ch5__arrow:active::before{transform:scale(.86)}
+.ch5__arrow:focus-visible{outline:1px solid #FDEEF2;outline-offset:4px}
+.ch5__glyph{position:relative;display:block;overflow:hidden;width:16px;height:19px;font:400 16px/19px "Figtree",var(--sans);text-align:center}
+.ch5__glyph > span{position:relative;display:block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.ch5__glyph > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;top:0;width:100%}
+.ch5__arrow--next .ch5__glyph > span::after{left:-100%}
+.ch5__arrow--prev .ch5__glyph > span::after{left:100%}
+.ch5__arrow--next:hover .ch5__glyph > span,.ch5__arrow--next:focus-visible .ch5__glyph > span{transform:translateX(100%)}
+.ch5__arrow--prev:hover .ch5__glyph > span,.ch5__arrow--prev:focus-visible .ch5__glyph > span{transform:translateX(-100%)}
+.ch5__progress{position:absolute;left:0;top:59px;width:240px;height:1px;background:rgba(253,238,242,.3)}
+.ch5__progress i{position:absolute;left:0;top:-.5px;width:240px;height:2px;background:#FDEEF2;transform-origin:0 50%;transform:scaleX(.1)}
+
+.ch5__title{font:400 80px/1 var(--serif);color:#FDEEF2;white-space:nowrap}
+.ch5__line{position:absolute;display:block;overflow:hidden;padding-bottom:.12em}
+.ch5__line--1{left:80px;top:120px}
+.ch5__line--2{left:231px;top:240px}
+.ch5__line > span{display:inline-block;will-change:transform}
+.ch5__lede{position:absolute;left:429px;top:146px;width:193px;font:400 12px/1.5 var(--sans);color:#fff}
+
 /* ---------- custom cursor (cursor.js) — rides along with the native cursor, which stays visible ---------- */
 .cursor{position:fixed;left:0;top:0;z-index:9999;pointer-events:none}
 .cursor__ring,.cursor__dot{position:fixed;left:0;top:0;border-radius:50%;will-change:transform}
@@ -354,13 +439,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cursor__ring{width:40px;height:40px;border:.5px solid rgba(255,255,255,.9);filter:drop-shadow(0 0 1px rgba(42,33,26,.18))}
 .cursor__dot{width:16px;height:16px;display:grid;place-items:center;color:#fff;filter:drop-shadow(0 1px 2px rgba(42,33,26,.22))}
 .cursor__fill{width:6px;height:6px;border-radius:50%;background:#fff;grid-area:1/1}
-.cursor__icon{width:16px;height:16px;display:grid;place-items:center}
+.cursor__icon{width:16px;height:16px;display:grid;place-items:center;filter:drop-shadow(0 1px 2px rgba(42,33,26,.22))}
 /* label mode: small white text (10px, two lines) centred in the hover ring — it follows exactly like the ring */
-.cursor__tag{position:fixed;left:0;top:0;display:grid;place-items:center;color:#fff;will-change:transform;
-  filter:drop-shadow(0 1px 2px rgba(42,33,26,.22))}
+.cursor__tag{position:fixed;left:0;top:0;display:grid;place-items:center;color:#fff;will-change:transform}
 .cursor__tag > *{grid-area:1/1}
-.cursor__label{display:block;font:500 10px/1.25 var(--sans);color:#fff;text-align:center;white-space:nowrap;
-  text-shadow:0 1px 3px rgba(42,33,26,.35)}
+.cursor__label{display:block;font:500 10px/1.25 var(--sans);color:#fff;text-align:center;white-space:nowrap}   /* plain text, no shadow */
 .cursor__icon svg{display:block}
 
 /* ---------- desktop only (for now): notice below 1025px ---------- */
@@ -380,6 +463,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.ch4__tab,.ch4__arrow,.ch4__thumb,.ch4__thumb img,.ch3__card > img,.ch3__scrim,.ch3__name,.ch3__blurb,.ch3__link,.ch3__arrow{transition:none}
+  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.ch4__tab,.ch4__arrow,.ch4__thumb,.ch4__thumb img,.ch3__card > img,.ch3__scrim,.ch3__name,.ch3__blurb,.ch3__link,.ch3__arrow,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span{transition:none}
   .scrollhint__icon img,.liquid__glow{animation:none}
 }

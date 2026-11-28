@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poised — Home (Hero + Manifesto)</title>
+<title>Poised — Home</title>
 <!--
   Figma: Work-area-iqbal · Frame 13 (1178:1858) = Hero (1168:1322) + Manifesto (1175:1836).
   Stack: HTML + CSS + vanilla JS + GSAP (ScrollTrigger) + Lenis (smooth scroll, driven by the GSAP ticker).
@@ -238,10 +238,10 @@
     </div>
 
     <div class="ch3__controls" data-ch3-controls>
-      <button class="ch3__arrow" type="button" data-ch3-prev aria-label="Previous" data-cursor="arrow-left"><img src="assets/ch3/arrow-left.svg" alt=""></button>
+      <button class="ch3__arrow" type="button" data-ch3-prev aria-label="Previous"><img src="assets/ch3/arrow-left.svg" alt=""></button>
       <p class="ch3__count" data-ch3-count>01 / 05</p>
       <span class="ch3__bar" aria-hidden="true"><i data-ch3-bar></i></span>
-      <button class="ch3__arrow" type="button" data-ch3-next aria-label="Next" data-cursor="arrow-right"><img src="assets/ch3/arrow-right.svg" alt=""></button>
+      <button class="ch3__arrow" type="button" data-ch3-next aria-label="Next"><img src="assets/ch3/arrow-right.svg" alt=""></button>
     </div>
 
     <div class="ch3__dim" data-ch3-dim aria-hidden="true"></div>
@@ -288,13 +288,92 @@
           </div>
         </div>
         <div class="ch4__nav" data-ch4-nav>
-          <button class="ch4__arrow" type="button" aria-label="Previous class" data-ch4-prev data-cursor="arrow-left"><img src="assets/ch4/arrow-left.svg" alt=""></button>
+          <button class="ch4__arrow" type="button" aria-label="Previous class" data-ch4-prev><img src="assets/ch4/arrow-left.svg" alt=""></button>
           <div class="ch4__thumbs" data-ch4-thumbs></div>
-          <button class="ch4__arrow" type="button" aria-label="Next class" data-ch4-next data-cursor="arrow-right"><img src="assets/ch4/arrow-right.svg" alt=""></button>
+          <button class="ch4__arrow" type="button" aria-label="Next class" data-ch4-next><img src="assets/ch4/arrow-right.svg" alt=""></button>
         </div>
       </div>
       <p class="ch4__desc" data-ch4-desc aria-live="polite"></p>
     </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CH5 · INSPIRING TEACHERS (arc carousel) ============
+     Figma: "Teachers — Explore B v2 · Arc carousel (refined)" (1232:2700), 1440×960, fitted to one screen like Ch4.
+     Scrolls in normally after Ch4 (no overlap). The ten teachers sit on one big circle (the card track):
+     the active one stands upright in the halo at the top, the rest lean away and fade along the arc.
+     Arrows / a card / drag / ← → keys turn the wheel. Cards and copy are built in teachers.js. -->
+<section class="sec sec--ch5" id="teachers" aria-label="Teachers">
+  <div class="canvas canvas--ch5">
+    <div class="noise noise--full ch5__noise"></div>
+
+    <div class="ch5__stage">
+      <div class="ch5__sun" data-ch5-sun aria-hidden="true"><img src="assets/teachers/sunlight.svg" alt=""></div>
+      <div class="leaf leaf--teachers" data-leaf data-leaf-strength=".6" aria-hidden="true">
+        <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
+          <img src="assets/leaf-shadow.png" alt="">
+        </div></div></div>
+      </div>
+
+      <!-- orbits share the arc's centre (720, 1930); their stars ride on them -->
+      <div class="ch5__sky" data-ch5-sky aria-hidden="true">
+        <div class="ch5__orbit ch5__orbit--outer" data-ch5-outer>
+          <img src="assets/teachers/outer-orbit.png" alt="">
+          <img class="ch5__star" src="assets/teachers/star-md.svg" alt="" style="left:1078.86px;top:106.75px;width:11px;height:11px" data-ch5-star>
+          <img class="ch5__star" src="assets/teachers/star-md.svg" alt="" style="left:2290.14px;top:106.75px;width:11px;height:11px" data-ch5-star>
+        </div>
+        <div class="ch5__orbit ch5__orbit--ring" data-ch5-ring>
+          <img src="assets/teachers/orbit-ring.svg" alt="">
+          <img class="ch5__star" src="assets/teachers/star-sm.svg" alt="" style="left:1211.86px;top:29.54px;width:8px;height:8px" data-ch5-star>
+          <img class="ch5__star" src="assets/teachers/star-sm.svg" alt="" style="left:1850.14px;top:29.54px;width:8px;height:8px" data-ch5-star>
+        </div>
+      </div>
+      <div class="ch5__orbit ch5__orbit--track" data-ch5-track aria-hidden="true"><img src="assets/teachers/card-track.svg" alt=""></div>
+
+      <div class="ch5__halo" data-ch5-halo aria-hidden="true"></div>
+      <img class="ch5__crown" src="assets/teachers/star-lg.svg" alt="" aria-hidden="true" data-ch5-crown>
+
+      <!-- drag surface under the cards, then the cards themselves (teachers.js) -->
+      <div class="ch5__drag" data-ch5-drag aria-hidden="true"></div>
+      <div class="ch5__arc" data-ch5-arc role="group" aria-roledescription="carousel" aria-label="Teachers"></div>
+
+      <div class="ch5__info" data-ch5-info>
+        <div class="ch5__who" aria-live="polite">
+          <h3 class="ch5__name"><span data-ch5-name>Windy</span></h3>
+          <p class="ch5__classes"><span data-ch5-classes>Barre · Barreless · Toning by Poised</span></p>
+        </div>
+        <a class="cta cta--ch5" href="#" data-magnetic data-cursor="blend" data-ch5-cta>
+          <span class="cta__fill" aria-hidden="true"></span>
+          <span class="cta__inner" data-magnetic-inner>
+            <img class="cta__dot cta__dot--l" src="assets/menu/dot.svg" alt="" aria-hidden="true">
+            <span class="cta__label"><span class="roll" data-text="Read their story">Read their story</span></span>
+            <img class="cta__dot cta__dot--r" src="assets/menu/dot.svg" alt="" aria-hidden="true">
+          </span>
+        </a>
+      </div>
+
+      <div class="ch5__controls" data-ch5-controls>
+        <p class="ch5__count" aria-hidden="true">
+          <span class="ch5__current"><span data-ch5-current>01</span></span>
+          <span class="ch5__total">/ 10</span>
+        </p>
+        <button class="ch5__arrow ch5__arrow--prev" type="button" aria-label="Previous teacher" data-ch5-prev>
+          <span class="ch5__glyph"><span data-g="←">←</span></span>
+        </button>
+        <button class="ch5__arrow ch5__arrow--next" type="button" aria-label="Next teacher" data-ch5-next>
+          <span class="ch5__glyph"><span data-g="→">→</span></span>
+        </button>
+        <span class="ch5__progress" aria-hidden="true"><i data-ch5-bar></i></span>
+      </div>
+
+      <div class="ch5__head">
+        <h2 class="ch5__title">
+          <span class="ch5__line ch5__line--1"><span data-ch5-line>Inspiring</span></span>
+          <span class="ch5__line ch5__line--2"><span data-ch5-line>Teachers</span></span>
+        </h2>
+        <p class="ch5__lede" data-ch5-lede>Dancers, yogis, and Pilates instructors have dedicated years to their skills and continue to learn something new in every class.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -321,7 +400,7 @@
           <ul class="menu-nav">
           <li><a class="menu-link" href="#classes" data-menu-item><span class="menu-link__num">01</span><span class="menu-link__label"><span class="roll" data-text="Classes">Classes</span></span></a></li>
           <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">02</span><span class="menu-link__label"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
-          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Teachers">Teachers</span></span></a></li>
+          <li><a class="menu-link" href="#teachers" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Teachers">Teachers</span></span></a></li>
           <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="Studio">Studio</span></span></a></li>
           <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">05</span><span class="menu-link__label"><span class="roll" data-text="Pricing">Pricing</span></span></a></li>
           <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">06</span><span class="menu-link__label"><span class="roll" data-text="FAQ">FAQ</span></span></a></li>
@@ -359,5 +438,6 @@
 <script src="main.js"></script>
 <script src="sand.js"></script>
 <script src="classes.js"></script>
+<script src="teachers.js"></script>
 </body>
 </html>

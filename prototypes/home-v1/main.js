@@ -52,6 +52,11 @@ function fit() {
   root.style.setProperty('--c4s', c4s.toFixed(5));
   root.style.setProperty('--c4w', (w / c4s).toFixed(2) + 'px');
   root.style.setProperty('--c4h', (h / c4s).toFixed(2) + 'px');
+  // Ch5 (teachers): one screen, the 1440×960 composition fitted the same way
+  const c5s = Math.min(w / 1440, h / 960);
+  root.style.setProperty('--c5s', c5s.toFixed(5));
+  root.style.setProperty('--c5w', (w / c5s).toFixed(2) + 'px');
+  root.style.setProperty('--c5h', (h / c5s).toFixed(2) + 'px');
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(() => { ScrollTrigger.refresh(); lenis && lenis.resize(); }, 150);  // re-measure pins once resizing settles
 }
@@ -446,16 +451,18 @@ if (ch3) {
   const track3 = ch3.querySelector('[data-ch3-track]');
   const prev3 = ch3.querySelector('[data-ch3-prev]'), next3 = ch3.querySelector('[data-ch3-next]');
   const count3 = ch3.querySelector('[data-ch3-count]'), bar3 = ch3.querySelector('[data-ch3-bar]');
-  const STEP = 424;                                                      // card 400 + gap 24 (design px)
+  // 5 cards only overflow the screen by ~816px (fewer than 4 full card widths), so the travel is spread evenly over
+  // all five steps: the counter runs 01 → 05 and the bar fills completely on the last card
   const total3 = cards3.length;
   const maxShift = () => Math.max(0, track3.scrollWidth + 160 - 1440);  // 80px padding on both sides
-  const lastIndex = () => Math.ceil(maxShift() / STEP);
+  const lastIndex = () => total3 - 1;
+  const step3 = () => maxShift() / lastIndex();                             // design px per step
   const pad = n => String(n).padStart(2, '0');
   let index3 = 0;
 
   function go(i, instant) {
     index3 = gsap.utils.clamp(0, lastIndex(), i);
-    gsap.to(track3, { x: -Math.min(index3 * STEP, maxShift()), duration: instant ? 0 : 1, ease: 'power3.out', overwrite: true });
+    gsap.to(track3, { x: -index3 * step3(), duration: instant ? 0 : 1, ease: 'power3.out', overwrite: true });
     count3.textContent = `${pad(index3 + 1)} / ${pad(total3)}`;
     gsap.to(bar3, { scaleX: (index3 + 1) / total3, duration: instant ? 0 : .8, ease: 'power3.out', overwrite: true });
     prev3.disabled = index3 === 0;
@@ -493,7 +500,7 @@ if (ch3) {
     drag = null;
     if (!dragMoved) return;
     viewport3.classList.remove('is-dragging');
-    go(Math.round(-gsap.getProperty(track3, 'x') / STEP));
+    go(Math.round(-gsap.getProperty(track3, 'x') / step3()));
   };
   viewport3.addEventListener('pointerup', release);
   // a drag that ends over "Explore classes" must not also count as a click
@@ -592,9 +599,11 @@ document.querySelector('.scrollhint').addEventListener('click', e => {
     if (id === '#') { close(); return; }                       // section not built yet
     close(() => {
       let top = document.querySelector(id)?.getBoundingClientRect().top + scrollY;
-      if (id === '#classes') {                                  // Ch4 rises over Ch3: it's fully up when Ch3's pin ends
-        const pin3 = ScrollTrigger.getAll().find(t => t.pin && t.trigger.classList.contains('sec--ch3'));
-        if (pin3) top = pin3.end;
+      // sections that rise over the previous one are fully up when that section's pin ends
+      const under = { '#classes': 'sec--ch3' }[id];
+      if (under) {
+        const pin = ScrollTrigger.getAll().find(t => t.pin && t.trigger.classList.contains(under));
+        if (pin) top = pin.end;
       }
       if (lenis) lenis.scrollTo(top, { duration: 2.2, easing: t => 1 - Math.pow(2, -10 * t) });
       else window.scrollTo(0, top);
