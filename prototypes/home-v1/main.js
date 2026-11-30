@@ -46,7 +46,7 @@ function fit() {
   root.style.setProperty('--hh', (h / hs).toFixed(2) + 'px');
   root.style.setProperty('--lip', lipH() + 'px');           // height of the manifesto's liquid edge
   // menu panel: scaled like the hero, but never taller than the screen minus its 40px top + 40px bottom
-  root.style.setProperty('--ms', Math.min(hs, (h - 80 * hs) / 932).toFixed(5));
+  root.style.setProperty('--ms', Math.min(hs, (h - 80 * hs) / 735).toFixed(5));
   // Ch4 (classes): one screen, composition fitted like the hero (900 design px tall)
   const c4s = Math.min(w / 1440, h / 900);
   root.style.setProperty('--c4s', c4s.toFixed(5));
