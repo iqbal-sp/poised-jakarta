@@ -87,9 +87,11 @@ const leaves = gsap.utils.toArray('[data-leaf]').map((el, i) => {
   gsap.set([wind, sway], { transformOrigin: '100% 0%' });
 
   if (!REDUCED) {
-    gsap.fromTo(sway,
+    const breathe = gsap.fromTo(sway,
       { rotation: -0.45, x: -4, y: -2 },
       { rotation: 0.45, x: 4, y: 3, duration: 5.5 + i * 1.3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    // only while its section is on screen
+    new IntersectionObserver(([e]) => e.isIntersecting ? breathe.resume() : breathe.pause()).observe(el.closest('.sec') || el);
   }
 
   return {
@@ -508,16 +510,6 @@ if (ch3) {
   viewport3.addEventListener('pointercancel', release);
 }
 
-// "Scroll to begin" → glide to the manifesto
-document.querySelector('.scrollhint').addEventListener('click', e => {
-  e.preventDefault();
-  const st = ScrollTrigger.getAll().find(t => t.pin && t.trigger === sec);
-  const top = st ? st.start : sec.offsetTop;
-  // slow, eased glide through the liquid transition (expo-out: quick start, long soft landing)
-  if (lenis) lenis.scrollTo(top, { duration: 2.6, easing: t => 1 - Math.pow(2, -10 * t) });
-  else window.scrollTo(0, top);
-});
-
 /* ------------------------------------------------------------------
    4. Menu panel (Figma 1220:2259)
    Sits 40px from the top and 40px from the right. Opens with a clip mask that grows slowly from a hairline at its
@@ -600,7 +592,7 @@ document.querySelector('.scrollhint').addEventListener('click', e => {
     close(() => {
       let top = document.querySelector(id)?.getBoundingClientRect().top + scrollY;
       // sections that rise over the previous one are fully up when that section's pin ends
-      const under = { '#classes': 'sec--ch3' }[id];
+      const under = { '#classes': 'sec--ch3', '#studio': 'sec--ch5' }[id];
       if (under) {
         const pin = ScrollTrigger.getAll().find(t => t.pin && t.trigger.classList.contains(under));
         if (pin) top = pin.end;
@@ -610,5 +602,34 @@ document.querySelector('.scrollhint').addEventListener('click', e => {
     });
   }));
 })();
+
+/* ------------------------------------------------------------------
+   5. Scroll weight — sections marked data-scroll-weight=".5" feel heavier while they're on screen.
+   Nothing is pinned: Lenis simply moves the page less per wheel / trackpad step there. The weight ramps in
+   smoothly as the section enters, is strongest (×(1 − weight)) while it fills the screen and ramps out as it
+   leaves, so the reader slows down there without ever feeling the page stop.
+------------------------------------------------------------------ */
+if (lenis) {
+  const base = { wheel: lenis.options.wheelMultiplier, touch: lenis.options.touchMultiplier };
+  const weights = new Map();
+  const apply = () => {
+    const w = Math.max(0, ...weights.values());
+    lenis.options.wheelMultiplier = base.wheel * (1 - w);
+    lenis.options.touchMultiplier = base.touch * (1 - w);
+  };
+  const shape = p => Math.min(1, Math.sin(Math.PI * gsap.utils.clamp(0, 1, p)) * 1.7);   // smooth ramp, flat top
+  gsap.matchMedia().add('(min-width: 1025px)', () => {
+    document.querySelectorAll('[data-scroll-weight]').forEach(sec => {
+      const max = gsap.utils.clamp(0, .85, parseFloat(sec.dataset.scrollWeight) || .5);
+      ScrollTrigger.create({
+        trigger: sec, start: 'top 80%', end: 'bottom 20%',
+        refreshPriority: -1,                     // measured after the pins further down (Teachers' hand-off pin)
+        onUpdate: self => { weights.set(sec, max * shape(self.progress)); apply(); },
+        onToggle: self => { if (!self.isActive) { weights.set(sec, 0); apply(); } },
+      });
+    });
+    return () => { weights.clear(); apply(); };
+  });
+}
 
 document.fonts.ready.then(() => ScrollTrigger.refresh());

@@ -10,10 +10,18 @@
   Both sections are drawn on a fixed 1440px design canvas and scaled to the viewport width (desktop prototype).
   Fonts (Svetze, Acumin Variable Concept, Geist) must be installed locally, as in Figma.
 -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.css">
-<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Cormorant Garamond (Schedule heading) + Figtree (small labels / CTAs) aren't local fonts → Google Fonts -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
+<link rel="stylesheet" href="style.css?v=1201s">
 </head>
 <body>
+
+<!-- edge-safe blurs for the Ch3 hover (style.css .ch3__blur): the blur is renormalised at the photo's edges and kept
+     fully opaque, so it never fades out along the border (a plain CSS blur would, and the sharp photo would peek through) -->
+<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="ch3-blur-3" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3"/><feComponentTransfer><feFuncA type="table" tableValues="1 1"/></feComponentTransfer></filter><filter id="ch3-blur-10" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="10"/><feComponentTransfer><feFuncA type="table" tableValues="1 1"/></feComponentTransfer></filter><filter id="ch3-blur-20" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="20"/><feComponentTransfer><feFuncA type="table" tableValues="1 1"/></feComponentTransfer></filter></defs></svg>
 
 <!-- ============ MOBILE / TABLET NOTICE (desktop-only for now) ============ -->
 <div class="notice" role="status">
@@ -38,9 +46,11 @@
       <img class="abs" src="assets/arc-a.svg" alt="" style="left:645px;top:479px;width:1507px;height:1507px">
       <img class="abs" src="assets/arc-b.svg" alt="" style="left:-60px;top:255px;width:1507px;height:1507px">
       <img class="abs" src="assets/arc-c.svg" alt="" style="left:43px;top:-1081px;width:1506px;height:1506px">
-      <img class="abs star" src="assets/star.svg" alt="" style="left:394px;top:306px">
-      <img class="abs star" src="assets/star.svg" alt="" style="left:1236px;top:486px">
-      <img class="abs star" src="assets/star.svg" alt="" style="left:152px;top:467px">
+      <!-- ink on the arcs (hero-ink.js): where the cursor passes, the faint lines wet like ink and slowly dry back -->
+      <canvas class="hero-ink" data-hero-ink aria-hidden="true"></canvas>
+      <img class="abs star" src="assets/star.svg" alt="" style="left:394px;top:306px" data-hero-star>
+      <img class="abs star" src="assets/star.svg" alt="" style="left:1236px;top:486px" data-hero-star>
+      <img class="abs star" src="assets/star.svg" alt="" style="left:152px;top:467px" data-hero-star>
 
       <h1 class="logo">POISED</h1>
       <p class="logo-sub">JAKARTA</p>
@@ -92,11 +102,6 @@
         </a>
       </div>
     </div>
-
-    <a class="scrollhint" href="#manifesto" data-cursor="arrow-down">
-      <span>Scroll to begin</span>
-      <span class="scrollhint__icon"><img src="assets/icon-arrow-down.svg" alt=""></span>
-    </a>
 
     <div class="hero-veil" data-veil aria-hidden="true"></div>
   </div>
@@ -181,58 +186,63 @@
            name + one-liner + link fade/slide up (300ms ease-out), photo scales 1.04 -->
       <ul class="ch3__track" data-ch3-track>
         <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-barre.jpg" alt="" draggable="false">
+          <img src="assets/ch3/card-barre.jpg?v=3" alt="" draggable="false">
+          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-barre.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-barre.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-barre.jpg?v=3" alt="" draggable="false"></span>
           <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
           <div class="ch3__info">
             <div class="ch3__text">
               <p class="ch3__name">Barre</p>
               <p class="ch3__blurb">Ballet feels, gentle on the body, and super strong.</p>
             </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
           </div>
         </li>
         <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-pilates.jpg" alt="" draggable="false">
+          <img src="assets/ch3/card-pilates.jpg?v=3" alt="" draggable="false">
+          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-pilates.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-pilates.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-pilates.jpg?v=3" alt="" draggable="false"></span>
           <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
           <div class="ch3__info">
             <div class="ch3__text">
               <p class="ch3__name">Pilates</p>
               <p class="ch3__blurb">Focus on control, core, and breath—whether on the mat or reformer.</p>
             </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
           </div>
         </li>
         <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-yoga.jpg" alt="" draggable="false">
+          <img src="assets/ch3/card-yoga.jpg?v=3" alt="" draggable="false">
+          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-yoga.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-yoga.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-yoga.jpg?v=3" alt="" draggable="false"></span>
           <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
           <div class="ch3__info">
             <div class="ch3__text">
               <p class="ch3__name">Yoga</p>
               <p class="ch3__blurb">From laid-back Hatha to a chill evening flow into yin.</p>
             </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
           </div>
         </li>
         <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-movements.jpg" alt="" draggable="false">
+          <img src="assets/ch3/card-movements.jpg?v=3" alt="" draggable="false">
+          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-movements.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-movements.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-movements.jpg?v=3" alt="" draggable="false"></span>
           <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
           <div class="ch3__info">
             <div class="ch3__text">
               <p class="ch3__name">Movements</p>
               <p class="ch3__blurb">Toning, belly dance, and ballet—movement that brings pure joy.</p>
             </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
           </div>
         </li>
         <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-you.jpg" alt="" draggable="false">
+          <img src="assets/ch3/card-you.jpg?v=3" alt="" draggable="false">
+          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-you.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-you.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-you.jpg?v=3" alt="" draggable="false"></span>
           <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
           <div class="ch3__info">
             <div class="ch3__text">
               <p class="ch3__name">You</p>
               <p class="ch3__blurb">The best project you can dive into is yourself. Seriously, it’s a fun ride!</p>
             </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">EXPLORE CLASSES <span class="ch3__link-icon"><img src="assets/ch3/arrow-light.svg" alt=""></span></a>
+            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
           </div>
         </li>
       </ul>
@@ -253,7 +263,7 @@
      Figma: Frame 18 (1197:1909), tightened from 960 to 900 design px. Always exactly one screen: the composition is
      scaled to fit (like the hero), the photo panel stays full height and the right-hand content is centred. Class imagery: 1209:1238. Rises over Ch3 (which holds and dims underneath).
      Tabs switch the category; arrows / thumbnails step through its classes. Content lives in classes.js. -->
-<section class="sec sec--ch4" id="classes" aria-label="Classes">
+<section class="sec sec--ch4" id="classes" aria-label="Classes" data-scroll-weight=".5">
   <div class="canvas canvas--ch4">
     <div class="noise noise--full ch4__noise"></div>
 
@@ -307,13 +317,15 @@
      Arrows / a card / drag / ← → keys turn the wheel. Cards and copy are built in teachers.js. -->
 <section class="sec sec--ch5" id="teachers" aria-label="Teachers">
   <div class="canvas canvas--ch5">
-    <div class="noise noise--full ch5__noise"></div>
+    <!-- B · Rose: blurred pink roses (Figma bokeh shader, baked) → blur veil → mauve tint for legibility -->
+    <div class="ch5__bg" aria-hidden="true"><div class="ch5__roses" data-ch5-roses></div><div class="ch5__tint"></div></div>
 
     <div class="ch5__stage">
       <div class="ch5__sun" data-ch5-sun aria-hidden="true"><img src="assets/teachers/sunlight.svg" alt=""></div>
+      <div class="ch5__haze" data-ch5-haze aria-hidden="true"><img src="assets/teachers/rose-haze.svg" alt=""></div>
       <div class="leaf leaf--teachers" data-leaf data-leaf-strength=".6" aria-hidden="true">
         <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
-          <img src="assets/leaf-shadow.png" alt="">
+          <img src="assets/teachers/leaf-teachers.png" alt="">
         </div></div></div>
       </div>
 
@@ -344,12 +356,12 @@
           <h3 class="ch5__name"><span data-ch5-name>Windy</span></h3>
           <p class="ch5__classes"><span data-ch5-classes>Barre · Barreless · Toning by Poised</span></p>
         </div>
-        <a class="cta cta--ch5" href="#" data-magnetic data-cursor="blend" data-ch5-cta>
+        <a class="cta cta--ch5 cta--light" href="#" data-magnetic data-cursor="blend" data-ch5-cta>
           <span class="cta__fill" aria-hidden="true"></span>
           <span class="cta__inner" data-magnetic-inner>
-            <img class="cta__dot cta__dot--l" src="assets/menu/dot.svg" alt="" aria-hidden="true">
+            <img class="cta__dot cta__dot--l" src="assets/teachers/dot-clay.svg" alt="" aria-hidden="true">
             <span class="cta__label"><span class="roll" data-text="Read their story">Read their story</span></span>
-            <img class="cta__dot cta__dot--r" src="assets/menu/dot.svg" alt="" aria-hidden="true">
+            <img class="cta__dot cta__dot--r" src="assets/teachers/dot-clay.svg" alt="" aria-hidden="true">
           </span>
         </a>
       </div>
@@ -377,9 +389,324 @@
       </div>
     </div>
   </div>
+  <!-- Teachers → Studio: Teachers holds, dims and the camera pushes toward the crown star while Studio rises as a dome
+       (a circle sharing the orbit's centre) edged by this glowing ring (teachers.js) -->
+  <div class="ch5__dim" data-ch5-dim aria-hidden="true"></div>
 </section>
 
 
+
+<!-- ============ CH6 · THE STUDIO ============
+     Figma: "Ch6 · Studio — thin twine" (1276:1238), 1440×922, scaled to the viewport width like the manifesto. Scrolls in normally after Teachers.
+     Five polaroid prints hang from a rope on clothespins. Each print swings on its pin: the cursor brushing past
+     gives it a push (a damped pendulum, studio.js); hovering one straightens it, lifts the paper and warms the photo. -->
+<section class="sec sec--studio" id="studio" aria-label="The studio">
+  <!-- the dome Studio rises in (teachers.js scales it; the inner layer counter-scales, so only the round edge grows) -->
+  <div class="studio__dome" data-studio-dome><div class="studio__dome-in" data-studio-dome-in>
+  <div class="canvas canvas--studio">
+    <div class="leaf leaf--studio" data-leaf data-leaf-strength=".6" aria-hidden="true">
+      <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
+        <img src="assets/studio/leaf-studio.png" alt="">
+      </div></div></div>
+    </div>
+
+    <p class="studio__eyebrow" data-st-intro>THE STUDIO</p>
+    <h2 class="studio__title">
+      <span class="studio__line"><span data-st-line>A space to</span></span>
+      <span class="studio__line"><span data-st-line>come home to</span></span>
+    </h2>
+    <p class="studio__body" data-st-intro>Our approach is to create space for our Poised healthy community to find strength, mobility, good posture, body awareness, but ultimately peace and good feeling within yourself, rather than treat it as punishment in modern exercise culture.</p>
+    <div class="studio__cta-wrap" data-st-intro>
+      <a class="studio__cta" href="#" data-magnetic data-cursor="blend">
+        <span class="studio__cta-inner" data-magnetic-inner>
+          <span class="studio__cta-label"><span class="roll" data-text="Step inside the studio">Step inside the studio</span></span>
+          <span class="studio__cta-arrow" aria-hidden="true"><span data-g="→">→</span></span>
+        </span>
+      </a>
+    </div>
+
+    <div class="studio__rope" data-st-rope aria-hidden="true"><img src="assets/studio/twine.jpg" alt=""></div>
+      <figure class="studio__item" data-st-item data-rot="-4" data-cursor-hover style="left:131.02px;top:437.83px">
+        <div class="studio__swing" data-st-swing>
+          <div class="studio__print" data-st-print>
+            <div class="studio__photo"><img src="assets/studio/changing-room.jpg" alt="Changing room" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
+            <span class="studio__caption" aria-hidden="true">Changing room</span>
+          </div>
+          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
+        </div>
+      </figure>
+      <figure class="studio__item" data-st-item data-rot="2" data-cursor-hover style="left:351.49px;top:468.78px">
+        <div class="studio__swing" data-st-swing>
+          <div class="studio__print" data-st-print>
+            <div class="studio__photo"><img src="assets/studio/barre-room.jpg" alt="Barre room" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
+            <span class="studio__caption" aria-hidden="true">Barre room</span>
+          </div>
+          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
+        </div>
+      </figure>
+      <figure class="studio__item" data-st-item data-rot="-1.5" data-cursor-hover style="left:598.13px;top:480.35px">
+        <div class="studio__swing" data-st-swing>
+          <div class="studio__print" data-st-print>
+            <div class="studio__photo"><img src="assets/studio/reformer-room.jpg" alt="Reformer room" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
+            <span class="studio__caption" aria-hidden="true">Reformer room</span>
+          </div>
+          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
+        </div>
+      </figure>
+      <figure class="studio__item" data-st-item data-rot="3" data-cursor-hover style="left:822.73px;top:469.35px">
+        <div class="studio__swing" data-st-swing>
+          <div class="studio__print" data-st-print>
+            <div class="studio__photo"><img src="assets/studio/the-studio.jpg" alt="The studio" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
+            <span class="studio__caption" aria-hidden="true">The studio</span>
+          </div>
+          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
+        </div>
+      </figure>
+      <figure class="studio__item" data-st-item data-rot="-3" data-cursor-hover style="left:1076.27px;top:440.21px">
+        <div class="studio__swing" data-st-swing>
+          <div class="studio__print" data-st-print>
+            <div class="studio__photo"><img src="assets/studio/little-details.jpg" alt="Little details" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
+            <span class="studio__caption" aria-hidden="true">Little details</span>
+          </div>
+          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
+        </div>
+      </figure>
+  </div>
+  </div><div class="studio__rim" data-studio-rim aria-hidden="true"></div></div>
+</section>
+
+<!-- ============ CH7 · SCHEDULE ============
+     Figma: "Ch7 · Schedule — Clean (white)" (1265:1237), 1440 wide, auto height (it grows with the day's sessions),
+     scaled to the viewport width. Scrolls in normally. Day picker for this week (today selected) → that day's sessions:
+     time · class + teacher · category chip · spots meter · Book via WhatsApp / Join waitlist. A full session shows its
+     waitlist and the next available date. Sessions are SAMPLE data until the admin dashboard feeds them (schedule.js). -->
+<section class="sec sec--sched" id="schedule" aria-label="Schedule">
+  <div class="canvas canvas--sched" data-sc-canvas>
+    <header class="sched__head">
+      <div class="sched__intro">
+        <p class="sched__eyebrow" data-sc-in>This week at Poised</p>
+        <h2 class="sched__title"><span class="sched__line"><span data-sc-line>Make time for yourself</span></span></h2>
+        <p class="sched__sub" data-sc-in>Choose a class and book with us on WhatsApp. Short on time? Join a 45-minute Express class at lunchtime, Monday to Friday.</p>
+      </div>
+      <a class="sched__link" href="#" data-sc-in data-sc-full>
+        <span class="sched__link-label"><span class="roll" data-text="View full schedule">View full schedule</span></span>
+        <span class="sched__arrow" aria-hidden="true"><span data-g="→">→</span></span>
+      </a>
+    </header>
+
+    <div class="sched__days" role="tablist" aria-label="Days this week" data-sc-days>
+      <span class="sched__day-ind" data-sc-ind aria-hidden="true"></span>
+    </div>
+
+    <div class="sched__list" role="tabpanel" aria-live="polite" data-sc-list></div>
+
+    <p class="sched__note" data-sc-in>Availability is updated by our team. We’ll confirm your spot on WhatsApp.</p>
+  </div>
+</section>
+
+<!-- ============ CH8 · PRICING (postcards) ============
+     Figma: "Ch8 · Pricing — postcards (your layout)" (1304:1269), 1440×1048, scaled to the viewport width. Scrolls in normally.
+     Three postcards per tab (Class Packs / Memberships). They are dealt like a tarot spread: from a deck off the
+     bottom-left corner, each sweeps along a curved path into place (pricing.js). Switching tab gathers them back to
+     the deck and deals the other set. Prices / validity are DUMMY (as in Figma) until the studio's packages arrive. -->
+<section class="sec sec--pricing" id="pricing" aria-label="Pricing">
+  <div class="canvas canvas--pricing">
+    <p class="pr__eyebrow" data-pr-in>Packages &amp; memberships</p>
+    <h2 class="pr__title">
+      <span class="pr__line"><span data-pr-line>Find your</span></span>
+      <span class="pr__line"><span data-pr-line>rhythm</span></span>
+    </h2>
+    <img class="pr__star" src="assets/pricing/star-16.svg" alt="" aria-hidden="true" style="left:462px;top:142px;width:16px;height:16px" data-pr-star>
+
+    <div class="pr__tabs" role="tablist" aria-label="Packages" data-pr-tabs data-pr-in>
+      <span class="pr__tab-ind" data-pr-ind aria-hidden="true"></span>
+      <button class="pr__tab" type="button" role="tab" aria-selected="true" data-pr-tab="packs">Class Packs</button>
+      <button class="pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="memberships">Memberships</button>
+    </div>
+
+    <div class="pr__deck" role="tabpanel" aria-live="polite" data-pr-deck>
+      <article class="pr-card" data-pr-card data-rot="-11" style="left:165.08px;top:450.14px">
+        <div class="pr-card__paper" data-cursor-hover>
+          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 01</span></div>
+          <h3 class="pr-card__name" data-f="name">Single class</h3>
+          <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
+          <p class="pr-card__valid" data-f="valid">Valid 7 days (dummy)</p>
+          <i class="pr-card__rule" aria-hidden="true"></i>
+          <ul class="pr-card__list" data-f="items"><li>1 group class</li><li>Any category</li><li>Book via WhatsApp</li></ul>
+          <span class="pr-card__spacer"></span>
+          <a class="cta cta--solid pr-card__cta" href="#" data-magnetic data-cursor="blend">
+            <span class="cta__fill" aria-hidden="true"></span>
+            <span class="cta__inner" data-magnetic-inner>
+              <img class="cta__dot cta__dot--l" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
+              <span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span>
+              <img class="cta__dot cta__dot--r" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
+            </span>
+          </a>
+          <img class="pr-card__stamp" src="assets/pricing/stamp.png" alt="" aria-hidden="true" style="left:299.57px;top:377.82px" data-pr-stamp>
+          <div class="pr-card__postmark" aria-hidden="true" style="left:244.86px;top:419.43px" data-pr-postmark>
+            <img src="assets/pricing/postmark.png" alt=""><span class="pm pm--1">Poised</span><span class="pm pm--2">Jakarta</span><span class="pm pm--3" data-pr-date>01 · 12 · 26</span>
+          </div>
+        </div>
+      </article>
+      <article class="pr-card" data-pr-card data-rot="0" style="left:486px;top:278px">
+        <div class="pr-card__paper" data-cursor-hover>
+          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 02</span></div>
+          <h3 class="pr-card__name" data-f="name">5-class pack</h3>
+          <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
+          <p class="pr-card__valid" data-f="valid">Valid 30 days (dummy)</p>
+          <i class="pr-card__rule" aria-hidden="true"></i>
+          <ul class="pr-card__list" data-f="items"><li>5 group classes</li><li>Any category</li><li>Book via WhatsApp</li></ul>
+          <span class="pr-card__spacer"></span>
+          <a class="cta cta--solid pr-card__cta" href="#" data-magnetic data-cursor="blend">
+            <span class="cta__fill" aria-hidden="true"></span>
+            <span class="cta__inner" data-magnetic-inner>
+              <img class="cta__dot cta__dot--l" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
+              <span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span>
+              <img class="cta__dot cta__dot--r" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
+            </span>
+          </a>
+          <img class="pr-card__stamp" src="assets/pricing/stamp.png" alt="" aria-hidden="true" style="left:299.57px;top:72.82px" data-pr-stamp>
+          <div class="pr-card__postmark" aria-hidden="true" style="left:244.86px;top:123.43px" data-pr-postmark>
+            <img src="assets/pricing/postmark.png" alt=""><span class="pm pm--1">Poised</span><span class="pm pm--2">Jakarta</span><span class="pm pm--3" data-pr-date>01 · 12 · 26</span>
+          </div>
+        </div>
+      </article>
+      <article class="pr-card" data-pr-card data-rot="12" style="left:867.24px;top:176.3px">
+        <div class="pr-card__paper" data-cursor-hover>
+          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 03</span></div>
+          <h3 class="pr-card__name" data-f="name">10-class pack</h3>
+          <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
+          <p class="pr-card__valid" data-f="valid">Valid 60 days (dummy)</p>
+          <i class="pr-card__rule" aria-hidden="true"></i>
+          <ul class="pr-card__list" data-f="items"><li>10 group classes</li><li>Any category</li><li>Book via WhatsApp</li></ul>
+          <span class="pr-card__spacer"></span>
+          <a class="cta cta--solid pr-card__cta" href="#" data-magnetic data-cursor="blend">
+            <span class="cta__fill" aria-hidden="true"></span>
+            <span class="cta__inner" data-magnetic-inner>
+              <img class="cta__dot cta__dot--l" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
+              <span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span>
+              <img class="cta__dot cta__dot--r" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
+            </span>
+          </a>
+          <img class="pr-card__stamp" src="assets/pricing/stamp.png" alt="" aria-hidden="true" style="left:299.57px;top:230.82px" data-pr-stamp>
+          <div class="pr-card__postmark" aria-hidden="true" style="left:244.86px;top:279.43px" data-pr-postmark>
+            <img src="assets/pricing/postmark.png" alt=""><span class="pm pm--1">Poised</span><span class="pm pm--2">Jakarta</span><span class="pm pm--3" data-pr-date>01 · 12 · 26</span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="pr__note" data-pr-in><p>Class packs for busy weeks, memberships for when movement becomes a habit, and private sessions made just for you.</p></div>
+
+    <div class="leaf leaf--pricing" data-leaf data-leaf-strength=".5" aria-hidden="true">
+      <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
+        <img src="assets/pricing/leaf-pricing.png" alt="">
+      </div></div></div>
+    </div>
+    <img class="pr__rose" src="assets/pricing/rose.png" alt="" aria-hidden="true" style="left:640px;top:821.98px;width:128px;height:166.03px" data-rot="118" data-pr-rose>
+    <img class="pr__rose" src="assets/pricing/rose.png" alt="" aria-hidden="true" style="left:1228.93px;top:88.14px;width:96px;height:124.52px" data-rot="-118" data-pr-rose>
+    <img class="pr__star" src="assets/pricing/star-12.svg" alt="" aria-hidden="true" style="left:1229px;top:854px;width:12px;height:12px" data-pr-star>
+  </div>
+</section>
+
+<!-- ============ Ch9 · FAQ — Before your first class (Figma 1316:1278) ============
+     Rises over Pricing (which drifts up at half speed behind it). Answers 2–7 are from the client docs; the cancellation
+     policy isn't in them yet → "Details coming soon." (TBD) -->
+<section class="sec sec--faq" id="faq" aria-label="Before your first class">
+  <div class="canvas canvas--faq" data-fq-canvas>
+    <div class="faq__left">
+      <div class="faq__intro">
+        <p class="faq__eyebrow" data-fq-in>Good to know</p>
+        <div class="faq__head">
+          <h2 class="faq__title">
+            <span class="faq__line"><span data-fq-line>Before your</span></span>
+            <span class="faq__line"><span data-fq-line>first class</span></span>
+          </h2>
+          <p class="faq__sub" data-fq-in>Everything you need to arrive calm and ready.</p>
+        </div>
+      </div>
+
+      <!-- Postcard · Still curious (rotated 4°, stamp −3°) -->
+      <div class="faq__slot">
+        <div class="faq__card" data-fq-card>
+          <div class="faq__paper" aria-hidden="true"><img src="assets/faq/postcard-paper.jpg" alt=""></div>
+          <div class="faq__card-copy">
+            <p class="faq__card-title">Still curious?</p>
+            <p class="faq__card-sub">Chat with us on WhatsApp.</p>
+          </div>
+          <a class="cta cta--solid cta--wa" href="#" data-magnetic data-cursor="blend" data-fq-wa>
+            <span class="cta__fill" aria-hidden="true"></span>
+            <span class="cta__inner" data-magnetic-inner>
+              <span class="cta__label"><span class="roll" data-text="Chat on WhatsApp">Chat on WhatsApp</span></span>
+              <span class="faq__wa-arrow" aria-hidden="true"><span data-g="→">→</span></span>
+            </span>
+          </a>
+          <div class="faq__stamp" data-fq-stamp aria-hidden="true"><img src="assets/faq/stamp@3x.png" alt=""></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="faq__list" data-fq-list>
+      <span class="faq__rule faq__rule--top" aria-hidden="true"></span>
+      <div class="faq__item is-open" data-fq-item>
+        <h3 class="faq__h"><button class="faq__q" type="button" id="faq-q1" aria-expanded="true" aria-controls="faq-a1" data-cursor-hover>
+          <span class="faq__no">01</span><span class="faq__text">How do I book a class?</span>
+          <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
+        </button></h3>
+        <div class="faq__a" id="faq-a1" role="region" aria-labelledby="faq-q1"><p>Check which sessions still have spots on our schedule, then tap “Book via WhatsApp” — your message is prefilled with the class, date and time. Your spot is confirmed once payment is received.</p></div>
+        <span class="faq__rule" aria-hidden="true"></span>
+      </div>
+      <div class="faq__item" data-fq-item>
+        <h3 class="faq__h"><button class="faq__q" type="button" id="faq-q2" aria-expanded="false" aria-controls="faq-a2" data-cursor-hover>
+          <span class="faq__no">02</span><span class="faq__text">When is my spot confirmed?</span>
+          <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
+        </button></h3>
+        <div class="faq__a" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden><p>Your spot is confirmed once payment is received. We’ll confirm your spot on WhatsApp.</p></div>
+        <span class="faq__rule" aria-hidden="true"></span>
+      </div>
+      <div class="faq__item" data-fq-item>
+        <h3 class="faq__h"><button class="faq__q" type="button" id="faq-q3" aria-expanded="false" aria-controls="faq-a3" data-cursor-hover>
+          <span class="faq__no">03</span><span class="faq__text">What happens when a class is full?</span>
+          <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
+        </button></h3>
+        <div class="faq__a" id="faq-a3" role="region" aria-labelledby="faq-q3" hidden><p>Join the waiting list via WhatsApp and we’ll let you know.</p></div>
+        <span class="faq__rule" aria-hidden="true"></span>
+      </div>
+      <div class="faq__item" data-fq-item>
+        <h3 class="faq__h"><button class="faq__q" type="button" id="faq-q4" aria-expanded="false" aria-controls="faq-a4" data-cursor-hover>
+          <span class="faq__no">04</span><span class="faq__text">Do I need grip socks?</span>
+          <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
+        </button></h3>
+        <div class="faq__a" id="faq-a4" role="region" aria-labelledby="faq-q4" hidden><p>Yes for Pilates — grip socks are required in all Poised Pilates classes.</p></div>
+        <span class="faq__rule" aria-hidden="true"></span>
+      </div>
+      <div class="faq__item" data-fq-item>
+        <h3 class="faq__h"><button class="faq__q" type="button" id="faq-q5" aria-expanded="false" aria-controls="faq-a5" data-cursor-hover>
+          <span class="faq__no">05</span><span class="faq__text">I’m a complete beginner — which class should I take?</span>
+          <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
+        </button></h3>
+        <div class="faq__a" id="faq-a5" role="region" aria-labelledby="faq-q5" hidden><p>Poised Barre is low-impact and suitable for all levels.</p></div>
+        <span class="faq__rule" aria-hidden="true"></span>
+      </div>
+      <div class="faq__item" data-fq-item>
+        <h3 class="faq__h"><button class="faq__q" type="button" id="faq-q6" aria-expanded="false" aria-controls="faq-a6" data-cursor-hover>
+          <span class="faq__no">06</span><span class="faq__text">What is the cancellation policy?</span>
+          <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
+        </button></h3>
+        <div class="faq__a" id="faq-a6" role="region" aria-labelledby="faq-q6" hidden><p>Details coming soon.</p></div>
+        <span class="faq__rule" aria-hidden="true"></span>
+      </div>
+      <div class="faq__item" data-fq-item>
+        <h3 class="faq__h"><button class="faq__q" type="button" id="faq-q7" aria-expanded="false" aria-controls="faq-a7" data-cursor-hover>
+          <span class="faq__no">07</span><span class="faq__text">Can I book a private session or event?</span>
+          <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
+        </button></h3>
+        <div class="faq__a" id="faq-a7" role="region" aria-labelledby="faq-q7" hidden><p>Any Poised class can be made private, for individuals or groups, and tailored to your goal — post-injury rehabilitation, company wellness, a bridal shower or a birthday. Reformer Pilates is available as a private class. Ask us on WhatsApp.</p></div>
+        <span class="faq__rule" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ============ MENU PANEL (Figma 1220:2259) ============
      Opens over the Menu button: 40px from the top and 40px from the right,
@@ -400,10 +727,10 @@
           <p class="menu-group__title" data-menu-item>Menu</p>
           <ul class="menu-nav">
           <li><a class="menu-link" href="#classes" data-menu-item><span class="menu-link__num">01</span><span class="menu-link__label"><span class="roll" data-text="Classes">Classes</span></span></a></li>
-          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">02</span><span class="menu-link__label"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
+          <li><a class="menu-link" href="#schedule" data-menu-item><span class="menu-link__num">02</span><span class="menu-link__label"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
           <li><a class="menu-link" href="#teachers" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Teachers">Teachers</span></span></a></li>
-          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="Studio">Studio</span></span></a></li>
-          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">05</span><span class="menu-link__label"><span class="roll" data-text="Pricing">Pricing</span></span></a></li>
+          <li><a class="menu-link" href="#studio" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="Studio">Studio</span></span></a></li>
+          <li><a class="menu-link" href="#pricing" data-menu-item><span class="menu-link__num">05</span><span class="menu-link__label"><span class="roll" data-text="Pricing">Pricing</span></span></a></li>
           <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">06</span><span class="menu-link__label"><span class="roll" data-text="FAQ">FAQ</span></span></a></li>
           <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">07</span><span class="menu-link__label"><span class="roll" data-text="Contact">Contact</span></span></a></li>
           </ul>
@@ -429,13 +756,21 @@
   </aside>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
-<script src="cursor.js"></script>
-<script src="main.js"></script>
-<script src="sand.js"></script>
-<script src="classes.js"></script>
-<script src="teachers.js"></script>
+<!-- animation libraries: installed with npm (package.json), copied here by `npm run vendor` -->
+<script src="vendor/gsap.min.js?v=3.15.1"></script>
+<script src="vendor/ScrollTrigger.min.js?v=3.15.1"></script>
+<script src="vendor/MotionPathPlugin.min.js?v=3.15.1"></script>
+<script src="vendor/CustomEase.min.js?v=3.15.1"></script>
+<script src="vendor/lenis.min.js?v=1.3.29"></script>
+<script src="cursor.js?v=1201s"></script>
+<script src="main.js?v=1201s"></script>
+<script src="sand.js?v=1201s"></script>
+<script src="hero-ink.js?v=1201s"></script>
+<script src="classes.js?v=1201s"></script>
+<script src="teachers.js?v=1201s"></script>
+<script src="studio.js?v=1201s"></script>
+<script src="schedule.js?v=1201s"></script>
+<script src="pricing.js?v=1201s"></script>
+<script src="faq.js?v=1201s"></script>
 </body>
 </html>

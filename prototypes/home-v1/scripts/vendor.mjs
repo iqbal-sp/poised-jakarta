@@ -1,0 +1,13 @@
+// Copies the browser builds of the animation libraries from node_modules into vendor/ (loaded by index.html).
+import { cpSync, mkdirSync } from 'node:fs';
+const files = {
+  'gsap/dist/gsap.min.js': 'gsap.min.js',
+  'gsap/dist/ScrollTrigger.min.js': 'ScrollTrigger.min.js',
+  'gsap/dist/MotionPathPlugin.min.js': 'MotionPathPlugin.min.js',
+  'gsap/dist/CustomEase.min.js': 'CustomEase.min.js',
+  'lenis/dist/lenis.min.js': 'lenis.min.js',
+  'lenis/dist/lenis.css': 'lenis.css',
+};
+mkdirSync('vendor', { recursive: true });
+for (const [from, to] of Object.entries(files)) cpSync(`node_modules/${from}`, `vendor/${to}`);
+console.log('vendor/ updated:', Object.values(files).join(', '));

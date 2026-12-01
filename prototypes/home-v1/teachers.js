@@ -35,7 +35,7 @@
     ['Nadiah', 'Toning by Poised'],
     ['Uul', 'Raks Sharki'],
   ];
-  const PHOTO = 'assets/teachers/teacher-placeholder.jpg';
+  const PHOTO = 'assets/teachers/teacher-placeholder-toned.jpg';   // the card's soft-light tone is baked in
   const N = TEACHERS.length;
 
   /* ---------------- geometry (design px) ---------------- */
@@ -43,6 +43,8 @@
   const R = 1360;                      // card centres
   const TAG_R = 1226;                  // name tags, just below each card
   const STEP = 9;                      // degrees between two teachers
+  const GAP = 1.6;                     // extra room either side of the active card (B · Rose: 10.6° · 19.6° · 28.6° · 37.6°)
+  const angleOf = o => o * STEP + GAP * Math.max(-1, Math.min(1, o));
   const RAD = Math.PI / 180;
   const ARC_PX = R * STEP * RAD;       // ≈ 214px of arc per teacher (drag distance for one step)
   const SMALL = 168 / 220;             // side cards are 168×224, the active one 220×292
@@ -59,7 +61,7 @@
   const arc = $('[data-ch5-arc]'), dragEl = $('[data-ch5-drag]');
   const halo = $('[data-ch5-halo]'), crown = $('[data-ch5-crown]');
   const ring = $('[data-ch5-ring]'), outer = $('[data-ch5-outer]'), track = $('[data-ch5-track]');
-  const sky = $('[data-ch5-sky]'), sun = $('[data-ch5-sun]');
+  const sky = $('[data-ch5-sky]'), sun = $('[data-ch5-sun]'), haze = $('[data-ch5-haze]'), roses = $('[data-ch5-roses]');
   const nameEl = $('[data-ch5-name]'), classesEl = $('[data-ch5-classes]'), curEl = $('[data-ch5-current]');
   const bar = $('[data-ch5-bar]'), cta = $('[data-ch5-cta]');
   const prevBtn = $('[data-ch5-prev]'), nextBtn = $('[data-ch5-next]');
@@ -74,7 +76,7 @@
     el.type = 'button';
     el.className = 'ch5__card';
     el.setAttribute('aria-label', `${name} — ${classes}`);
-    el.innerHTML = `<img src="${PHOTO}" alt="" draggable="false" decoding="async"><span class="ch5__veil" aria-hidden="true"></span>`;
+    el.innerHTML = `<img src="${PHOTO}" alt="" draggable="false" decoding="async"><span class="ch5__veil" aria-hidden="true"></span><span class="ch5__tone" aria-hidden="true"></span>`;
     const tag = document.createElement('span');
     tag.className = 'ch5__tag';
     tag.setAttribute('aria-hidden', 'true');
@@ -94,19 +96,20 @@
       const real = wrap(c.i - state.pos);            // where this card sits, in steps from the top
       const o = real * state.spread;                 // (arrival: the fan opens from a tighter arc)
       const a = Math.abs(real);
-      const th = o * STEP * RAD;
+      const deg = angleOf(o);
+      const th = deg * RAD;
       const sin = Math.sin(th), cos = Math.cos(th);
       const near = Math.min(a, 1);
       const scale = 1 + (SMALL - 1) * easeOut(near);
       const op = Math.min(1, opaAt(a) + c.glow) * state.show;
       const r = R + c.lift;
-      c.el.style.transform = `translate(${(CX + r * sin).toFixed(2)}px,${(CY - r * cos).toFixed(2)}px) rotate(${(o * STEP).toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+      c.el.style.transform = `translate(${(CX + r * sin).toFixed(2)}px,${(CY - r * cos).toFixed(2)}px) rotate(${deg.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
       c.el.style.opacity = op.toFixed(3);
       c.el.style.zIndex = 20 - Math.round(a * 2);
       c.el.style.visibility = op < .005 ? 'hidden' : 'visible';
       c.veil.style.opacity = (1 - near).toFixed(3);
       const tr = TAG_R + c.lift;
-      c.tag.style.transform = `translate(${(CX + tr * sin).toFixed(2)}px,${(CY - tr * cos).toFixed(2)}px) rotate(${(o * STEP).toFixed(3)}deg) translate(-50%,-50%)`;
+      c.tag.style.transform = `translate(${(CX + tr * sin).toFixed(2)}px,${(CY - tr * cos).toFixed(2)}px) rotate(${deg.toFixed(3)}deg) translate(-50%,-50%)`;
       c.tag.style.opacity = (op * near).toFixed(3);
       // the custom cursor says what a click will do: read (active) or turn left / right
       const want = a < .5 ? 'label' : real < 0 ? 'arrow-left' : 'arrow-right';
@@ -155,6 +158,8 @@
         .to(halo, { scale: .965, opacity: .4, duration: .22, ease: 'power2.out' })
         .to(halo, { scale: 1, opacity: 1, duration: .8, ease: 'power3.out' });
       gsap.to(crown, { rotation: `+=${45 * dir}`, duration: .9, ease: 'power3.out' });
+      // the rose haze behind the halo dims for a beat and glows back up behind the newcomer
+      if (gsap.getProperty(haze, 'opacity') > .5) gsap.fromTo(haze, { opacity: .55 }, { opacity: 1, duration: 1.2, ease: 'power2.out', overwrite: 'auto' });
     }
     activeIdx = idx;
   }
@@ -256,16 +261,23 @@
   if (REDUCED) return;
 
   /* ---------------- ambient ---------------- */
-  stars.forEach((s, i) => gsap.fromTo(s, { scale: .7, opacity: .45 },
-    { scale: 1.15, opacity: 1, duration: 2.4 + i * .7, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .5 }));
-  gsap.to(sun, { scale: 1.05, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 20%' });
+  const ambient = [
+    ...stars.map((s, i) => gsap.fromTo(s, { scale: .7, opacity: .45 },
+      { scale: 1.15, opacity: 1, duration: 2.4 + i * .7, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .5 })),
+    gsap.to(sun, { scale: 1.05, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 20%' }),
+    gsap.to(haze, { scale: 1.06, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 40%' }),
+  ];
+  // breathe only while Teachers is on screen (off screen they'd keep the compositor busy for nothing)
+  new IntersectionObserver(([e]) => ambient.forEach(tw => e.isIntersecting ? tw.resume() : tw.pause())).observe(sec);
 
   // the sky and the sunlight drift a little with the mouse, in opposite directions (the leaf shadow: main.js)
   const skyX = gsap.quickTo(sky, 'x', { duration: 2.2, ease: 'power3.out' }), skyY = gsap.quickTo(sky, 'y', { duration: 2.2, ease: 'power3.out' });
   const sunX = gsap.quickTo(sun, 'x', { duration: 3, ease: 'power3.out' }), sunY = gsap.quickTo(sun, 'y', { duration: 3, ease: 'power3.out' });
+  // the blurred roses behind everything drift the other way, slowest of all (deepest layer)
+  const rosesX = gsap.quickTo(roses, 'x', { duration: 3.6, ease: 'power3.out' }), rosesY = gsap.quickTo(roses, 'y', { duration: 3.6, ease: 'power3.out' });
   addEventListener('pointermove', e => {
     const nx = (e.clientX / innerWidth) * 2 - 1, ny = (e.clientY / innerHeight) * 2 - 1;
-    skyX(nx * 12); skyY(ny * 6); sunX(-nx * 24); sunY(-ny * 12);
+    skyX(nx * 12); skyY(ny * 6); sunX(-nx * 24); sunY(-ny * 12); rosesX(-nx * 22); rosesY(-ny * 14);
   }, { passive: true });
 
   /* ---------------- arrival ---------------- */
@@ -274,7 +286,7 @@
   gsap.set(lede, { autoAlpha: 0, y: 14 });
   gsap.set(controls, { autoAlpha: 0, y: 10 });
   gsap.set(orbits, { autoAlpha: 0 });
-  gsap.set(sun, { autoAlpha: 0 });
+  gsap.set([sun, haze], { autoAlpha: 0 });
   gsap.set(halo, { autoAlpha: 0, scale: .86 });
   gsap.set(crown, { autoAlpha: 0, scale: 0 });
   gsap.set(info, { autoAlpha: 0, y: 16 });
@@ -283,6 +295,7 @@
 
   const arrive = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
     .to(sun, { autoAlpha: 1, duration: 2, ease: 'power1.inOut' }, 0)
+    .to(haze, { autoAlpha: 1, duration: 1.8, ease: 'power1.inOut' }, .6)
     .to(lines, { yPercent: 0, duration: 1.1, stagger: .14 }, .1)
     .to(lede, { autoAlpha: 1, y: 0, duration: .9 }, .45)
     .to(orbits, { autoAlpha: 1, duration: 1.6, ease: 'power1.inOut' }, .15)
@@ -295,6 +308,98 @@
     .to(controls, { autoAlpha: 1, y: 0, duration: .7, stagger: .05 }, .6);
 
   gsap.matchMedia().add('(min-width: 1025px)', () => {
+    // (no scroll weight here: the dwell below is what holds the reader — weight + dwell + pin felt sluggish)
+
+    // ---- hand-off to Studio ----
+    // 1. dwell: Teachers settles full-screen and stays there. The reader can scroll into it, but the page eases to
+    //    a stop at a soft wall until they have been with the teachers for DWELL seconds (scrolling back up is
+    //    always free). Then the wall is gone and the rest is driven by the scroll.
+    // 2. hand-off (scrubbed): the camera pushes in toward the crown star, the heading lifts away, Teachers dims, and
+    //    Studio rises from below inside a dome — a circle that shares the orbit's curve, arched at first and
+    //    flattening as it grows until it covers the screen — with a soft glowing ring riding its edge.
+    const studio = document.querySelector('.sec--studio');
+    const stage = $('.ch5__stage'), head = $('.ch5__head'), dim = $('[data-ch5-dim]');
+    const LENIS = typeof lenis !== 'undefined' ? lenis : null;      // main.js
+    if (studio && stage) {
+      const DWELL = 2;                    // seconds with the teachers before the hand-off can start
+      const HOLD = .35, HAND = 1;         // pinned scroll, in screens: still → hand-off
+      const hasCE = typeof CustomEase !== 'undefined';
+      if (hasCE) gsap.registerPlugin(CustomEase);
+      // a slow start, a long confident middle and a gentle landing — the camera never jerks into motion
+      const PUSH = hasCE ? CustomEase.create('poisedPush', 'M0,0 C0.26,0 0.32,0.18 0.46,0.42 0.6,0.66 0.74,1 1,1') : 'sine.inOut';
+      const LIFT = hasCE ? CustomEase.create('poisedLift', 'M0,0 C0.4,0 0.3,1 1,1') : 'power2.inOut';
+
+      gsap.set(stage, { transformOrigin: '720px 395px' });          // the crown star above the halo
+      // Studio's dome: the circle tangent to Studio's top edge, radius R = W × (.5 + 19.5p³) — arched → nearly flat.
+      // Drawn as a scaled box with half-width top corners (s = R / (W/2)) whose content counter-scales, so the GPU only
+      // re-composites it: no clip-path, no repaint, no layout per frame
+      const dome = studio.querySelector('[data-studio-dome]'), domeIn = studio.querySelector('[data-studio-dome-in]');
+      const rim = studio.querySelector('[data-studio-rim]');
+      const sizeDome = () => studio.style.setProperty('--dome', `${studio.offsetWidth / 2}px`);
+      sizeDome();
+      let isOpen = null;
+      const handoff = p => {
+        const open = p >= 1;
+        if (open !== isOpen) { isOpen = open; dome.classList.toggle('is-open', open); }
+        if (open) return;
+        const s = 1 + 39 * p * p * p;
+        dome.style.transform = `scale(${s.toFixed(4)})`;
+        domeIn.style.transform = `scale(${(1 / s).toFixed(5)})`;
+        rim.style.opacity = (Math.min(1, p * 8) * (1 - gsap.utils.clamp(0, 1, (s - 1.4) / 2.6))).toFixed(3);   // the glow fades as the edge flattens
+      };
+
+      // the dome follows the page itself (Studio really scrolls up underneath), so it reads the hand-off's
+      // progress straight from the scroll position; the camera rides the same span on its own eases
+      const T = HOLD + HAND;
+      const camera = gsap.timeline({ defaults: { duration: HAND } })
+        .to({}, { duration: HOLD }, 0)                                                 // the still part
+        .to(stage, { scale: 1.14, ease: PUSH }, HOLD)
+        .to(head, { yPercent: -18, autoAlpha: 0, ease: LIFT, duration: HAND * .55 }, HOLD)
+        .to(dim, { opacity: .35, ease: 'power1.in' }, HOLD);
+      const handP = p => gsap.utils.clamp(0, 1, (p * T - HOLD) / HAND);
+      let pin = null, since = 0, open = false, easing = false;
+      const wall = () => (pin ? pin.start : 0) + HOLD * innerHeight * .4;   // a little way into the still part
+      const ready = () => open || (since && performance.now() - since >= DWELL * 1000 && (open = true));
+      pin = ScrollTrigger.create({
+        trigger: sec, pin: true, start: 'top top', end: () => `+=${T * innerHeight}`,
+        scrub: LENIS ? true : 1, animation: camera, invalidateOnRefresh: true,   // Lenis already smooths the scroll: no second lag on top
+        onUpdate: self => { handoff(handP(self.progress)); guard(); },
+        onRefresh: self => { sizeDome(); handoff(handP(self.progress)); if (pin && !since && self.scroll() > wall() + 2) open = true; },   // (re)loaded further down
+        onLeave: () => handoff(1), onLeaveBack: () => handoff(0),
+      });
+
+      // ---- the dwell ----
+      ScrollTrigger.create({
+        trigger: sec, start: 'top 15%',                                // the teachers fill the screen: start the clock
+        onEnter: () => { if (!since) since = performance.now(); },
+      });
+      ScrollTrigger.create({
+        trigger: sec, start: 'top bottom',                             // left back up past Teachers: next visit dwells again
+        onLeaveBack: () => { since = 0; open = false; },
+      });
+      if (LENIS) {
+        // wheel / trackpad: let the scroll glide up to the wall and settle there (never past it) until it opens
+        LENIS.options.virtualScroll = data => {
+          if (data.deltaY <= 0 || ready()) return true;
+          const room = wall() - LENIS.targetScroll;
+          if (room > .5) { data.deltaY = Math.min(data.deltaY, room); return true; }
+          if (data.event.cancelable) data.event.preventDefault();
+          return false;
+        };
+      }
+      // jumping by the menu / an anchor isn't browsing past the teachers: let it through
+      document.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) open = true; }, true);
+      // keyboard / scrollbar drags skip the wheel path: ease them back to the wall
+      function guard() {
+        if (!pin || easing || ready()) return;
+        const y = LENIS ? LENIS.scroll : scrollY;
+        if (y <= wall() + 2) return;
+        if (y >= pin.end - 2) { open = true; return; }                 // jumped well past Teachers (End key, scrollbar): don't drag them back
+        easing = true;
+        const done = () => { easing = false; };
+        LENIS ? LENIS.scrollTo(wall(), { duration: .8, onComplete: done, force: true }) : (scrollTo({ top: wall(), behavior: 'smooth' }), setTimeout(done, 800));
+      }
+    }
     // the section simply scrolls in after Ch4 (no overlap); its content plays in once most of it is up
     ScrollTrigger.create({
       trigger: sec, start: 'top 40%',

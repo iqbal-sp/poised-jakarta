@@ -28,6 +28,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .canvas--manifesto{top:var(--lip,200px);height:960px}
 .abs{position:absolute;max-width:none}
 .star{width:18px;height:18px}
+/* ink layer over the hero arcs: covers the whole hero canvas (the arcs run past the 1440×847 stage on wide screens) */
+.hero-ink{position:absolute;left:calc((1440px - var(--hw,1440px)) / 2);top:calc((847px - var(--hh,847px)) / 2);
+  width:var(--hw,1440px);height:var(--hh,847px);pointer-events:none}
 
 /* grain: rgba(0,0,0,.05) + 128px noise tile, overlay 35% */
 .noise{position:absolute;pointer-events:none;background:rgba(0,0,0,.05)}
@@ -111,6 +114,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cta:active .cta__inner{transform:scale(.96)}
 .cta--menu{width:156px;align-self:flex-start}
 .cta--solid{background:#EC9191}   /* hero CTA (Figma 1220:2418) is a flat clay pill */
+/* light pill on the rose Teachers background: blush fill, mauve label; hover grows a slightly deeper blush */
+.cta--light{background:rgba(253,243,241,.94);color:#8E5E6B;box-shadow:0 8px 24px rgba(89,46,61,.14)}
+.cta--light .cta__fill{background:#F6DDD9}
+.cta--light:hover,.cta--light:focus-visible{box-shadow:0 12px 30px -6px rgba(89,46,61,.24)}
+.cta--light:focus-visible{outline-color:#FDF3F1}
 
 /* ---------- Menu panel (Figma 1220:2259) ----------
    Fixed card, 40px from the top and 40px from the right (scaled with the hero), over the Menu button. 417×735 design px, scaled by --ms (main.js) so it always fits the screen. */
@@ -145,18 +153,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .menu-nav:hover .menu-link:not(:hover) > *{opacity:.45}   /* on the children: GSAP owns the row's own opacity */
 .menu-link:focus-visible{outline:1px solid #564330;outline-offset:4px}
 .menu-divider{display:block;width:353px;height:.5px;max-width:none}
-
-.scrollhint{position:absolute;left:32px;bottom:33.5px;width:132px;padding-top:16px;
-  display:flex;align-items:center;justify-content:space-between;font:300 12px/normal var(--sans);font-stretch:115%;color:var(--body)}
-/* arrow keeps falling: slides down out of its 16px window, then drops back in from the top (loops) */
-.scrollhint__icon{width:16px;height:16px;display:grid;place-items:center;overflow:hidden}
-.scrollhint__icon img{width:7.40801px;height:10.369px;animation:arrow-fall 2.2s cubic-bezier(.65,0,.35,1) infinite}
-@keyframes arrow-fall{
-  0%  {transform:translateY(0);opacity:1}
-  45% {transform:translateY(14px);opacity:0}
-  46% {transform:translateY(-14px);opacity:0}
-  80%,100%{transform:translateY(0);opacity:1}
-}
 
 /* ---------- MANIFESTO ---------- */
 /* Liquid edge — half a screen tall; the body fades in from fully clear (top) to solid (bottom),
@@ -252,17 +248,37 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* photo zoom lives on a wrapper-free transform var so GSAP's reveal scale and the hover scale don't fight */
 .ch3__card > img{transform:scale(calc(var(--reveal-scale,1) * var(--hover-scale,1)));
   transition:--hover-scale .5s cubic-bezier(.2,.7,.2,1)}
-.ch3__scrim{position:absolute;inset:0;pointer-events:none;transition:opacity .3s ease-out}
-.ch3__scrim--hover{opacity:0;background:linear-gradient(180deg,rgba(42,33,26,0) 0%,rgba(42,33,26,0) 35%,rgba(42,33,26,.62) 100%)}
-.ch3__info{position:absolute;left:32px;bottom:32px;display:flex;flex-direction:column;align-items:flex-start;gap:28px}
+.ch3__scrim{position:absolute;inset:0;pointer-events:none;transition:opacity .6s cubic-bezier(.33,0,.2,1)}
+/* hover veil: the page's own cream rising from the bottom (under the blur), so the text sits on a soft light ground */
+/* Figma 1289:1331 (latest), mapped onto the 560px card: veil #F8EFE2 — 0 until 35.5%, .5 at 60.4%, .84 at the bottom edge
+   (the Figma layer bleeds 10px past the card, so its .86 stop sits just below it); plus the blur layer's own tint,
+   a #F8EFE2 wash rising from 0 at 36% to ~5% at the bottom */
+.ch3__scrim--hover{opacity:0;background:
+  linear-gradient(180deg,rgba(248,239,226,0) 0%,rgba(248,239,226,0) 35.5%,rgba(248,239,226,.5) 60.4%,rgba(248,239,226,.84) 100%),
+  linear-gradient(180deg,rgba(248,239,226,0) 36%,rgba(248,239,226,.047) 100%)}
+/* progressive blur behind the hover text: three copies of the photo, blurred 3 / 9 / 18px, each faded in by a staggered
+   linear mask, so the photo melts smoothly from sharp to soft toward the bottom.
+   Plain filter blur on copies, NOT backdrop-filter: a backdrop blur samples past the card's edges (nothing there) and
+   left a faint frame along them. A copy that runs out of pixels at an edge just shows the sharp photo beneath.
+   The copies follow the photo's zoom exactly (same transform + transition) and fade in with opacity. */
+.ch3__blur{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .7s cubic-bezier(.33,0,.2,1),visibility 0s linear .7s}
+.ch3__blur img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform;
+  transform:scale(var(--hover-scale,1));transition:--hover-scale .5s cubic-bezier(.2,.7,.2,1)}
+/* Figma progressive blur: 0 at 36% of the card → 20px at ~93%. SVG filters (index.html) instead of blur(): edge-safe */
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+.ch3__blur img:nth-child(1){filter:url(#ch3-blur-3);-webkit-mask-image:linear-gradient(180deg,transparent 36%,#000 57%);mask-image:linear-gradient(180deg,transparent 36%,#000 57%)}
+.ch3__blur img:nth-child(2){filter:url(#ch3-blur-10);-webkit-mask-image:linear-gradient(180deg,transparent 52%,#000 76%);mask-image:linear-gradient(180deg,transparent 52%,#000 76%)}
+.ch3__blur img:nth-child(3){filter:url(#ch3-blur-20);-webkit-mask-image:linear-gradient(180deg,transparent 70%,#000 93%);mask-image:linear-gradient(180deg,transparent 70%,#000 93%)}
+.ch3__info{position:absolute;left:32px;bottom:32px;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
 .ch3__text{display:flex;flex-direction:column;gap:4px}
-.ch3__name{font:400 40px/normal var(--serif);color:#FDFBF7;white-space:nowrap}
-.ch3__blurb{width:300px;font:400 18px/1.5 var(--sans);color:rgba(253,251,247,.92)}
-.ch3__link{display:flex;align-items:center;gap:12px;font:500 12px/1 var(--sans);letter-spacing:3.12px;color:rgba(253,251,247,.9);white-space:nowrap}
+.ch3__name{font:400 32px/normal var(--serif);color:#181716;white-space:nowrap}   /* dark ink on the cream veil */
+.ch3__blurb{width:260px;font:400 16px/1.45 var(--sans);color:#554F4C}
+.ch3__link{display:flex;align-items:center;gap:12px;font:500 12px/1 var(--sans);color:#2A211A;white-space:nowrap}
 .ch3__link-icon{width:20px;height:20px;display:grid;place-items:center;transition:transform .3s ease-out}
 .ch3__link-icon img{width:12.9605px;height:9.2607px}
 .ch3__link:hover .ch3__link-icon,.ch3__link:focus-visible .ch3__link-icon{transform:translateX(4px)}
-.ch3__link:focus-visible{outline:1px solid #FDFBF7;outline-offset:6px}
+.ch3__link:focus-visible{outline:1px solid #2A211A;outline-offset:6px}
 /* the three pieces fade + slide up one after another (300ms ease-out each) */
 .ch3__name,.ch3__blurb,.ch3__link{opacity:0;transform:translateY(14px);transition:opacity .3s ease-out,transform .3s ease-out}
 .ch3__blurb{transition-delay:.05s}
@@ -270,6 +286,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* hover / keyboard focus (not while dragging the slider) */
 .ch3__viewport:not(.is-dragging) .ch3__card:hover,.ch3__card:focus-within{--hover-scale:1.04}
 .ch3__viewport:not(.is-dragging) .ch3__card:hover .ch3__scrim--hover,.ch3__card:focus-within .ch3__scrim--hover{opacity:1}
+.ch3__viewport:not(.is-dragging) .ch3__card:hover .ch3__blur,.ch3__card:focus-within .ch3__blur{opacity:1;visibility:visible;
+  transition:opacity .7s cubic-bezier(.33,0,.2,1),visibility 0s}
 .ch3__viewport:not(.is-dragging) .ch3__card:hover :is(.ch3__name,.ch3__blurb,.ch3__link),
 .ch3__card:focus-within :is(.ch3__name,.ch3__blurb,.ch3__link){opacity:1;transform:none}
 @property --hover-scale{syntax:"<number>";inherits:true;initial-value:1}
@@ -352,18 +370,32 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- CH5 · INSPIRING TEACHERS (Figma 1232:2700) ----------
    One screen, fitted like Ch4: main.js sets --c5s = min(vw/1440, vh/960) and the canvas size (--c5w × --c5h);
    the 1440×960 composition is centred in it. Cards / tags are placed on the arc by teachers.js (transforms only). */
-.sec--ch5{height:100vh;background:#A77482}
-.canvas--ch5{width:var(--c5w,1440px);height:var(--c5h,960px);transform:scale(var(--c5s,1));background:#A77482}
-.ch5__noise::after{opacity:.08}
-.ch5__stage{position:absolute;left:50%;top:50%;width:1440px;height:960px;margin:-480px 0 0 -720px}
+/* "B · Soft" (Figma 1258:1237): a soft rose gradient top → bottom, a very fine grain */
+.sec--ch5{height:100vh;background:#A27985}
+.canvas--ch5{width:var(--c5w,1440px);height:var(--c5h,960px);transform:scale(var(--c5s,1));
+  background:linear-gradient(180deg,#C7A0A8 0%,#B58C96 50%,#A27985 100%)}
+/* "B · Rose (blurred bg)" (Figma 1277:1238): pink roses through Figma's bokeh shader (baked into the jpg, the shader is
+   WebGPU-only), then the 30px blur veil + rose wash, then a mauve tint that keeps the copy legible */
+.ch5__bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}   /* own stacking context: the tint stays inside */
+/* the 30px blur is baked into the image (a live CSS blur over the whole screen was redrawn on every scrolled frame) */
+.ch5__roses{position:absolute;inset:-80px;background:url(assets/teachers/roses-bokeh-blur.jpg) center/cover no-repeat;will-change:transform}
+.ch5__bg::after{content:"";position:absolute;inset:0;background:rgba(248,216,220,.25)}
+.ch5__tint{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(158,110,125,.55) 0%,rgba(178,133,145,.32) 45%,rgba(148,102,117,.6) 100%)}
+.ch5__stage{position:absolute;left:50%;top:50%;width:1440px;height:960px;margin:-480px 0 0 -720px;will-change:transform}
+/* the hand-off to Studio: a dim layer and the glowing edge of the rising dome (both driven by teachers.js) */
+.ch5__head{will-change:transform,opacity}
+.ch5__dim{position:absolute;inset:0;background:#3B2329;opacity:0;pointer-events:none;z-index:2;will-change:opacity}
 
 /* warm sunlight from the top: 1500×1000 ellipse, its svg carries a 40px blur bleed */
-.ch5__sun{position:absolute;left:-30px;top:-160px;width:1500px;height:1000px;pointer-events:none;will-change:transform,opacity}
-.ch5__sun img{position:absolute;left:-40px;top:-40px;width:1580px;height:1080px;max-width:none}
-/* leaf shadow (feathered): 1150×676 at (520,-70), radial feather mask, multiply 32% */
-.leaf--teachers{left:520px;top:-70px;width:1150px;height:676px;opacity:.32;
-  -webkit-mask:url(assets/teachers/leaf-mask.svg) 0 0/1150px 676px no-repeat;
-          mask:url(assets/teachers/leaf-mask.svg) 0 0/1150px 676px no-repeat}
+.ch5__sun{position:absolute;left:-230px;top:-420px;width:1900px;height:1250px;pointer-events:none;will-change:transform,opacity}
+.ch5__sun img{position:absolute;left:-60px;top:-60px;width:2020px;height:1370px;max-width:none}
+/* rose haze behind the active teacher: 1100×520, its svg carries a 50px blur bleed */
+.ch5__haze{position:absolute;left:170px;top:560px;width:1100px;height:520px;pointer-events:none;will-change:transform,opacity}
+.ch5__haze img{position:absolute;left:-50px;top:-50px;width:1200px;height:620px;max-width:none}
+/* leaf shadow (feathered): 1150×676 at (520,-70). The multiply blend + feather mask are baked into leaf-teachers.png
+   (its colour = rose bg × leaf), so it's a plain layer: a live blend + mask over an always-swaying layer cost a full
+   redraw of the section every frame */
+.leaf--teachers{left:520px;top:-70px;width:1150px;height:676px;opacity:.18;mix-blend-mode:normal}
 
 .ch5__sky{position:absolute;inset:0;pointer-events:none;will-change:transform}
 .ch5__orbit{position:absolute;pointer-events:none;will-change:transform}
@@ -374,8 +406,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__star{position:absolute;max-width:none;will-change:transform,opacity}
 .ch5__crown{position:absolute;left:711px;top:386px;width:18px;height:18px;max-width:none;pointer-events:none;will-change:transform}
 
-.ch5__halo{position:absolute;left:596px;top:410px;width:248px;height:320px;border:1px solid rgba(253,238,242,.7);
-  border-radius:124px 124px 0 0;pointer-events:none;will-change:transform,opacity}
+.ch5__halo{position:absolute;left:596px;top:410px;width:248px;height:320px;border:1px solid rgba(253,238,242,.45);
+  border-radius:124px 124px 0 0;box-shadow:0 0 36px rgba(255,237,235,.28);pointer-events:none;will-change:transform,opacity}
 
 /* drag surface: the lower half of the stage (wider than it, for wide screens) */
 .ch5__drag{position:absolute;left:-480px;top:380px;width:2400px;height:580px;cursor:grab;touch-action:pan-y}
@@ -383,11 +415,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__arc{position:absolute;left:0;top:0;width:1440px;height:960px;pointer-events:none;user-select:none}
 /* each card is the active size (220×292, arched top) and scaled down off-centre (168 / 220) */
 .ch5__card{position:absolute;left:-110px;top:-146px;width:220px;height:292px;padding:0;border-radius:110px 110px 0 0;overflow:hidden;
-  pointer-events:auto;will-change:transform,opacity;-webkit-mask-image:-webkit-radial-gradient(white,black)}
-.ch5__card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+  pointer-events:auto;will-change:transform,opacity;box-shadow:0 24px 50px -8px rgba(89,46,61,0);transition:box-shadow .6s ease}
+.ch5__card.is-active{box-shadow:0 24px 50px -8px rgba(89,46,61,.24)}
+.ch5__card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:inherit;
   transition:transform .9s cubic-bezier(.16,1,.3,1)}
-.ch5__veil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
-  background:linear-gradient(180deg,rgba(255,217,184,.18),rgba(167,116,130,.25))}
+.ch5__veil{position:absolute;inset:0;pointer-events:none;     /* the old soft-light wash, matched with a plain overlay */
+  background:linear-gradient(180deg,rgba(255,234,214,.09),rgba(255,234,214,.03) 60%,rgba(190,150,160,.03))}
+/* soft tone on every photo: a pale rose soft-light wash + a gradient that deepens toward the bottom */
+.ch5__tone{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,233,223,.1) 0%,rgba(181,140,150,0) 60%,rgba(162,121,133,.28) 100%)}
+/* (the pale rose soft-light wash is baked into the photo: teacher-placeholder-toned.jpg — real photos get the same bake) */
 .ch5__card.is-active:hover img,.ch5__card.is-active:focus-visible img{transform:scale(1.05)}
 .ch5__card:focus-visible{outline:1px solid #FDEEF2;outline-offset:4px}
 .ch5__tag{position:absolute;left:0;top:0;font:500 10px/normal var(--sans);color:rgba(253,238,242,.8);text-transform:uppercase;
@@ -406,7 +443,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__total{position:absolute;left:36px;top:16px;font:400 12px/normal var(--sans);letter-spacing:1.92px;color:rgba(253,238,242,.7);white-space:nowrap}
 /* arrows: 44px rings; a soft fill grows from the centre on hover (next keeps a faint fill at rest, as in Figma)
    and the arrow passes through — it slides out on its side and a copy slides in from the other */
-.ch5__arrow{position:absolute;top:0;width:44px;height:44px;border-radius:22px;border:1px solid rgba(253,238,242,.6);
+.ch5__arrow{position:absolute;top:0;width:44px;height:44px;border-radius:22px;border:1px solid rgba(253,238,242,.38);
   display:grid;place-items:center;isolation:isolate;color:#FDEEF2;transition:border-color .45s ease}
 .ch5__arrow--prev{left:136px}
 .ch5__arrow--next{left:192px}
@@ -424,7 +461,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__arrow--prev .ch5__glyph > span::after{left:100%}
 .ch5__arrow--next:hover .ch5__glyph > span,.ch5__arrow--next:focus-visible .ch5__glyph > span{transform:translateX(100%)}
 .ch5__arrow--prev:hover .ch5__glyph > span,.ch5__arrow--prev:focus-visible .ch5__glyph > span{transform:translateX(-100%)}
-.ch5__progress{position:absolute;left:0;top:59px;width:240px;height:1px;background:rgba(253,238,242,.3)}
+.ch5__progress{position:absolute;left:0;top:59px;width:240px;height:1px;background:rgba(253,238,242,.22)}
 .ch5__progress i{position:absolute;left:0;top:-.5px;width:240px;height:2px;background:#FDEEF2;transform-origin:0 50%;transform:scaleX(.1)}
 
 .ch5__title{font:400 80px/1 var(--serif);color:#FDEEF2;white-space:nowrap}
@@ -433,6 +470,300 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__line--2{left:231px;top:240px}
 .ch5__line > span{display:inline-block;will-change:transform}
 .ch5__lede{position:absolute;left:429px;top:146px;width:193px;font:400 12px/1.5 var(--sans);color:#fff}
+
+/* ---------- CH6 · THE STUDIO (Figma 1254:1265) ----------
+   1440×922 design px, scaled to the viewport width (--s) like the manifesto. White ground, feathered leaf shadow. */
+/* rises over Teachers (pulled up one screen into Teachers' hold) inside a growing circular dome — teachers.js */
+.sec--studio{height:calc(922px * var(--s));background:transparent;margin-top:-100vh;z-index:5;isolation:isolate}
+/* the dome: a box whose top corners are quarter circles of half the width (= the top of a circle tangent to the section's
+   top edge). teachers.js scales it up from its top centre while the inner layer scales down by the same amount, so the
+   content stays put and only the curve grows — all on the compositor, nothing is repainted while it rises */
+.studio__dome{position:absolute;inset:0;overflow:hidden;transform-origin:50% 0;will-change:transform;pointer-events:none;
+  border-radius:var(--dome,720px) var(--dome,720px) 0 0 / var(--dome,720px) var(--dome,720px) 0 0}
+.studio__dome-in{position:absolute;inset:0;transform-origin:50% 0;will-change:transform;pointer-events:auto}
+.studio__dome.is-open{overflow:visible;border-radius:0;transform:none!important}
+.studio__dome.is-open > .studio__dome-in{transform:none!important}
+/* a soft light along the dome's edge (scales with the dome, fades out as it flattens) */
+.studio__rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;will-change:opacity;
+  box-shadow:inset 0 0 26px rgba(255,236,232,.75),inset 0 0 3px rgba(255,255,255,.7)}
+.studio__dome.is-open > .studio__rim{display:none}
+.canvas--studio{height:922px;background:#FEF9FB}   /* "thin twine" (Figma 1276:1238): a faint blush ground */
+.leaf--studio{left:480px;top:-130px;width:1150px;height:676px;opacity:.28;mix-blend-mode:normal}   /* multiply + feather baked into leaf-studio.png */
+
+.studio__eyebrow{position:absolute;left:120px;top:120px;font:600 12px/normal "Figtree",var(--sans);letter-spacing:2.4px;color:#554F4C;white-space:nowrap}
+.studio__title{position:absolute;left:120px;top:150px;width:400px;font:400 60px/1.15 var(--serif);color:#1A1A1A}
+.studio__line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.studio__line > span{display:inline-block;will-change:transform}
+.studio__body{position:absolute;left:840px;top:156px;width:400px;font:400 16px/1.5 var(--sans);color:#6B6B6B}
+/* outline pill: border firms up, label rolls, arrow passes through, magnetic (main.js) */
+.studio__cta-wrap{position:absolute;left:840px;top:304px}
+.studio__cta{display:flex;padding:11px 20px;border:.5px solid rgba(24,23,22,.4);border-radius:999px;color:#181716;
+  font:600 13px/normal "Figtree",var(--sans);letter-spacing:.52px;white-space:nowrap;transition:border-color .45s ease,background-color .45s ease;will-change:transform}
+.studio__cta-inner{display:flex;align-items:center;gap:8px;will-change:transform}
+.studio__cta-label{display:block;overflow:hidden;line-height:1.2}
+.studio__cta-arrow{position:relative;display:block;overflow:hidden;width:14px;font:400 14px/1.2 "Figtree",var(--sans);text-align:center}
+.studio__cta-arrow > span{position:relative;display:block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.studio__cta-arrow > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;top:0;left:-100%;width:100%}
+.studio__cta:hover,.studio__cta:focus-visible{border-color:#181716;background-color:rgba(24,23,22,.03)}
+.studio__cta:hover .roll,.studio__cta:focus-visible .roll{transform:translateY(-100%)}
+.studio__cta:hover .studio__cta-arrow > span,.studio__cta:focus-visible .studio__cta-arrow > span{transform:translateX(100%)}
+.studio__cta:focus-visible{outline:1px solid #181716;outline-offset:4px}
+
+/* thin twine: 1600×686 at (-80,113), multiplied into the ground */
+.studio__rope{position:absolute;left:-80px;top:113px;width:1600px;height:686px;mix-blend-mode:multiply;pointer-events:none;will-change:clip-path}
+.studio__rope img{width:100%;height:100%;object-fit:cover}
+
+/* a print + its clothespin: the item holds the resting tilt (around its centre, as in Figma);
+   inside it, .studio__swing swings around the pin (126px, 2px: where the pin bites the twine) */
+.studio__item{position:absolute;width:252px;height:316px;margin:0;will-change:transform}
+.studio__swing{position:absolute;inset:0;transform-origin:126px 2px;will-change:transform}
+.studio__print{position:absolute;inset:0;border-radius:2px;overflow:hidden;transform-origin:50% 0;
+  background:#FBF8F1 url(assets/studio/paper.jpg) 0 0/cover;
+  box-shadow:4px 22px 40px -4px rgba(18,11,14,.1);
+  transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s cubic-bezier(.16,1,.3,1)}
+.studio__print::before{content:"";position:absolute;inset:0;background:rgba(255,254,250,.5)}
+.studio__photo{position:absolute;left:12px;top:12px;width:228px;height:252px;overflow:hidden;border:.5px solid rgba(0,0,0,.06)}
+.studio__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.16,1,.3,1)}
+.studio__photo::after{content:"";position:absolute;inset:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.28)}
+.studio__photo i{position:absolute;inset:0;pointer-events:none}
+.studio__glow{mix-blend-mode:multiply;background:radial-gradient(162.86px 180px at 193.8px 25.2px,rgba(255,204,140,.35),rgba(255,230,200,0));}
+.studio__grain{background:url(assets/noise.png) 0 0/256px 256px;mix-blend-mode:overlay;opacity:.05}
+.studio__sheen{background:linear-gradient(132.14deg,rgba(255,255,255,.22) 14.286%,rgba(255,255,255,.04) 39.286%,rgba(255,255,255,0) 57.143%,rgba(255,255,255,.06) 85.714%)}
+.studio__caption{position:absolute;left:14px;top:272px;font:italic 400 16px/normal var(--sans);color:#181716;white-space:nowrap}
+.studio__pin{position:absolute;left:116px;top:-41px;width:20px;height:86px;max-width:none;pointer-events:none;
+  filter:drop-shadow(3px 10px 6px rgba(61,46,31,.14)) drop-shadow(1px 2px 1.5px rgba(61,46,31,.28))}
+/* hover: the paper lifts toward you a touch (from the pin), its shadow deepens and the photo zooms gently */
+.studio__item:hover .studio__print{transform:scale(1.035);
+  box-shadow:6px 34px 54px -6px rgba(18,11,14,.16),0 8px 14px rgba(18,11,14,.05)}
+.studio__item:hover .studio__photo img{transform:scale(1.06)}
+
+/* ---------- CH7 · SCHEDULE (Figma 1265:1237) ----------
+   1440 wide, auto height (schedule.js sets --sc-h from the content), scaled to the viewport width (--s). */
+.sec--sched{height:calc(var(--sc-h,1232.5px) * var(--s));background:#FDF8FA}
+.canvas--sched{display:flex;flex-direction:column;align-items:flex-start;gap:48px;padding:120px;background:#FDF8FA}
+.sched__head{width:100%;display:flex;align-items:flex-end;justify-content:space-between}
+.sched__intro{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.sched__eyebrow{font:600 14px/normal var(--sans);color:#554F4C}
+.sched__title{font:400 64px/normal "Cormorant Garamond",var(--serif);color:#181716;white-space:nowrap}
+.sched__line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.sched__line > span{display:inline-block;will-change:transform}
+.sched__sub{width:560px;font:300 17px/1.5 var(--sans);color:#554F4C}
+
+/* text links (View full schedule · Book <date> via WhatsApp): underline wipes out to the right and back in from the
+   left, the label rolls, the arrow passes through */
+.sched__link{position:relative;display:inline-flex;align-items:center;gap:8px;padding-bottom:4px;font:600 14px/normal "Figtree",var(--sans);
+  color:#181716;white-space:nowrap}
+.sched__link::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#181716;transform-origin:100% 50%;
+  transition:transform .45s cubic-bezier(.65,0,.35,1)}
+.sched__link:hover::after,.sched__link:focus-visible::after{animation:sc-underline .9s cubic-bezier(.65,0,.35,1)}
+@keyframes sc-underline{0%{transform:scaleX(1);transform-origin:100% 50%}45%{transform:scaleX(0);transform-origin:100% 50%}
+  46%{transform:scaleX(0);transform-origin:0 50%}100%{transform:scaleX(1);transform-origin:0 50%}}
+.sched__link-label{display:block;overflow:hidden;line-height:1.2}
+.sched__link:hover .roll,.sched__link:focus-visible .roll{transform:translateY(-100%)}
+.sched__arrow{position:relative;display:block;overflow:hidden;width:14px;font:400 14px/1.2 "Figtree",var(--sans);text-align:center}
+.sched__arrow > span{position:relative;display:block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.sched__arrow > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;top:0;left:-100%;width:100%}
+.sched__link:hover .sched__arrow > span,.sched__link:focus-visible .sched__arrow > span{transform:translateX(100%)}
+.sched__link:focus-visible{outline:1px solid #181716;outline-offset:4px}
+
+/* day picker: the dark pill glides to the chosen day; the cards lift a touch on hover */
+.sched__days{position:relative;display:flex;gap:12px;align-items:center}
+.sched__day-ind{position:absolute;left:0;top:0;width:76px;height:88px;border-radius:12px;background:#181716;pointer-events:none;will-change:transform}
+.sched__day{position:relative;width:76px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:.5px solid #E2D2D8;border-radius:12px;transition:border-color .35s ease,transform .45s cubic-bezier(.16,1,.3,1)}
+.sched__day-name{font:500 13px/normal var(--sans);color:#554F4C;transition:color .35s ease}
+.sched__day-num{font:400 28px/normal var(--serif);color:#181716;transition:color .35s ease}
+.sched__day:hover{border-color:#C9AEB8;transform:translateY(-3px)}
+.sched__day[aria-selected="true"]{border-color:transparent;transform:none}
+.sched__day[aria-selected="true"] .sched__day-name{color:rgba(255,255,255,.8)}
+.sched__day[aria-selected="true"] .sched__day-num{color:#fff}
+.sched__day:focus-visible{outline:1px solid #181716;outline-offset:3px}
+
+/* sessions */
+.sched__list{position:relative;width:100%;border-top:.5px solid #E2D2D8;overflow:hidden}
+.sched__session{position:relative;width:100%;border-bottom:.5px solid #E6DCD1}
+.sched__session.is-full{padding-bottom:24px}
+.sched__session::before{content:"";position:absolute;inset:0;background:rgba(167,116,130,.045);opacity:0;pointer-events:none;transition:opacity .4s ease}
+.sched__session:hover::before{opacity:1}
+.sched__row{position:relative;display:flex;align-items:center;padding:28px 0}
+.sched__time{width:150px;flex:none;font:400 28px/normal var(--serif);color:#181716;font-variant-numeric:tabular-nums}
+.sched__class{flex:1 1 0;min-width:1px;display:flex;flex-direction:column;gap:6px;white-space:nowrap}
+.sched__name{font:400 24px/normal var(--serif);color:#181716;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.sched__session:hover .sched__name{transform:translateX(4px)}
+.sched__meta{font:400 14px/normal var(--sans);color:#8B817C}
+.sched__cat{width:160px;flex:none;display:flex}
+.sched__chip{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:var(--chip,#EFD3D3);
+  font:500 12px/1 var(--sans);color:#181716;white-space:nowrap}
+.sched__spots{width:250px;flex:none;display:flex;align-items:center;gap:10px}
+.sched__meter{display:flex;gap:5px}
+.sched__meter i{width:9px;height:9px;border-radius:50%;border:1px solid #D6C7B7;transform-origin:50% 50%}
+.sched__meter i.is-taken{border:0;background:#A77482}
+.sched__spots-text{font:500 14px/normal var(--sans);color:#554F4C;white-space:nowrap}
+.sched__spots-text.is-low{color:#A77482}
+.sched__action{width:190px;flex:none;display:flex;justify-content:flex-end}
+
+/* pill buttons: label rolls, arrow passes through; the dark one softens a shade, the outline one firms up */
+.sched__btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-size:13px;white-space:nowrap;
+  transition:background-color .4s ease,border-color .4s ease,transform .4s cubic-bezier(.16,1,.3,1)}
+.sched__btn--dark{background:#181716;color:#fff;font:600 13px/normal var(--sans)}
+.sched__btn--dark:hover,.sched__btn--dark:focus-visible{background:#33302D}
+.sched__btn--line{border:1px solid rgba(24,23,22,.85);color:#181716;font:600 13px/normal "Figtree",var(--sans)}
+.sched__btn--line:hover,.sched__btn--line:focus-visible{border-color:#181716;background:rgba(24,23,22,.04)}
+.sched__btn:active{transform:scale(.97)}
+.sched__btn-label{display:block;overflow:hidden;line-height:1.2}
+.sched__btn:hover .roll,.sched__btn:focus-visible .roll{transform:translateY(-100%)}
+.sched__btn-icon{position:relative;width:16px;height:16px;overflow:hidden}
+.sched__btn-icon img{position:absolute;left:2.82px;top:4.3px;width:10.37px;height:7.41px;max-width:none;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.sched__btn-icon img + img{transform:translateX(-16px)}
+.sched__btn:hover .sched__btn-icon img,.sched__btn:focus-visible .sched__btn-icon img{transform:translateX(16px)}
+.sched__btn:hover .sched__btn-icon img + img,.sched__btn:focus-visible .sched__btn-icon img + img{transform:translateX(0)}
+.sched__btn:focus-visible{outline:1px solid #181716;outline-offset:3px}
+
+/* a full session: waitlist + next available date */
+.sched__detail{padding-left:150px}
+.sched__panel{display:flex;flex-direction:column;gap:16px;padding:24px 28px;border-radius:4px;background:#fff}
+.sched__waitlist{display:flex;align-items:center;gap:12px}
+.sched__wl-label{font:600 13px/normal var(--sans);color:#A77482}
+.sched__wl-name{display:inline-flex;padding:6px 12px;border-radius:999px;background:#fff;font:500 13px/1 var(--sans);color:#181716}
+.sched__next{display:flex;align-items:center;justify-content:space-between;gap:24px;font:400 14px/normal var(--sans);color:#554F4C;white-space:nowrap}
+.sched__next .sched__link{font-size:14px}
+.sched__empty{padding:40px 0;font:300 17px/1.5 var(--sans);color:#8B817C}
+.sched__note{font:400 13px/normal var(--sans);color:#8B817C}
+
+/* ---------- CH8 · PRICING — postcards (Figma 1304:1269) ----------
+   1440×1048 design px, scaled to the viewport width (--s). Cards are placed at their Figma spots; pricing.js owns
+   their transform (the deal), CSS only styles the paper and its hover. */
+.sec--pricing{height:calc(1048px * var(--s));background:#FDF8FA}
+.canvas--pricing{height:1048px;background:#FDF8FA}
+.pr__eyebrow{position:absolute;left:148px;top:104px;font:500 14px/normal "Figtree",var(--sans);color:#A77482;white-space:nowrap}
+.pr__title{position:absolute;left:148px;top:137px;width:269px;font:400 60px/1.15 var(--serif);color:#1A1A1A}
+.pr__line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.pr__line > span{display:inline-block;will-change:transform}
+.pr__star{position:absolute;max-width:none;pointer-events:none;z-index:7;will-change:transform,opacity}
+
+/* tabs: a faint vertical track, the dark segment glides to the chosen tab */
+.pr__tabs{position:absolute;left:148px;top:303px;width:133px;display:flex;flex-direction:column}
+.pr__tab{position:relative;display:flex;align-items:center;height:48px;padding-left:33px;text-align:left;
+  font:400 14px/normal var(--sans);color:rgba(26,26,26,.5);white-space:nowrap;transition:color .4s ease}
+.pr__tab::before{content:"";position:absolute;left:0;top:0;width:1px;height:100%;background:rgba(126,82,96,.3)}
+.pr__tab[aria-selected="true"]{color:#1A1A1A;font-weight:500}
+.pr__tab:hover{color:#1A1A1A}
+.pr__tab:focus-visible{outline:1px solid #7E5260;outline-offset:4px}
+.pr__tab-ind{position:absolute;left:0;top:0;width:1px;height:48px;background:#7E5260;z-index:1;will-change:transform}
+
+/* postcards: 400×520 paper, 3px radius, soft warm shadow; the deal moves .pr-card, the hover lifts the paper */
+.pr__deck{position:absolute;inset:0;pointer-events:none}
+.pr-card{position:absolute;width:400px;height:520px;pointer-events:auto;will-change:transform}
+.pr-card:hover{z-index:5}
+.pr-card__paper{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:40px 36px 36px;
+  border-radius:3px;background:#fff;box-shadow:0 22px 30px rgba(107,61,66,.08);
+  transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s cubic-bezier(.16,1,.3,1)}
+.pr-card:hover .pr-card__paper{transform:translateY(-12px) scale(1.015);box-shadow:0 34px 48px rgba(107,61,66,.14)}
+.pr-card__top{width:100%;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+.pr-card__kind{font:500 13px/normal var(--sans);color:#A77482}
+.pr-card__no{font:italic 400 17px/normal var(--sans);color:#8E7C7C}
+.pr-card__name{font:400 34px/normal var(--serif);color:#2A2023;white-space:nowrap}
+.pr-card__price{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.pr-card__cur{font:500 13px/normal var(--sans);color:#5E4E50}
+.pr-card__amt{font:400 40px/1 var(--serif);color:#2A2023}
+.pr-card__valid{font:400 14px/normal var(--sans);color:#8E7C7C;white-space:nowrap}
+.pr-card__rule{display:block;width:100%;height:1px;background:#DBCCC9;box-shadow:0 -.5px .5px rgba(107,69,74,.06),0 1px 0 #fff}
+.pr-card__list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.pr-card__list li{display:flex;align-items:center;gap:10px;font:400 15px/normal var(--sans);color:#5E4E50;white-space:nowrap}
+.pr-card__list li::before{content:"";width:5px;height:5px;border-radius:50%;background:#A77482;flex:none}
+.pr-card__spacer{flex:1 1 0;min-height:1px}
+.pr-card__cta{flex:none}
+/* stamp + postmark: the stamp tilts a touch on hover, as if the card were picked up */
+.pr-card__stamp{position:absolute;width:66px;height:91px;max-width:none;transform:rotate(-2deg) scale(var(--press,1));pointer-events:none;
+  filter:drop-shadow(1px 4px 4px rgba(89,56,56,.1)) drop-shadow(0 1px .75px rgba(89,56,56,.18));transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.pr-card:hover .pr-card__stamp{transform:rotate(-6deg) translateY(-2px) scale(var(--press,1))}
+.pr-card__postmark{position:absolute;width:140px;height:64px;transform:rotate(8deg) scale(var(--press,1));pointer-events:none}
+.pr-card__postmark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:none}
+.pm{position:absolute;color:rgba(142,94,107,.82);white-space:nowrap;line-height:normal}
+.pm--1{left:20.58px;top:15.5px;font:500 6px/normal "Figtree",var(--sans);letter-spacing:.72px}
+.pm--2{left:15.58px;top:24.5px;font:italic 400 12px/normal "Cormorant Garamond",var(--serif)}
+.pm--3{left:16.58px;top:40.5px;font:500 5.5px/normal "Figtree",var(--sans);letter-spacing:.33px}
+
+.pr__note{position:absolute;left:832px;top:853px;width:358px;padding:10px 0 10px 32px;border-left:.5px solid rgba(126,82,96,.3)}
+.pr__note p{font:400 16px/1.5 var(--sans);color:#6B6B6B}
+
+/* leaf shadow over the cards (soft, multiply 60%) + two roses */
+.leaf--pricing{left:520px;top:-120px;width:1150px;height:676px;opacity:.6;z-index:6;mix-blend-mode:normal}
+/* leaf-pricing.png = the leaf × the #FDF8FA ground (multiply baked) with the feather baked in, and it fades out before the
+   section's top edge — the box starts 120px above the section, so the straight cut there read as a seam under Schedule */
+.pr__rose{position:absolute;max-width:none;z-index:7;pointer-events:none;will-change:transform;
+  filter:drop-shadow(0 8px 14px rgba(102,56,64,.16))}
+
+/* ---------- CH9 · FAQ — Before your first class (Figma 1316:1278) ----------
+   1440 wide, auto height (faq.js sets --fq-h from the content as answers open/close), scaled to the viewport width (--s).
+   It rises over Pricing: a soft shadow along its top edge reads as one sheet sliding over the other. */
+.sec--faq{height:calc(var(--fq-h,1028.5px) * var(--s));background:#FDF8FA;z-index:6;overflow:visible;
+  box-shadow:0 -28px 60px -28px rgba(107,61,66,.16)}
+.canvas--faq{display:flex;align-items:flex-start;gap:112px;padding:120px;background:#FDF8FA}
+.canvas--pricing{will-change:transform}   /* drifts down while FAQ covers it (faq.js) */
+
+.faq__left{width:400px;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:60px}
+.faq__intro{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.faq__eyebrow{font:500 14px/normal "Figtree",var(--sans);color:#A77482;white-space:nowrap}
+.faq__head{width:100%;display:flex;flex-direction:column;gap:16px}
+.faq__title{font:400 60px/1 var(--serif);color:#2A2023}
+.faq__line{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+.faq__line > span{display:inline-block;will-change:transform}
+.faq__sub{font:300 17px/1.5 var(--sans);color:#5E4E50}
+
+/* the postcard: 340 wide, rotated 4° inside its 351×194 box (as in Figma) */
+.faq__slot{position:relative;width:351.1px;height:194.3px;margin-left:11.93px;display:flex;align-items:center;justify-content:center}
+.faq__card{position:relative;flex:none;width:340px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:30px;
+  border-radius:3px;box-shadow:0 2px 4px rgba(107,61,66,.08);will-change:transform;
+  transition:box-shadow .6s cubic-bezier(.16,1,.3,1)}
+.faq__card:hover{box-shadow:0 22px 36px -6px rgba(107,61,66,.16),0 2px 4px rgba(107,61,66,.06)}
+.faq__paper{position:absolute;inset:0;border-radius:3px;overflow:hidden;pointer-events:none}
+.faq__paper img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.faq__paper::after{content:"";position:absolute;inset:0;background:rgba(255,247,247,.55)}
+.faq__card-copy{position:relative;display:flex;flex-direction:column;white-space:nowrap}
+.faq__card-title{font:400 28px/normal var(--serif);color:#2A2023}
+.faq__card-sub{font:400 15px/1.5 "Figtree",var(--sans);color:#5E4E50}
+.cta--wa{position:relative;padding:12px 22px;font:600 14px/normal "Figtree",var(--sans);font-stretch:normal}
+.cta--wa .cta__inner{gap:8px}
+.faq__wa-arrow{position:relative;display:block;overflow:hidden;width:14px;font:400 14px/1.2 "Figtree",var(--sans);text-align:center}
+.faq__wa-arrow > span{position:relative;display:block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.faq__wa-arrow > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;top:0;left:-100%;width:100%}
+.cta--wa:hover .faq__wa-arrow > span,.cta--wa:focus-visible .faq__wa-arrow > span{transform:translateX(100%)}
+.faq__stamp{position:absolute;left:265.07px;top:20.57px;width:52.8px;height:72.8px;transform:rotate(-3deg);pointer-events:none;
+  box-shadow:.8px 3.2px 6.4px rgba(89,56,56,.1),0 .8px 1.2px rgba(89,56,56,.18);
+  transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s cubic-bezier(.16,1,.3,1)}
+.faq__stamp img{display:block;width:100%;height:100%;object-fit:contain}
+.faq__card:hover .faq__stamp{transform:rotate(-7deg) translateY(-3px) scale(1.05);
+  box-shadow:1.6px 7px 12px rgba(89,56,56,.14),0 1px 2px rgba(89,56,56,.18)}
+
+/* the accordion */
+.faq__list{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.faq__rule{position:absolute;left:0;right:0;bottom:0;height:.5px;background:#EADDDA;transform-origin:0 50%;pointer-events:none}
+.faq__rule--top{top:0;bottom:auto;height:1px}
+.faq__item{position:relative;width:100%}
+.faq__h{font:inherit}
+.faq__q{position:relative;width:100%;display:flex;align-items:center;gap:24px;padding:28px 0;text-align:left;color:inherit;
+  background:none;border:0;cursor:pointer}
+.faq__no{width:36px;flex:none;font:400 18px/normal var(--serif);color:#9A8A8A;transition:color .5s ease}
+.faq__text{flex:1 1 0;min-width:0;font:400 26px/normal var(--serif);color:#2A2023;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.faq__toggle{position:relative;flex:none;width:36px;height:36px;border-radius:999px;border:1px solid rgba(42,32,35,.25);
+  transition:border-color .5s ease}
+.faq__toggle-fill{position:absolute;inset:-1px;border-radius:inherit;background:#2A2023;transform:scale(0);
+  transition:transform .6s cubic-bezier(.65,0,.15,1)}
+/* + / −: two 1px bars (Figtree Light 18 "+" ≈ 11px wide); the vertical one folds away when open */
+.faq__toggle i{position:absolute;left:50%;top:50%;width:11px;height:1px;margin:-.5px 0 0 -5.5px;background:#2A2023;
+  transition:transform .6s cubic-bezier(.65,0,.15,1),background-color .45s ease}
+.faq__toggle i + i{transform:rotate(90deg)}
+.faq__item.is-open .faq__toggle{border-color:#2A2023}
+.faq__item.is-open .faq__toggle-fill{transform:scale(1)}
+.faq__item.is-open .faq__toggle i{background:#fff}
+.faq__item.is-open .faq__toggle i + i{transform:rotate(90deg) scaleX(0)}
+.faq__q:hover .faq__text,.faq__q:focus-visible .faq__text{transform:translateX(6px)}
+.faq__q:hover .faq__no,.faq__q:focus-visible .faq__no{color:#A77482}
+.faq__q:hover .faq__toggle,.faq__q:focus-visible .faq__toggle{border-color:#2A2023}
+.faq__q:focus-visible{outline:1px solid #2A2023;outline-offset:4px}
+.faq__a{overflow:hidden}
+.faq__a p{padding:0 60px 32px;font:400 16px/1.6 var(--sans);color:#5E4E50}
 
 /* ---------- custom cursor (cursor.js) — rides along with the native cursor, which stays visible ---------- */
 .cursor{position:fixed;left:0;top:0;z-index:9999;pointer-events:none}
@@ -465,6 +796,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.ch4__tab,.ch4__arrow,.ch4__thumb,.ch4__thumb img,.ch3__card > img,.ch3__scrim,.ch3__name,.ch3__blurb,.ch3__link,.ch3__arrow,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span{transition:none}
-  .scrollhint__icon img,.liquid__glow{animation:none}
+  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.ch4__tab,.ch4__arrow,.ch4__thumb,.ch4__thumb img,.ch3__card > img,.ch3__scrim,.ch3__blur,.ch3__blur img,.ch3__name,.ch3__blurb,.ch3__link,.ch3__arrow,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span,.studio__cta,.studio__cta-arrow > span,.studio__print,.studio__photo img,.sched__day,.sched__name,.sched__btn,.sched__btn-icon img,.sched__arrow > span,.sched__link::after,.pr__tab,.pr-card__paper,.pr-card__stamp,.faq__card,.faq__stamp,.faq__text,.faq__no,.faq__toggle,.faq__toggle-fill,.faq__toggle i,.faq__wa-arrow > span{transition:none}
+  .sched__link:hover::after,.sched__link:focus-visible::after{animation:none}
+  .liquid__glow{animation:none}
 }

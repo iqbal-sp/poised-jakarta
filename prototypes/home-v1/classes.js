@@ -8,8 +8,9 @@
    Wed & Fri Gentle Flow · Thu Lower Edit (as noted on that sheet).
 
    Motion
-   - arriving: the section rises over Ch3 (main.js). The photo panel settles from a gentle zoom while it rises,
-     then the content plays in once: tabs → category title → capsule opens upward → nav + thumbs → description.
+   - arriving: the section rises over Ch3 (main.js). The photo panel settles from a gentle zoom while it rises;
+     the scroll carries extra weight while it's on screen (Lenis, main.js · data-scroll-weight), so it isn't skipped;
+     the content arrives in three grouped beats (~1.2s): headings together → capsule + ornaments → label, nav, description.
    - tab change: title / label / description slide out and back in, the capsule cross-fades to the new class,
      thumbnails fade in with a 60ms stagger, the tab underline glides to the new tab.
    - class change (arrows / thumbnails): the next photo is revealed from the side it comes from. */
@@ -191,29 +192,33 @@
 
   /* ---------------- arrival ---------------- */
   if (REDUCED) return;
-  const tabEls = [...tabs, tabLine];
-  const navKids = [prevBtn, thumbsEl, nextBtn];
+  // animate the containers, not the tabs / arrows themselves: those carry a CSS opacity transition (hover) that
+  // would lag behind GSAP and make them arrive late
+  const tabEls = [sec.querySelector('[data-ch4-tabs]')];
+  const navKids = [sec.querySelector('[data-ch4-nav]')];
   gsap.set(tabEls, { autoAlpha: 0, y: -10 });
   gsap.set(catEl, { yPercent: 40, autoAlpha: 0 });
-  gsap.set(capsule, { clipPath: 'inset(100% 0% 0% 0% round 1000px)' });
+  gsap.set(capsule, { clipPath: 'inset(100% 0% 0% 0% round 1000px)', y: 24 });
   gsap.set(shots, { scale: 1.18 });
   gsap.set(labelEl, { autoAlpha: 0 });
-  gsap.set(navKids, { autoAlpha: 0, y: 8 });
+  gsap.set(navKids, { opacity: 0, y: 8 });   // opacity only: the nav row hides itself (visibility) for one-class tabs
   gsap.set(descEl, { autoAlpha: 0, y: 10 });
   gsap.set(intro.children, { autoAlpha: 0, y: 24 });
-  gsap.set(orns, { autoAlpha: 0, scale: .5, rotation: -45 });
+  gsap.set(orns, { autoAlpha: 0, scale: .6, rotation: -30 });
   gsap.set(panelImg, { scale: 1.12, yPercent: 6 });
 
+  // three beats, each group arriving together (no one-by-one staggering):
+  //   1 · the headings — tabs, category title and the photo panel's intro
+  //      + the capsule, revealed in one straight sweep from bottom to top on the very same timing
+  //   2 · the ornaments bloom
+  //   3 · everything under it — class label, arrows + thumbnails, description
   const arrive = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
-    .to(tabEls, { autoAlpha: 1, y: 0, duration: .6, stagger: .05 }, 0)
-    .to(catEl, { yPercent: 0, autoAlpha: 1, duration: .9 }, .15)
-    .to(capsule, { clipPath: 'inset(0% 0% 0% 0% round 1000px)', duration: 1.3, ease: 'power3.inOut' }, .2)
-    .to(shots, { scale: 1, duration: 1.6, ease: 'power2.out' }, .2)
-    .to(labelEl, { autoAlpha: 1, duration: .6 }, .9)
-    .to(navKids, { autoAlpha: 1, y: 0, duration: .6, stagger: .06 }, 1.0)
-    .to(descEl, { autoAlpha: 1, y: 0, duration: .7 }, 1.15)
-    .to(intro.children, { autoAlpha: 1, y: 0, duration: .9, stagger: .1 }, .3)
-    .to(orns, { autoAlpha: 1, scale: 1, rotation: 0, duration: 1.4, stagger: .15, ease: 'power2.out' }, .5);
+    .to([...tabEls, catEl, ...intro.children], { autoAlpha: 1, y: 0, yPercent: 0, duration: .7 }, 0)
+    .to(capsule, { clipPath: 'inset(0% 0% 0% 0% round 1000px)', y: 0, duration: .7 }, 0)
+    .to(shots, { scale: 1, duration: .9, ease: 'power2.out' }, 0)
+    .to(orns, { autoAlpha: 1, scale: 1, rotation: 0, duration: 1, ease: 'power2.out' }, .15)
+    .to([labelEl, descEl], { autoAlpha: 1, y: 0, duration: .6 }, .55)
+    .to(navKids, { opacity: 1, y: 0, duration: .6 }, .55);
 
   // ornaments keep a very slow, calm turn once they're in
   orns.forEach((o, i) => gsap.to(o, { rotation: i ? -10 : 10, duration: 9 + i * 2, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2 }));
@@ -224,7 +229,7 @@
       scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true } });
     // content plays in once most of the section is up
     ScrollTrigger.create({
-      trigger: sec, start: 'top 40%',
+      trigger: sec, start: 'top 65%',          // starts while the section is still coming up
       onEnter: () => arrive.play(),
       onLeaveBack: () => arrive.reverse(),
     });
