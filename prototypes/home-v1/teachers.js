@@ -35,7 +35,11 @@
     ['Nadiah', 'Toning by Poised'],
     ['Uul', 'Raks Sharki'],
   ];
-  const PHOTO = 'assets/teachers/teacher-placeholder-toned.jpg';   // the card's soft-light tone is baked in
+  // real photos (Figma cards 1232:2776 …), cropped to the Figma framing with the card's soft-light tone baked in;
+  // teachers without a photo yet keep the placeholder
+  const PHOTOS = { Miyane: 'miyane', Natalia: 'natalia', Stephanie: 'stephanie' };
+  const PLACEHOLDER = 'assets/teachers/teacher-placeholder-toned.jpg';
+  const photoOf = name => PHOTOS[name] ? `assets/teachers/${PHOTOS[name]}.jpg?v=1` : PLACEHOLDER;
   const N = TEACHERS.length;
 
   /* ---------------- geometry (design px) ---------------- */
@@ -76,7 +80,7 @@
     el.type = 'button';
     el.className = 'ch5__card';
     el.setAttribute('aria-label', `${name} — ${classes}`);
-    el.innerHTML = `<img src="${PHOTO}" alt="" draggable="false" decoding="async"><span class="ch5__veil" aria-hidden="true"></span><span class="ch5__tone" aria-hidden="true"></span>`;
+    el.innerHTML = `<img src="${photoOf(name)}" alt="" draggable="false" decoding="async"><span class="ch5__veil" aria-hidden="true"></span><span class="ch5__tone" aria-hidden="true"></span>`;
     const tag = document.createElement('span');
     tag.className = 'ch5__tag';
     tag.setAttribute('aria-hidden', 'true');
