@@ -15,7 +15,7 @@
 <!-- Cormorant Garamond (Schedule heading) + Figtree (small labels / CTAs) aren't local fonts → Google Fonts -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
-<link rel="stylesheet" href="style.css?v=1202a">
+<link rel="stylesheet" href="style.css?v=1203e">
 </head>
 <body>
 
@@ -755,6 +755,138 @@
   </div>
 </section>
 
+<!-- ============ Ch11 · See you on the mat — Visit (Figma 1343:1300) ============
+     An isometric map of SCBD (OSM, baked from the Figma layers) with the MRT walk and the car route drawn on, the Treasury
+     Tower rising, and three pins: hover a pin for its photo card, click it to open the photo. Scrolls in normally. -->
+<section class="sec sec--visit" id="visit" aria-label="Visit us">
+  <div class="canvas canvas--visit">
+    <div class="vs__map" data-vs-map>
+      <!-- the ground: map + routes + tower (moves a little with the mouse, with the marks) -->
+      <div class="vs__layer vs__ground" data-vs-layer>
+        <img class="vs__base" src="assets/visit/map.jpg" alt="" aria-hidden="true" decoding="async">
+        <svg class="vs__svg" viewBox="0 0 1392 852" width="1392" height="852" aria-hidden="true">
+          <defs>
+            <mask id="vs-m-mrt" maskUnits="userSpaceOnUse" x="0" y="0" width="1392" height="852">
+              <path transform="translate(452.5 275.7)" d="M806.7 54.4L667.8 37.5L610.6 29.7L518.8 17.9L500.5 15.7L488.6 14.3L461.1 11.4L447.3 9.89999L432.6 8.39999L402.3 5.5L380.1 3.5L378.6 8.29999L377.1 13.1L375.4 17.6L373.6 21.6L376.1 23.1L377.3 24.3L363.5 67.8L361.6 74.2L359.5 76.8L356.7 78.9L352.7 79.7L346.1 79.1L300.7 74.9L288.2 73.7L268.9 72L257.5 71.2H254.8H252.7H250.1L227.8 71.9L226.1 79.8L222 98.4L220 106.8L219 112.2L216.9 123.5L207.8 137.1L192.1 154.5L190.6 155.3L186.6 158.9L185.3 163.2L187.3 167.3L167.1 165.2L143.9 166.2L122.9 169L111.4 170.8L90.8 174.6L84.6 175.8L75.8 178.4L67.1 180.5L39.6 190.5L31.4 193.6L12.3 201.1L3.5 204.9L4.70001 205.9L5.39999 206.4H6.70001L7.60001 205.9L16.8 201.6L18.8 201.1L22.4 201.8L25 203.2L25.5 204.7L25.1 206.5L24.2 207.2" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" data-vs-draw="mrt"/>
+            </mask>
+            <mask id="vs-m-car" maskUnits="userSpaceOnUse" x="0" y="0" width="1392" height="852">
+              <path transform="translate(274.5 479.9)" d="M3 114.401L3.60001 115.101L40.6 159.001L57.3 177.201L80.7 168.801L81.9 167.701V166.401L73.7 159.601L62 149.901L60.8 148.601L61.7 147.501L171.8 100.401L213.3 82.201L239.9 70.301V70.501L240 70.701L240.4 70.901L240.7 71.101H241.1L241.5 70.901L243 70.101V69.001L184.6 12.001L184.4 10.701L186.2 9.50101L202.2 3.00098" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" data-vs-draw="car"/>
+            </mask>
+          </defs>
+          <g class="vs__route is-active" mask="url(#vs-m-mrt)" data-vs-route="mrt">
+            <g transform="translate(452.5 275.7)">
+              <path d="M806.7 54.4L667.8 37.5L610.6 29.7L518.8 17.9L500.5 15.7L488.6 14.3L461.1 11.4L447.3 9.89999L432.6 8.39999L402.3 5.5L380.1 3.5L378.6 8.29999L377.1 13.1L375.4 17.6L373.6 21.6L376.1 23.1L377.3 24.3L363.5 67.8L361.6 74.2L359.5 76.8L356.7 78.9L352.7 79.7L346.1 79.1L300.7 74.9L288.2 73.7L268.9 72L257.5 71.2H254.8H252.7H250.1L227.8 71.9L226.1 79.8L222 98.4L220 106.8L219 112.2L216.9 123.5L207.8 137.1L192.1 154.5L190.6 155.3L186.6 158.9L185.3 163.2L187.3 167.3L167.1 165.2L143.9 166.2L122.9 169L111.4 170.8L90.8 174.6L84.6 175.8L75.8 178.4L67.1 180.5L39.6 190.5L31.4 193.6L12.3 201.1L3.5 204.9L4.70001 205.9L5.39999 206.4H6.70001L7.60001 205.9L16.8 201.6L18.8 201.1L22.4 201.8L25 203.2L25.5 204.7L25.1 206.5L24.2 207.2" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M806.7 54.4L667.8 37.5L610.6 29.7L518.8 17.9L500.5 15.7L488.6 14.3L461.1 11.4L447.3 9.89999L432.6 8.39999L402.3 5.5L380.1 3.5L378.6 8.29999L377.1 13.1L375.4 17.6L373.6 21.6L376.1 23.1L377.3 24.3L363.5 67.8L361.6 74.2L359.5 76.8L356.7 78.9L352.7 79.7L346.1 79.1L300.7 74.9L288.2 73.7L268.9 72L257.5 71.2H254.8H252.7H250.1L227.8 71.9L226.1 79.8L222 98.4L220 106.8L219 112.2L216.9 123.5L207.8 137.1L192.1 154.5L190.6 155.3L186.6 158.9L185.3 163.2L187.3 167.3L167.1 165.2L143.9 166.2L122.9 169L111.4 170.8L90.8 174.6L84.6 175.8L75.8 178.4L67.1 180.5L39.6 190.5L31.4 193.6L12.3 201.1L3.5 204.9L4.70001 205.9L5.39999 206.4H6.70001L7.60001 205.9L16.8 201.6L18.8 201.1L22.4 201.8L25 203.2L25.5 204.7L25.1 206.5L24.2 207.2" fill="none" stroke="#D9727E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 6" data-vs-path="mrt"/>
+            </g>
+          </g>
+          <g class="vs__route" mask="url(#vs-m-car)" data-vs-route="car">
+            <g transform="translate(274.5 479.9)">
+              <path d="M3 114.401L3.60001 115.101L40.6 159.001L57.3 177.201L80.7 168.801L81.9 167.701V166.401L73.7 159.601L62 149.901L60.8 148.601L61.7 147.501L171.8 100.401L213.3 82.201L239.9 70.301V70.501L240 70.701L240.4 70.901L240.7 71.101H241.1L241.5 70.901L243 70.101V69.001L184.6 12.001L184.4 10.701L186.2 9.50101L202.2 3.00098" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M3 114.401L3.60001 115.101L40.6 159.001L57.3 177.201L80.7 168.801L81.9 167.701V166.401L73.7 159.601L62 149.901L60.8 148.601L61.7 147.501L171.8 100.401L213.3 82.201L239.9 70.301V70.501L240 70.701L240.4 70.901L240.7 71.101H241.1L241.5 70.901L243 70.101V69.001L184.6 12.001L184.4 10.701L186.2 9.50101L202.2 3.00098" fill="none" stroke="#6E3F52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".5 6.7" data-vs-path="car"/>
+            </g>
+          </g>
+          <!-- Treasury Tower -->
+          <g transform="translate(470.4 391.5)"><g class="vs__tower" data-vs-tower>
+            <path d="M88.1999 126.5L51.8999 141.8V56.0998L88.1999 40.7998V126.5Z" fill="#E08C97"/>
+            <path d="M51.9 141.8L0 101.1V15.4004L51.9 56.1004V141.8Z" fill="#CC7280"/>
+            <path d="M36.4 0L88.2 40.8L51.9 56.1L0 15.4L36.4 0Z" fill="#F3B3BA"/>
+          </g></g>
+        </svg>
+      </div>
+      <div class="vs__atmo" aria-hidden="true"></div>
+      <div class="vs__veil" aria-hidden="true"></div>
+
+      <!-- the marks: pins, the label, a traveller on the active route, and each pin's hover card -->
+      <div class="vs__layer vs__marks" data-vs-layer>
+        <span class="vs__traveller" data-vs-traveller aria-hidden="true"></span>
+
+        <div class="vs-pin vs-pin--poised" style="left:483px;top:278px" data-vs-pin="poised">
+          <button class="vs-pin__badge" type="button" aria-label="Poised · Treasury Tower — view photo" data-vs-open="tower" data-cursor-hover>
+            <svg viewBox="36 28 28 28" width="28" height="28" aria-hidden="true"><path d="M59.8933 32.1067L54.9156 39.9622L64 42L54.9156 44.0378L59.8933 51.8933L52.0378 46.9156L50 56L47.9622 46.9156L40.1067 51.8933L45.0844 44.0378L36 42L45.0844 39.9622L40.1067 32.1067L47.9622 37.0844L50 28L52.0378 37.0844L59.8933 32.1067Z" fill="#fff"/></svg>
+          </button>
+          <span class="vs-pin__stem" aria-hidden="true"></span>
+          <span class="vs-pin__dot" aria-hidden="true"><i></i></span>
+        </div>
+        <div class="vs__label" style="left:557px;top:294px" data-vs-label>Poised · Treasury Tower</div>
+
+        <div class="vs-pin vs-pin--sm vs-pin--mrt" style="left:1243px;top:264px" data-vs-pin="mrt">
+          <button class="vs-pin__badge" type="button" aria-label="MRT Istora Mandiri — view photo" data-vs-open="mrt" data-cursor-hover>M</button>
+          <span class="vs-pin__stem" aria-hidden="true"></span>
+          <span class="vs-pin__dot" aria-hidden="true"></span>
+        </div>
+
+        <div class="vs-pin vs-pin--sm vs-pin--car" style="left:261px;top:528px" data-vs-pin="car">
+          <button class="vs-pin__badge" type="button" aria-label="ASHTA District 8 — view photo and the car route" data-vs-open="ashta" data-vs-route-btn="car" data-cursor-hover><img src="assets/visit/icon-car.svg" alt="" width="16" height="16"></button>
+          <span class="vs-pin__stem" aria-hidden="true"></span>
+          <span class="vs-pin__dot" aria-hidden="true"></span>
+        </div>
+
+        <!-- hover cards (Figma "Visit · Pin hover states" 1351:5051) -->
+        <div class="vs-card" style="left:1059px;top:53px" data-vs-card="mrt">
+          <div class="vs-card__photo"><img src="assets/visit/mrt-hover.jpg" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__text"><p class="vs-card__title">MRT Istora Mandiri</p><p class="vs-card__sub">Start here · ≈ 11 min walk</p></div>
+        </div>
+        <div class="vs-card" style="left:557px;top:67px" data-vs-card="poised">
+          <div class="vs-card__photo"><img src="assets/visit/tower-hover.jpg" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__text"><p class="vs-card__title">Poised · Treasury Tower</p><p class="vs-card__sub">Your studio is here</p></div>
+        </div>
+        <div class="vs-card" style="left:157px;top:606px" data-vs-card="car">
+          <div class="vs-card__photo"><img src="assets/visit/ashta-hover.jpg" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__text"><p class="vs-card__title">ASHTA District 8</p><p class="vs-card__sub">By car via Jl. Senopati</p></div>
+        </div>
+      </div>
+
+      <!-- left stack (Figma 1343:1332) -->
+      <div class="vs__stack">
+        <div class="vs__panel vs__panel--title" data-vs-in>
+          <p class="vs__eyebrow">Visit us</p>
+          <h2 class="vs__title">See you on the mat.</h2>
+          <p class="vs__address"><img src="assets/visit/icon-pin.svg" alt="" width="16" height="16">Treasury Tower · District 8, SCBD</p>
+        </div>
+        <div class="vs__panel vs__panel--routes" data-vs-in>
+          <p class="vs__small">Getting here</p>
+          <div class="vs__seg" role="group" aria-label="Show the route" data-vs-seg>
+            <span class="vs__seg-ind" aria-hidden="true" data-vs-seg-ind></span>
+            <button class="vs__chip is-active" type="button" aria-pressed="true" data-vs-chip="mrt"><img src="assets/visit/line-mrt.svg" alt="" width="18" height="3">By MRT</button>
+            <button class="vs__chip" type="button" aria-pressed="false" data-vs-chip="car"><img src="assets/visit/line-car.svg" alt="" width="18" height="3">By car</button>
+          </div>
+          <div class="vs__how" aria-live="polite">
+            <p class="vs__how-line is-on" data-vs-how="mrt"><span class="vs__how-dot vs__how-dot--mrt" aria-hidden="true"></span>From MRT Istora Mandiri · ≈ 11 min walk</p>
+            <p class="vs__how-line" data-vs-how="car"><span class="vs__how-dot vs__how-dot--car" aria-hidden="true"></span>By car via Jl. Senopati · ASHTA District 8</p>
+          </div>
+        </div>
+        <a class="cta cta--solid vs__open" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener" data-magnetic data-cursor="blend" data-vs-in>
+          <span class="cta__fill" aria-hidden="true"></span>
+          <span class="cta__inner vs__open-inner" data-magnetic-inner>
+            <span class="cta__label"><span class="roll" data-text="Open in Maps">Open in Maps</span></span>
+            <span class="vs__open-arrow" aria-hidden="true"><span data-g="↗">↗</span></span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Card · Studio (Figma 1343:1354) -->
+      <button class="vs__studio" type="button" style="left:999px;top:678px" aria-label="Poised Jakarta — view photo" data-vs-open="studio" data-vs-in data-cursor="label" data-cursor-label="View">
+        <span class="vs__studio-text">
+          <span class="vs__small">Your studio</span>
+          <span class="vs__studio-name"><span class="vs__studio-title">Poised Jakarta</span><span class="vs__studio-sub">Barre · Pilates · Yoga · Movements</span></span>
+        </span>
+        <span class="vs__studio-photo"><img src="assets/visit/studio-card.jpg" alt="" loading="lazy" decoding="async"></span>
+      </button>
+      <p class="vs__credit">© OpenStreetMap contributors</p>
+    </div>
+  </div>
+</section>
+
+<!-- photo popup for the map's pins (visit.js) -->
+<div class="vs-pop" role="dialog" aria-modal="true" aria-labelledby="vs-pop-title" hidden data-vs-pop>
+  <div class="vs-pop__scrim" data-vs-close></div>
+  <figure class="vs-pop__panel" data-vs-panel>
+    <div class="vs-pop__photo"><img alt="" data-vs-pop-img></div>
+    <figcaption class="vs-pop__text"><p class="vs-pop__title" id="vs-pop-title" data-vs-pop-title></p><p class="vs-pop__sub" data-vs-pop-sub></p><p class="vs-pop__credit" data-vs-pop-credit></p></figcaption>
+    <button class="vs-pop__close" type="button" aria-label="Close" data-vs-close data-cursor-hover><i></i><i></i></button>
+  </figure>
+</div>
+
 <!-- ============ MENU PANEL (Figma 1220:2259) ============
      Opens over the Menu button: 40px from the top and 40px from the right,
      scaled with the hero so it always fits the screen. Social media: Instagram only. -->
@@ -810,16 +942,17 @@
 <script src="vendor/CustomEase.min.js?v=3.15.1"></script>
 <script src="vendor/SplitText.min.js?v=3.15.1"></script>
 <script src="vendor/lenis.min.js?v=1.3.29"></script>
-<script src="cursor.js?v=1202a"></script>
-<script src="main.js?v=1202a"></script>
-<script src="sand.js?v=1202a"></script>
-<script src="hero-ink.js?v=1202a"></script>
-<script src="classes.js?v=1202a"></script>
-<script src="teachers.js?v=1202a"></script>
-<script src="studio.js?v=1202a"></script>
-<script src="schedule.js?v=1202a"></script>
-<script src="pricing.js?v=1202a"></script>
-<script src="faq.js?v=1202a"></script>
-<script src="you.js?v=1202a"></script>
+<script src="cursor.js?v=1203e"></script>
+<script src="main.js?v=1203e"></script>
+<script src="sand.js?v=1203e"></script>
+<script src="hero-ink.js?v=1203e"></script>
+<script src="classes.js?v=1203e"></script>
+<script src="teachers.js?v=1203e"></script>
+<script src="studio.js?v=1203e"></script>
+<script src="schedule.js?v=1203e"></script>
+<script src="pricing.js?v=1203e"></script>
+<script src="faq.js?v=1203e"></script>
+<script src="you.js?v=1203e"></script>
+<script src="visit.js?v=1203e"></script>
 </body>
 </html>

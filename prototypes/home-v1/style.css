@@ -801,6 +801,144 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .you__tile--type:hover .you__type-c,.you__tile--type:focus-visible .you__type-c{transform:translateY(4px)}
 .you__tile:focus-visible{outline:1px solid #2A2023;outline-offset:4px}
 
+/* ---------- CH11 · SEE YOU ON THE MAT — Visit (Figma 1343:1300) ----------
+   1440 × 900, scaled by --s. The map (container 24/24, 1392×852, r 28) is baked from the Figma OSM layers (map.jpg);
+   routes + tower are live SVG, pins / label / cards are HTML. visit.js runs the motion. */
+.sec--visit{height:calc(900px * var(--s));background:#FDF8FA;z-index:6}
+.canvas--visit{height:900px;background:#FDF8FA}
+.vs__map{position:absolute;left:24px;top:24px;width:1392px;height:852px;border-radius:28px;overflow:hidden;background:#F3E4E1;
+  isolation:isolate;will-change:clip-path}
+.vs__layer{position:absolute;inset:0;will-change:transform}
+.vs__base{position:absolute;left:0;top:0;width:1392px;height:852px;max-width:none}
+.vs__svg{position:absolute;left:0;top:0;overflow:visible}
+.vs__route{transition:opacity .6s ease}
+.vs__route:not(.is-active){opacity:.45}
+.vs__tower{transform-box:fill-box;transform-origin:50% 100%}
+.vs__atmo{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(251,241,239,.75) 0%,rgba(251,241,239,0) 22%,rgba(251,241,239,0) 80%,rgba(251,241,239,.6) 100%)}
+.vs__veil{position:absolute;left:0;top:0;width:620px;height:852px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(251,243,241,.85) 0%,rgba(251,243,241,.45) 55%,rgba(251,243,241,0) 100%)}
+.vs__marks{pointer-events:none}
+.vs__marks > *{pointer-events:auto}
+.vs__traveller{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:#D9727E;pointer-events:none!important;
+  box-shadow:0 0 0 2px #fff,0 0 12px 3px rgba(217,114,126,.45);opacity:0}
+
+/* pins */
+.vs-pin{position:absolute;display:flex;flex-direction:column;align-items:center;width:64px}
+.vs-pin__badge{position:relative;display:flex;align-items:center;justify-content:center;width:64px;height:64px;padding:0;border:4px solid #fff;
+  border-radius:12px;background:#D9727E;box-shadow:0 8px 18px rgba(107,61,66,.3);cursor:pointer;
+  transition:translate .6s cubic-bezier(.16,1,.3,1),scale .6s cubic-bezier(.16,1,.3,1),box-shadow .6s cubic-bezier(.16,1,.3,1)}
+.vs-pin__stem{display:block;width:3px;height:72px;background:#fff;transform-origin:50% 0}
+.vs-pin__dot{position:relative;display:block;width:12px;height:12px;border-radius:50%;background:#D9727E;border:2px solid #fff}
+.vs-pin__dot i{position:absolute;inset:-2px;border-radius:50%;border:1.5px solid #D9727E;animation:vs-ripple 2.6s cubic-bezier(.2,.6,.35,1) infinite}
+.sec--visit:not(.is-live) .vs-pin__dot i{animation-play-state:paused}
+@keyframes vs-ripple{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}
+.vs-pin--sm{width:32px}
+.vs-pin--sm .vs-pin__badge{width:32px;height:32px;border-width:2.5px;border-radius:999px;box-shadow:0 8px 9px rgba(107,61,66,.2);
+  font:600 13px/normal "Figtree",var(--sans);color:#fff}
+.vs-pin--sm .vs-pin__stem{width:2px;height:30px}
+.vs-pin--sm .vs-pin__dot{width:8px;height:8px}
+.vs-pin--mrt .vs-pin__badge,.vs-pin--mrt .vs-pin__dot{background:#8E6BA0}
+.vs-pin--car .vs-pin__badge,.vs-pin--car .vs-pin__dot{background:#6E3F52}
+.vs-pin__badge img{display:block}
+.vs-pin__badge:hover,.vs-pin__badge:focus-visible,/* (translate/scale, not transform: GSAP owns transform for the arrival) */
+.vs-pin.is-hot .vs-pin__badge{translate:0 -5px;scale:1.06;
+  box-shadow:0 16px 24px rgba(107,61,66,.28)}
+.vs-pin__badge:focus-visible{outline:1px solid #2A2023;outline-offset:3px}
+.vs__label{position:absolute;display:flex;align-items:center;height:36px;padding:6px 14px;border-radius:999px;background:#fff;
+  box-shadow:0 8px 9px rgba(107,61,66,.14);font:400 17px/normal var(--serif);color:#6E3F52;white-space:nowrap}
+
+/* hover cards: appear from their pin */
+/* hover cards (Figma "Hover card · MRT Istora Mandiri (state: hover)" 1346:1319), the same for every pin */
+.vs-card{position:absolute;width:240px;display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:4px;background:#FFFDF9;
+  box-shadow:0 18px 20px rgba(107,61,66,.16),0 1px 1px rgba(107,61,66,.06);opacity:0;visibility:hidden;pointer-events:none!important;
+  will-change:transform,opacity}
+.vs-card__photo{width:220px;height:132px;border-radius:2px;overflow:hidden}
+.vs-card__photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+.vs-card.is-on .vs-card__photo img{transform:scale(1)}
+.vs-card__text{display:flex;flex-direction:column;gap:4px;padding:0 4px 4px;white-space:nowrap}
+.vs-card__title{font:600 16px/normal var(--sans);color:#2A2023}
+.vs-card__sub{font:400 12px/normal var(--sans);color:#9A8A8A}
+
+/* left stack */
+.vs__stack{position:absolute;left:24px;top:96px;width:420px;display:flex;flex-direction:column;gap:20px}
+.vs__panel{display:flex;flex-direction:column;align-items:flex-start;border:.5px solid #EADDDA;border-radius:7px;background:#FFFDF9;
+  box-shadow:0 18px 20px rgba(107,61,66,.16),0 1px 1px rgba(107,61,66,.06)}
+.vs__panel--title{gap:14px;padding:22px 24px 20px}
+.vs__panel--routes{gap:12px;padding:16px 24px;margin-top:-8px}      /* the two cards sit 12 apart (stack gap 20) */
+.vs__eyebrow{font:500 13px/normal var(--sans);color:#A77482}
+.vs__title{width:100%;font:400 42px/1 var(--serif);color:#2A2023;white-space:nowrap}
+.vs__address{display:flex;align-items:center;gap:12px;width:100%;height:36px;padding:0 14px;border-radius:999px;background:#F6ECEA;
+  font:400 14px/1 var(--sans);color:#5E4E50;white-space:nowrap}
+.vs__small{font:600 12px/normal var(--sans);color:#9A8A8A;white-space:nowrap}
+/* the route switch: two halves of one track, a white marker slides to the chosen one */
+.vs__seg{position:relative;display:grid;grid-template-columns:1fr 1fr;width:100%;padding:4px;border-radius:999px;background:#F4E6E5}
+.vs__seg-ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:999px;background:#FFFDF9;
+  border:.5px solid rgba(217,114,126,.45);box-shadow:0 4px 10px rgba(107,61,66,.12),0 1px 1px rgba(107,61,66,.06);will-change:transform}
+.vs__how{position:relative;width:100%;height:18px}
+.vs__how-line{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;font:400 13px/18px var(--sans);color:#5E4E50;
+  white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .45s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+.vs__how-line.is-on{opacity:1;transform:none;transition-delay:.12s}
+.vs__how-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.vs__how-dot--mrt{background:#D9727E}
+.vs__how-dot--car{background:#6E3F52}
+.vs__chip{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border:0;
+  border-radius:999px;background:none;font:600 14px/1 var(--sans);color:#9A8A8A;cursor:pointer;
+  transition:color .45s ease,transform .5s cubic-bezier(.16,1,.3,1)}
+.vs__chip img{display:block;opacity:.55;transition:opacity .45s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+.vs__chip.is-active{color:#2A2023}
+.vs__chip.is-active img{opacity:1}
+.vs__chip:hover:not(.is-active){color:#5E4E50}
+.vs__chip:hover img,.vs__chip:focus-visible img{transform:translateX(3px)}
+.vs__chip:active{transform:scale(.97)}
+.vs__chip:focus-visible{outline:1px solid #2A2023;outline-offset:2px}
+.vs__open{justify-content:flex-start;width:420px;height:60px;padding:10px 10px 10px 24px;background:#EC9191;
+  font:600 16px/normal "Figtree",var(--sans);font-stretch:normal;box-shadow:0 12px 14px rgba(217,115,128,.3)}
+.vs__open-inner{width:100%;justify-content:space-between}
+.vs__open-arrow{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;
+  background:rgba(255,255,255,.25);overflow:hidden}
+.vs__open-arrow > span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.vs__open-arrow > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;left:-100%;top:100%;width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center}
+.vs__open:hover .vs__open-arrow > span,.vs__open:focus-visible .vs__open-arrow > span{transform:translate(100%,-100%)}
+
+/* studio card */
+.vs__studio{position:absolute;width:368px;height:125px;display:flex;align-items:center;gap:16px;padding:14px 14px 14px 20px;text-align:left;
+  border:.5px solid #EADDDA;border-radius:4px;background:#FFFDF9;cursor:pointer;
+  box-shadow:0 18px 20px rgba(107,61,66,.16),0 1px 1px rgba(107,61,66,.06);
+  transition:translate .7s cubic-bezier(.16,1,.3,1),box-shadow .7s cubic-bezier(.16,1,.3,1)}
+.vs__studio:hover,.vs__studio:focus-visible{translate:0 -6px;box-shadow:0 28px 34px rgba(107,61,66,.2),0 1px 1px rgba(107,61,66,.06)}
+.vs__studio:focus-visible{outline:1px solid #2A2023;outline-offset:4px}
+.vs__studio-text{display:flex;flex-direction:column;gap:20px;white-space:nowrap}
+.vs__studio-name{display:flex;flex-direction:column;gap:4px}
+.vs__studio-title{font:400 28px/normal var(--serif);color:#2A2023}
+.vs__studio-sub{font:400 12px/normal var(--sans);color:#5E4E50}
+.vs__studio-photo{width:128px;height:96px;flex:none;border-radius:2px;overflow:hidden}
+.vs__studio-photo img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.16,1,.3,1)}
+.vs__studio:hover .vs__studio-photo img{transform:scale(1.08)}
+.vs__credit{position:absolute;left:1245px;top:827px;font:400 9px/normal "Figtree",var(--sans);color:#9A8A8A;white-space:nowrap}
+
+/* the photo popup */
+.vs-pop{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center}
+.vs-pop[hidden]{display:none}
+.vs-pop__scrim{position:absolute;inset:0;background:rgba(42,32,35,.55)}
+.vs-pop__panel{position:relative;margin:0;padding:12px;border-radius:6px;background:#FFFDF9;box-shadow:0 40px 80px rgba(42,32,35,.35);
+  will-change:transform,opacity}
+.vs-pop__photo{border-radius:3px;overflow:hidden}
+.vs-pop__photo img{display:block;max-width:min(78vw,1100px);max-height:72vh;width:auto;height:auto}
+.vs-pop__text{display:flex;flex-direction:column;gap:4px;padding:14px 6px 4px}
+.vs-pop__title{font:400 28px/normal var(--serif);color:#2A2023}
+.vs-pop__sub{font:400 14px/normal var(--sans);color:#9A8A8A}
+.vs-pop__credit{font:400 10px/normal "Figtree",var(--sans);color:#B3A5A5}
+.vs-pop__credit:empty{display:none}
+.vs-pop__close{position:absolute;right:-18px;top:-18px;width:44px;height:44px;border:0;border-radius:999px;background:#2A2023;cursor:pointer;
+  box-shadow:0 8px 18px rgba(42,32,35,.3);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.vs-pop__close i{position:absolute;left:50%;top:50%;width:16px;height:1.5px;margin:-.75px 0 0 -8px;background:#fff;transform:rotate(45deg)}
+.vs-pop__close i + i{transform:rotate(-45deg)}
+.vs-pop__close:hover,.vs-pop__close:focus-visible{transform:rotate(90deg) scale(1.06)}
+.vs-pop__close:focus-visible{outline:1px solid #fff;outline-offset:3px}
+
 /* ---------- custom cursor (cursor.js) — rides along with the native cursor, which stays visible ---------- */
 .cursor{position:fixed;left:0;top:0;z-index:9999;pointer-events:none}
 .cursor__ring,.cursor__dot{position:fixed;left:0;top:0;border-radius:50%;will-change:transform}
@@ -832,7 +970,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.ch4__tab,.ch4__arrow,.ch4__thumb,.ch4__thumb img,.ch3__card > img,.ch3__scrim,.ch3__blur,.ch3__blur img,.ch3__name,.ch3__blurb,.ch3__link,.ch3__arrow,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span,.studio__cta,.studio__cta-arrow > span,.studio__print,.studio__photo img,.sched__day,.sched__name,.sched__btn,.sched__btn-icon img,.sched__arrow > span,.sched__link::after,.pr__tab,.pr-card__paper,.pr-card__stamp,.faq__card,.faq__stamp,.faq__text,.faq__no,.faq__toggle,.faq__toggle-fill,.faq__toggle i,.faq__wa-arrow > span,.you__img,.you__shade,.you__cap,.you__type-a,.you__type-b,.you__type-c{transition:none}
+  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.ch4__tab,.ch4__arrow,.ch4__thumb,.ch4__thumb img,.ch3__card > img,.ch3__scrim,.ch3__blur,.ch3__blur img,.ch3__name,.ch3__blurb,.ch3__link,.ch3__arrow,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span,.studio__cta,.studio__cta-arrow > span,.studio__print,.studio__photo img,.sched__day,.sched__name,.sched__btn,.sched__btn-icon img,.sched__arrow > span,.sched__link::after,.pr__tab,.pr-card__paper,.pr-card__stamp,.faq__card,.faq__stamp,.faq__text,.faq__no,.faq__toggle,.faq__toggle-fill,.faq__toggle i,.faq__wa-arrow > span,.you__img,.you__shade,.you__cap,.you__type-a,.you__type-b,.you__type-c,.vs-pin__badge,.vs__chip,.vs__chip img,.vs__studio,.vs__studio-photo img,.vs-card__photo img,.vs__route,.vs__open-arrow > span,.vs-pop__close{transition:none}
+  .vs-pin__dot i{animation:none}
   .sched__link:hover::after,.sched__link:focus-visible::after{animation:none}
   .liquid__glow{animation:none}
 }
