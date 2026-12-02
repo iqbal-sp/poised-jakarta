@@ -5,6 +5,7 @@ const files = {
   'gsap/dist/ScrollTrigger.min.js': 'ScrollTrigger.min.js',
   'gsap/dist/MotionPathPlugin.min.js': 'MotionPathPlugin.min.js',
   'gsap/dist/CustomEase.min.js': 'CustomEase.min.js',
+  'gsap/dist/SplitText.min.js': 'SplitText.min.js',
   'lenis/dist/lenis.min.js': 'lenis.min.js',
   'lenis/dist/lenis.css': 'lenis.css',
 };

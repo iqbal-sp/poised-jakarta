@@ -15,7 +15,7 @@
 <!-- Cormorant Garamond (Schedule heading) + Figtree (small labels / CTAs) aren't local fonts → Google Fonts -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
-<link rel="stylesheet" href="style.css?v=1201u">
+<link rel="stylesheet" href="style.css?v=1202a">
 </head>
 <body>
 
@@ -708,6 +708,53 @@
   </div>
 </section>
 
+<!-- ============ Ch10 · You — Instagram (Bento) (Figma 1324:1278) ============
+     A quote card (line-by-line reveal, "yourself." lands last) beside four posts. Scrolls in normally. -->
+<section class="sec sec--you" id="you" aria-label="You">
+  <div class="canvas canvas--you">
+    <div class="you__bento">
+      <div class="you__quote" data-you-quote>
+        <div class="you__top">
+          <p class="you__text" data-you-text>At Poised, we value the collective energy of you — who are working on the greatest project you will ever work on:</p>
+          <p class="you__self"><span class="you__self-mask"><span class="you__self-word" data-you-self>yourself.</span></span><img class="you__star" src="assets/you/star.svg" alt="" aria-hidden="true" data-you-star></p>
+        </div>
+        <div class="you__bottom" data-you-bottom>
+          <span class="you__handle">@poisedjakarta</span>
+          <a class="cta cta--solid cta--wa cta--ig" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener" data-magnetic data-cursor="blend">
+            <span class="cta__fill" aria-hidden="true"></span>
+            <span class="cta__inner" data-magnetic-inner>
+              <span class="cta__label"><span class="roll" data-text="Follow us on Instagram">Follow us on Instagram</span></span>
+              <span class="faq__wa-arrow" aria-hidden="true"><span data-g="→">→</span></span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="you__tiles">
+        <a class="you__tile you__tile--type" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener" data-you-tile data-cursor="label" data-cursor-label="View">
+          <span class="you__type-a">Mindful Yoga</span>
+          <span class="you__type-b">with Tari</span>
+          <span class="you__type-c">at Poised Jakarta</span>
+        </a>
+        <a class="you__tile" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener" data-you-tile data-cursor="label" data-cursor-label="View">
+          <img class="you__img" src="assets/you/slowly.jpg" alt="The studio's changing room, softly lit" loading="lazy" decoding="async">
+          <span class="you__shade" aria-hidden="true"></span>
+          <span class="you__cap">Slowly coming to life.<br>One mat at a time.</span>
+        </a>
+        <a class="you__tile" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener" data-you-tile data-cursor="label" data-cursor-label="View">
+          <img class="you__img" src="assets/you/controlled.jpg" alt="A member stretching in a low lunge by the barre" loading="lazy" decoding="async">
+          <span class="you__shade" aria-hidden="true"></span>
+          <span class="you__cap">The beauty of controlled movement.</span>
+        </a>
+        <a class="you__tile" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener" data-you-tile data-cursor="label" data-cursor-label="View">
+          <img class="you__img" src="assets/you/shelf.jpg" alt="The Poised shelf with small studio details" loading="lazy" decoding="async">
+          <span class="you__shade" aria-hidden="true"></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ MENU PANEL (Figma 1220:2259) ============
      Opens over the Menu button: 40px from the top and 40px from the right,
      scaled with the hero so it always fits the screen. Social media: Instagram only. -->
@@ -761,16 +808,18 @@
 <script src="vendor/ScrollTrigger.min.js?v=3.15.1"></script>
 <script src="vendor/MotionPathPlugin.min.js?v=3.15.1"></script>
 <script src="vendor/CustomEase.min.js?v=3.15.1"></script>
+<script src="vendor/SplitText.min.js?v=3.15.1"></script>
 <script src="vendor/lenis.min.js?v=1.3.29"></script>
-<script src="cursor.js?v=1201u"></script>
-<script src="main.js?v=1201u"></script>
-<script src="sand.js?v=1201u"></script>
-<script src="hero-ink.js?v=1201u"></script>
-<script src="classes.js?v=1201u"></script>
-<script src="teachers.js?v=1201u"></script>
-<script src="studio.js?v=1201u"></script>
-<script src="schedule.js?v=1201u"></script>
-<script src="pricing.js?v=1201u"></script>
-<script src="faq.js?v=1201u"></script>
+<script src="cursor.js?v=1202a"></script>
+<script src="main.js?v=1202a"></script>
+<script src="sand.js?v=1202a"></script>
+<script src="hero-ink.js?v=1202a"></script>
+<script src="classes.js?v=1202a"></script>
+<script src="teachers.js?v=1202a"></script>
+<script src="studio.js?v=1202a"></script>
+<script src="schedule.js?v=1202a"></script>
+<script src="pricing.js?v=1202a"></script>
+<script src="faq.js?v=1202a"></script>
+<script src="you.js?v=1202a"></script>
 </body>
 </html>
