@@ -1,8 +1,8 @@
-/* Poised — Ch6 · The Studio (Figma 1254:1265)
+/* Poised — Ch6 · The Studio (Figma 1355:1606)
    Five polaroid prints of the studio hang from a rope on clothespins.
 
    Motion
-   - arriving (as the section comes up): the eyebrow, the title lines (out of their masks), the copy and the CTA
+   - arriving (as the section comes up): the title lines (out of their masks), the copy and the CTA
      come in; the twine is drawn across quickly and the prints drop onto it almost together, then swing
      until they settle.
    - swing: every print is a damped pendulum hanging from its pin. Moving the cursor past a print gives it a push in
