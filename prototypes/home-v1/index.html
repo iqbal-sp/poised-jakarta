@@ -15,7 +15,7 @@
 <!-- Cormorant Garamond (Schedule heading) + Figtree (small labels / CTAs) aren't local fonts → Google Fonts -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
-<link rel="stylesheet" href="style.css?v=1203e">
+<link rel="stylesheet" href="style.css?v=1206u">
 </head>
 <body>
 
@@ -35,48 +35,19 @@
 </div>
 
 <!-- ============ HERO ============ -->
-<!-- Hero = exactly one screen. The 1440×847 Figma composition sits centred in a canvas that fills the viewport;
-     full-bleed layers (grain, sunlight, header, scroll hint) stretch to the canvas edges. -->
+<!-- Hero = exactly one screen. Figma: "Hero · Rotunda linen — B" (1368:1371).
+     · museum layer (full screen, real px): the rotunda + linen banners + maple shadow, drawn by hero-museum.js (three.js).
+       The <img> is the poster / no-WebGL fallback; the canvas fades in over it once the first frame is drawn.
+     · canvas (design px, scaled like before): header + the 1440×847 stage with the title and the CTA. -->
 <section class="sec sec--hero" aria-label="Poised">
+  <div class="museum" data-museum data-hero-layer>
+    <img class="museum__plate" src="assets/museum/plate.jpg" alt="">
+    <canvas class="museum__gl" data-museum-gl aria-hidden="true"></canvas>
+    <!-- follows the cursor while it is over a banner, so the custom cursor shows "Drag" -->
+    <div class="museum__hit" data-museum-hit data-cursor="label" data-cursor-label="Drag" hidden></div>
+  </div>
+
   <div class="canvas canvas--hero">
-    <div class="noise noise--full"></div>
-
-    <div class="stage">
-      <img class="abs" src="assets/arc-a.svg" alt="" style="left:-712px;top:466px;width:1507px;height:1507px">
-      <img class="abs" src="assets/arc-a.svg" alt="" style="left:645px;top:479px;width:1507px;height:1507px">
-      <img class="abs" src="assets/arc-b.svg" alt="" style="left:-60px;top:255px;width:1507px;height:1507px">
-      <img class="abs" src="assets/arc-c.svg" alt="" style="left:43px;top:-1081px;width:1506px;height:1506px">
-      <!-- ink on the arcs (hero-ink.js): where the cursor passes, the faint lines wet like ink and slowly dry back -->
-      <canvas class="hero-ink" data-hero-ink aria-hidden="true"></canvas>
-      <img class="abs star" src="assets/star.svg" alt="" style="left:394px;top:306px" data-hero-star>
-      <img class="abs star" src="assets/star.svg" alt="" style="left:1236px;top:486px" data-hero-star>
-      <img class="abs star" src="assets/star.svg" alt="" style="left:152px;top:467px" data-hero-star>
-
-      <h1 class="logo">POISED</h1>
-      <p class="logo-sub">JAKARTA</p>
-
-      <!-- data-depth: how far each photo drifts with the mouse (parallax) -->
-      <figure class="photo" data-cursor-hover data-photo data-depth="0.5" style="left:523px;top:198px;width:394px;height:440px">
-        <img src="assets/photo-center.png" alt="Two members at the barre by the studio window" style="object-position:bottom">
-      </figure>
-      <figure class="photo" data-cursor-hover data-photo data-depth="1.1" style="left:214px;top:366px;width:248px;height:248px">
-        <img src="assets/photo-left.png" alt="A member stretching on a mat beside the barre">
-      </figure>
-      <figure class="photo" data-cursor-hover data-photo data-depth="0.85" style="left:1020px;top:255px;width:230px;height:230px">
-        <img src="assets/photo-right.jpg" alt="A member holding tree pose on a yoga mat">
-      </figure>
-    </div>
-
-    <!-- Sunlight FX: warm glow + palm/flower shadow (mouse reactive) -->
-    <div class="sunfx" aria-hidden="true">
-      <div class="sunglow" data-glow></div>
-      <div class="leaf leaf--hero" data-leaf data-leaf-strength="1">
-        <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
-          <img src="assets/leaf-shadow.png" alt="">
-        </div></div></div>
-      </div>
-    </div>
-
     <header class="header">
       <button class="menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-open>
         <span class="menu__label"><span class="roll" data-text="Menu">Menu</span></span>
@@ -89,18 +60,21 @@
     </header>
 
     <div class="stage stage--front">
-      <div class="intro">
-        <p>Movement with intention</p>
-        <a class="cta cta--solid" href="#" data-magnetic data-cursor="blend">
-          <span class="cta__fill" aria-hidden="true"></span>
-          <!-- Figma CTA 1220:2418: solid clay pill · dot · label · dot -->
-          <span class="cta__inner" data-magnetic-inner>
-            <img class="cta__dot cta__dot--l" src="assets/menu/dot.svg" alt="" aria-hidden="true">
-            <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
-            <img class="cta__dot cta__dot--r" src="assets/menu/dot.svg" alt="" aria-hidden="true">
-          </span>
-        </a>
+      <!-- title stands on the dais (Figma Frame 62: 392 wide, gap 12) -->
+      <div class="hm-title">
+        <p class="hm-title__city">JAKARTA</p>
+        <h1 class="hm-title__logo">POISED</h1>
+        <p class="hm-title__tag">Movement with intention</p>
       </div>
+      <!-- CTA (Figma 1369:1608): oxblood glaze pill — like a polished stone: glaze texture, inner light/shade, soft shadow.
+           Hover: a soft reflection glides after the cursor across the glaze, the top light warms a little, the label rolls.
+           No magnetic pull, no colour change. -->
+      <a class="cta cta--glaze hm-cta" href="#" data-cursor="blend">
+        <span class="cta__sheen" aria-hidden="true"></span>
+        <span class="cta__inner">
+          <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
+        </span>
+      </a>
     </div>
 
     <div class="hero-veil" data-veil aria-hidden="true"></div>
@@ -159,176 +133,76 @@
   </div>
 </section>
 
-<!-- ============ CH3 · FIVE WAYS TO MOVE ============
-     Figma: Ch3 · BG polish — B · Frosted slider band (1201:1233). Start state = "Frame 16" (image clipped in the middle).
-     Adjusted on request: title on one line, card gap 24px, section tightened from 1068 to 900 design px so it fits one screen.
-     Scroll: the clipped image opens to full bleed as the section arrives (once half of it is visible), then — pinned —
-     the background frosts over, the hairlines draw, the title rises and the cards slide in. -->
-<section class="sec sec--ch3" id="ways" aria-label="Five ways to move">
-  <div class="canvas canvas--ch3">
-    <div class="noise noise--full"></div>
-
-    <div class="ch3__bg" data-ch3-bg aria-hidden="true">
-      <img src="assets/ch3/bg-top.jpg" alt="" data-ch3-bgimg>
+<!-- ============ CLASSES ============
+     Figma: "Frame 25" (1377:1702), 1440×786. Always one full screen (100vh): the composition is fitted like the hero
+     (main.js --cls) and the large photo stretches from the header line to the bottom edge on taller screens.
+     Cursor: "View detail" over a photo; elsewhere a chevron that points to the side it's on — click to go that way.
+     Arrival: the section waits underneath the manifesto and is uncovered as the manifesto scrolls away; it starts
+     almost still and eases into the scroll until both rise together (classes.js).
+     Depth: the three circles + two stars from Figma, split into layers that sit at different depths (dolly-in on
+     arrival, pan between classes, mouse parallax). Slider, cards and copy are built in classes.js. -->
+<section class="sec sec--cls" id="classes" aria-label="Classes" aria-roledescription="carousel" data-scroll-weight=".35" tabindex="-1" data-cursor="chevron-right">
+  <!-- holds back (moves slower than the page) while Teachers rises over it (classes.js) -->
+  <div class="cls__hold" data-cls-hold>
+  <div class="cls__shift" data-cls-shift>
+  <div class="canvas canvas--cls" data-cls-canvas>
+    <!-- breathing mesh gradient in shades of the wine background; it leans toward the cursor (classes-mesh.js) -->
+    <canvas class="cls__mesh" data-cls-mesh aria-hidden="true"></canvas>
+    <div class="cls__depth" aria-hidden="true">
+      <!-- Figma Group 11 (1378:1984) — same geometry, one layer per element so each can sit at its own depth -->
+      <div class="cls__layer" data-cls-layer data-depth=".45"><div class="cls__mouse"><svg width="2864" height="1731" viewBox="0 0 2864 1731" fill="none"><circle data-cls-ring cx="1405.5" cy="753.5" r="753.25" stroke-width=".5" stroke="#870915" pathLength="1" transform="rotate(-90 1405.5 753.5)"/></svg></div></div>
+      <div class="cls__layer" data-cls-layer data-depth=".75"><div class="cls__mouse"><svg width="2864" height="1731" viewBox="0 0 2864 1731" fill="none"><circle data-cls-ring cx="753.5" cy="964.5" r="753.25" stroke-width=".5" stroke="#870915" pathLength="1" transform="rotate(-150 753.5 964.5)"/></svg></div></div>
+      <div class="cls__layer" data-cls-layer data-depth="1"><div class="cls__mouse"><svg width="2864" height="1731" viewBox="0 0 2864 1731" fill="none"><circle data-cls-ring cx="2110.5" cy="977.5" r="753.25" stroke-width=".5" stroke="#870915" pathLength="1" transform="rotate(-30 2110.5 977.5)"/></svg></div></div>
     </div>
-    <div class="ch3__veil" data-ch3-veil aria-hidden="true"></div>
-    <div class="ch3__frost" data-ch3-frost aria-hidden="true"></div>
-    <i class="ch3__hairline" data-ch3-line style="top:176px" aria-hidden="true"></i>
-    <i class="ch3__hairline" data-ch3-line style="top:856px" aria-hidden="true"></i>
-
-    <h2 class="ch3__title">
-      <span class="ch3__line"><span data-ch3-title>FIVE WAYS TO MOVE</span></span>
-    </h2>
-
-    <div class="ch3__viewport" data-ch3-viewport data-cursor="arrow-right">
-      <!-- Ch3 / Pillar Card (Figma 1200:1162): Default = photo only (the light rest scrim is dropped on request,
-           so no overlay shows while cards animate in/out); Hover = scrim,
-           name + one-liner + link fade/slide up (300ms ease-out), photo scales 1.04 -->
-      <ul class="ch3__track" data-ch3-track>
-        <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-barre.jpg?v=3" alt="" draggable="false">
-          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-barre.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-barre.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-barre.jpg?v=3" alt="" draggable="false"></span>
-          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
-          <div class="ch3__info">
-            <div class="ch3__text">
-              <p class="ch3__name">Barre</p>
-              <p class="ch3__blurb">Ballet feels, gentle on the body, and super strong.</p>
-            </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
-          </div>
-        </li>
-        <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-pilates.jpg?v=3" alt="" draggable="false">
-          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-pilates.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-pilates.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-pilates.jpg?v=3" alt="" draggable="false"></span>
-          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
-          <div class="ch3__info">
-            <div class="ch3__text">
-              <p class="ch3__name">Pilates</p>
-              <p class="ch3__blurb">Focus on control, core, and breath—whether on the mat or reformer.</p>
-            </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
-          </div>
-        </li>
-        <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-yoga.jpg?v=3" alt="" draggable="false">
-          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-yoga.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-yoga.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-yoga.jpg?v=3" alt="" draggable="false"></span>
-          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
-          <div class="ch3__info">
-            <div class="ch3__text">
-              <p class="ch3__name">Yoga</p>
-              <p class="ch3__blurb">From laid-back Hatha to a chill evening flow into yin.</p>
-            </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
-          </div>
-        </li>
-        <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-movements.jpg?v=3" alt="" draggable="false">
-          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-movements.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-movements.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-movements.jpg?v=3" alt="" draggable="false"></span>
-          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
-          <div class="ch3__info">
-            <div class="ch3__text">
-              <p class="ch3__name">Movements</p>
-              <p class="ch3__blurb">Toning, belly dance, and ballet—movement that brings pure joy.</p>
-            </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
-          </div>
-        </li>
-        <li class="ch3__card" data-ch3-card>
-          <img src="assets/ch3/card-you.jpg?v=3" alt="" draggable="false">
-          <span class="ch3__blur" aria-hidden="true"><img src="assets/ch3/card-you.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-you.jpg?v=3" alt="" draggable="false"><img src="assets/ch3/card-you.jpg?v=3" alt="" draggable="false"></span>
-          <span class="ch3__scrim ch3__scrim--hover" aria-hidden="true"></span>
-          <div class="ch3__info">
-            <div class="ch3__text">
-              <p class="ch3__name">You</p>
-              <p class="ch3__blurb">The best project you can dive into is yourself. Seriously, it’s a fun ride!</p>
-            </div>
-            <a class="ch3__link" href="#" draggable="false" data-cursor="arrow-right">Explore Classes <span class="ch3__link-icon"><img src="assets/ch3/arrow-right.svg" alt=""></span></a>
-          </div>
-        </li>
-      </ul>
+    <!-- the old hero's ink: near the cursor the hairlines are cut into the background as grooves (classes-ink.js) -->
+    <canvas class="cls__ink" data-cls-ink aria-hidden="true"></canvas>
+    <div class="cls__depth" aria-hidden="true">
+      <!-- the two stars, above the ink: they stay in place and only turn to face the cursor -->
+      <div class="cls__stars"><svg width="2864" height="1731" viewBox="0 0 2864 1731" fill="none"><path data-cls-star d="M1963.36 233.64L1960.16 238.69L1966 240L1960.16 241.31L1963.36 246.36L1958.31 243.16L1957 249L1955.69 243.16L1950.64 246.36L1953.84 241.31L1948 240L1953.84 238.69L1950.64 233.64L1955.69 236.84L1957 231L1958.31 236.84L1963.36 233.64Z" fill="#870915"/><path data-cls-star d="M879.36 214.64L876.16 219.69L882 221L876.16 222.31L879.36 227.36L874.31 224.16L873 230L871.69 224.16L866.64 227.36L869.84 222.31L864 221L869.84 219.69L866.64 214.64L871.69 217.84L873 212L874.31 217.84L879.36 214.64Z" fill="#870915"/></svg></div>
     </div>
 
-    <div class="ch3__controls" data-ch3-controls>
-      <button class="ch3__arrow" type="button" data-ch3-prev aria-label="Previous"><img src="assets/ch3/arrow-left.svg" alt=""></button>
-      <p class="ch3__count" data-ch3-count>01 / 05</p>
-      <span class="ch3__bar" aria-hidden="true"><i data-ch3-bar></i></span>
-      <button class="ch3__arrow" type="button" data-ch3-next aria-label="Next"><img src="assets/ch3/arrow-right.svg" alt=""></button>
-    </div>
+    <!-- the categories double as a tab row: the current one is lit -->
+    <p class="cls__head" data-cls-head>
+      <span class="cls__head-line"><span data-cls-headline><button type="button" data-cls-go="0">Barre</button>, <button type="button" data-cls-go="1">Pilates</button>,</span></span>
+      <span class="cls__head-line"><span data-cls-headline><button type="button" data-cls-go="2">Yoga</button>, <button type="button" data-cls-go="3">Movements</button></span></span>
+    </p>
 
-    <div class="ch3__dim" data-ch3-dim aria-hidden="true"></div>
-  </div>
-</section>
+    <!-- cards: the current class large, the next ones small along the bottom edge (built in classes.js) -->
+    <div class="cls__cards" data-cls-cards></div>
 
-<!-- ============ CH4 · THE PRACTICE (classes) ============
-     Figma: Frame 18 (1197:1909), tightened from 960 to 900 design px. Always exactly one screen: the composition is
-     scaled to fit (like the hero), the photo panel stays full height and the right-hand content is centred. Class imagery: 1209:1238. Rises over Ch3 (which holds and dims underneath).
-     Tabs switch the category; arrows / thumbnails step through its classes. Content lives in classes.js. -->
-<section class="sec sec--ch4" id="classes" aria-label="Classes" data-scroll-weight=".5">
-  <div class="canvas canvas--ch4">
-    <div class="noise noise--full ch4__noise"></div>
-
-    <!-- left: photo panel (Figma export: colour adjust + vignette baked in) -->
-    <div class="ch4__panel" data-ch4-panel>
-      <img src="assets/ch4/panel.jpg" alt="Two members working at the barre" data-ch4-panelimg>
-    </div>
-    <div class="ch4__intro" data-ch4-intro>
-      <h2 class="ch4__intro-title">Find your way to move</h2>
-      <p class="ch4__intro-body">Barre, Pilates, Yoga and Movements — plus Express and Private classes. Choose a category to explore its classes</p>
-    </div>
-
-    <!-- right side: the 852×900 Figma area (x 588→1440), centred in whatever space is left of the screen -->
-    <div class="ch4__stage">
-    <img class="ch4__ornament" src="assets/ch4/ornament.svg" alt="" aria-hidden="true" style="left:729px;top:155px" data-ch4-orn>
-    <img class="ch4__ornament" src="assets/ch4/ornament.svg" alt="" aria-hidden="true" style="left:80px;top:714px" data-ch4-orn>
-
-    <!-- category tabs -->
-    <div class="ch4__tabs" role="tablist" aria-label="Class categories" data-ch4-tabs>
-      <span class="ch4__tab-line" data-ch4-tabline aria-hidden="true"></span>
-    </div>
-
-    <!-- category → class carousel -->
-    <div class="ch4__col" role="tabpanel" data-ch4-col>
-      <div class="ch4__top">
-        <h3 class="ch4__cat" data-ch4-cat>Barre</h3>
-        <div class="ch4__capsule" data-ch4-capsule data-cursor="label" data-cursor-label="View|detail">
-          <div class="ch4__shots" data-ch4-shots></div>
-          <span class="ch4__shade" aria-hidden="true"></span>
-          <div class="ch4__label" data-ch4-label>
-            <span class="ch4__day" data-ch4-day></span>
-            <span class="ch4__name" data-ch4-name></span>
-          </div>
-        </div>
-        <div class="ch4__nav" data-ch4-nav>
-          <button class="ch4__arrow" type="button" aria-label="Previous class" data-ch4-prev><img src="assets/ch4/arrow-left.svg" alt=""></button>
-          <div class="ch4__thumbs" data-ch4-thumbs></div>
-          <button class="ch4__arrow" type="button" aria-label="Next class" data-ch4-next><img src="assets/ch4/arrow-right.svg" alt=""></button>
-        </div>
+    <div class="cls__content" data-cls-content aria-live="polite">
+      <div class="cls__text">
+        <h2 class="cls__name" data-cls-name>Barre</h2>
+        <p class="cls__line" data-cls-line>Ballet feels, gentle on the body, and super strong.</p>
       </div>
-      <p class="ch4__desc" data-ch4-desc aria-live="polite"></p>
+      <a class="cls__link" href="#" data-cls-link data-cursor="arrow-right"><span class="cls__link-label">Explore Classes</span><span class="cls__link-icon"><img src="assets/classes/link-arrow.svg" alt=""></span></a>
     </div>
+
+    <div class="cls__controls" data-cls-controls>
+      <button class="cls__arrow cls__arrow--prev" type="button" data-cls-prev aria-label="Previous class"><img src="assets/classes/arrow-left.svg" alt=""></button>
+      <span class="cls__bar" aria-hidden="true"><i data-cls-bar></i></span>
+      <button class="cls__arrow cls__arrow--next" type="button" data-cls-next aria-label="Next class"><img src="assets/classes/arrow-right.svg" alt=""></button>
     </div>
+
+    <p class="cls__word" data-cls-word aria-hidden="true">Classes</p>
   </div>
+  </div>
+  </div>
+  <!-- dims as Teachers covers it -->
+  <div class="cls__fade" data-cls-fade aria-hidden="true"></div>
+  <!-- contact shadow cast by the manifesto's bottom edge while it still covers the section -->
+  <div class="cls__shade" data-cls-shade aria-hidden="true"></div>
 </section>
 
 <!-- ============ CH5 · INSPIRING TEACHERS (arc carousel) ============
-     Figma: "Teachers — Explore B v2 · Arc carousel (refined)" (1232:2700), 1440×960, fitted to one screen like Ch4.
-     Scrolls in normally after Ch4 (no overlap). The ten teachers sit on one big circle (the card track):
+     Figma: "Teachers — B · Rose (blurred bg)" (1355:1652), 1440×960, fitted to one screen like the hero. Kept simple:
+     a plain wine background (#742128), the orbits and their stars, the arc of cards — nothing else behind them.
+     Scrolls in normally after Classes (no overlap). The ten teachers sit on one big circle (the card track):
      the active one stands upright in the halo at the top, the rest lean away and fade along the arc.
      Arrows / a card / drag / ← → keys turn the wheel. Cards and copy are built in teachers.js. -->
 <section class="sec sec--ch5" id="teachers" aria-label="Teachers">
   <div class="canvas canvas--ch5">
-    <!-- B · Rose: blurred pink roses (Figma bokeh shader, baked) → blur veil → mauve tint for legibility -->
-    <div class="ch5__bg" aria-hidden="true"><div class="ch5__roses" data-ch5-roses></div><div class="ch5__tint"></div></div>
-
     <div class="ch5__stage">
-      <div class="ch5__sun" data-ch5-sun aria-hidden="true"><img src="assets/teachers/sunlight.svg" alt=""></div>
-      <div class="ch5__haze" data-ch5-haze aria-hidden="true"><img src="assets/teachers/rose-haze.svg" alt=""></div>
-      <div class="leaf leaf--teachers" data-leaf data-leaf-strength=".6" aria-hidden="true">
-        <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
-          <img src="assets/teachers/leaf-teachers.png" alt="">
-        </div></div></div>
-      </div>
-
       <!-- orbits share the arc's centre (720, 1930); their stars ride on them -->
       <div class="ch5__sky" data-ch5-sky aria-hidden="true">
         <div class="ch5__orbit ch5__orbit--outer" data-ch5-outer>
@@ -356,12 +230,11 @@
           <h3 class="ch5__name"><span data-ch5-name>Windy</span></h3>
           <p class="ch5__classes"><span data-ch5-classes>Barre · Barreless · Toning by Poised</span></p>
         </div>
-        <a class="cta cta--ch5 cta--light" href="#" data-magnetic data-cursor="blend" data-ch5-cta>
-          <span class="cta__fill" aria-hidden="true"></span>
-          <span class="cta__inner" data-magnetic-inner>
-            <img class="cta__dot cta__dot--l" src="assets/teachers/dot-clay.svg" alt="" aria-hidden="true">
+        <!-- the hero's glaze pill in porcelain white (the oxblood one would vanish into the wine); sheen: main.js 1d -->
+        <a class="cta cta--glaze cta--porcelain cta--ch5" href="#" data-cursor="blend" data-ch5-cta>
+          <span class="cta__sheen" aria-hidden="true"></span>
+          <span class="cta__inner">
             <span class="cta__label"><span class="roll" data-text="Read their story">Read their story</span></span>
-            <img class="cta__dot cta__dot--r" src="assets/teachers/dot-clay.svg" alt="" aria-hidden="true">
           </span>
         </a>
       </div>
@@ -385,7 +258,6 @@
           <span class="ch5__line ch5__line--1"><span data-ch5-line>Inspiring</span></span>
           <span class="ch5__line ch5__line--2"><span data-ch5-line>Teachers</span></span>
         </h2>
-        <p class="ch5__lede" data-ch5-lede>Dancers, yogis, and Pilates instructors have dedicated years to their skills and continue to learn something new in every class.</p>
       </div>
     </div>
   </div>
@@ -922,10 +794,10 @@
           </ul>
         </div>
         <div class="menu-panel__cta" data-menu-item>
-        <a class="cta cta--menu" href="#" data-cursor="blend" data-magnetic>
-          <span class="cta__fill" aria-hidden="true"></span>
-          <span class="cta__inner" data-magnetic-inner>
-            <img class="cta__dot cta__dot--l" src="assets/menu/dot.svg" alt="" aria-hidden="true">
+        <!-- same oxblood glaze pill as the hero CTA (sheen follows the cursor, main.js 1d) -->
+        <a class="cta cta--glaze cta--menu" href="#" data-cursor="blend">
+          <span class="cta__sheen" aria-hidden="true"></span>
+          <span class="cta__inner">
             <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
           </span>
         </a>
@@ -942,17 +814,19 @@
 <script src="vendor/CustomEase.min.js?v=3.15.1"></script>
 <script src="vendor/SplitText.min.js?v=3.15.1"></script>
 <script src="vendor/lenis.min.js?v=1.3.29"></script>
-<script src="cursor.js?v=1203e"></script>
-<script src="main.js?v=1203e"></script>
+<script src="cursor.js?v=1206d"></script>
+<script src="main.js?v=1206v"></script>
 <script src="sand.js?v=1203e"></script>
-<script src="hero-ink.js?v=1203e"></script>
-<script src="classes.js?v=1203e"></script>
-<script src="teachers.js?v=1203e"></script>
+<script src="classes.js?v=1206u"></script>
+<script src="classes-mesh.js?v=1206d"></script>
+<script src="classes-ink.js?v=1206o"></script>
+<script src="teachers.js?v=1206r"></script>
 <script src="studio.js?v=1203e"></script>
 <script src="schedule.js?v=1203e"></script>
 <script src="pricing.js?v=1203e"></script>
 <script src="faq.js?v=1203e"></script>
 <script src="you.js?v=1203e"></script>
 <script src="visit.js?v=1203e"></script>
+<script type="module" src="hero-museum.js?v=1205s"></script>
 </body>
 </html>

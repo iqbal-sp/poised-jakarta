@@ -10,7 +10,7 @@ const root = document.documentElement;
    Off for reduced-motion users; touch keeps native scrolling (Lenis default).
 ------------------------------------------------------------------ */
 const lenis = (REDUCED || typeof Lenis === 'undefined') ? null : new Lenis({   // falls back to native scroll if the CDN fails
-  lerp: 0.085,           // how fast the page catches up with the wheel — low = softer, more "gliding"
+  lerp: 0.06,            // how fast the page catches up with the wheel — low = softer, more "gliding" (was 0.085)
   wheelMultiplier: 0.9,  // a touch slower per notch: the manifesto is meant to be read, not skimmed
 });
 if (lenis) {
@@ -47,11 +47,11 @@ function fit() {
   root.style.setProperty('--lip', lipH() + 'px');           // height of the manifesto's liquid edge
   // menu panel: scaled like the hero, but never taller than the screen minus its 40px top + 40px bottom
   root.style.setProperty('--ms', Math.min(hs, (h - 80 * hs) / 735).toFixed(5));
-  // Ch4 (classes): one screen, composition fitted like the hero (900 design px tall)
-  const c4s = Math.min(w / 1440, h / 900);
-  root.style.setProperty('--c4s', c4s.toFixed(5));
-  root.style.setProperty('--c4w', (w / c4s).toFixed(2) + 'px');
-  root.style.setProperty('--c4h', (h / c4s).toFixed(2) + 'px');
+  // Classes: one screen, the 1440×786 composition fitted the same way
+  const cls = Math.min(w / 1440, h / 786);
+  root.style.setProperty('--cls', cls.toFixed(5));
+  root.style.setProperty('--clw', (w / cls).toFixed(2) + 'px');
+  root.style.setProperty('--clh', (h / cls).toFixed(2) + 'px');
   // Ch5 (teachers): one screen, the 1440×960 composition fitted the same way
   const c5s = Math.min(w / 1440, h / 960);
   root.style.setProperty('--c5s', c5s.toFixed(5));
@@ -226,6 +226,37 @@ document.querySelectorAll('[data-magnetic]').forEach(cta => {
 });
 
 /* ------------------------------------------------------------------
+   1d. Glazed CTA — a soft reflection glides after the cursor across the stone-like glaze
+       (eased toward the pointer, kept mostly in the upper half like light on a dome; fades in/out in CSS)
+------------------------------------------------------------------ */
+document.querySelectorAll('.cta--glaze').forEach(cta => {
+  const W = () => cta.offsetWidth, H = () => cta.offsetHeight;
+  const cur = { x: W() * .5, y: H() * .3 }, tgt = { ...cur };
+  let raf = 0, last = 0;
+  const apply = () => { cta.style.setProperty('--gx', cur.x.toFixed(2) + 'px'); cta.style.setProperty('--gy', cur.y.toFixed(2) + 'px'); };
+  const tick = now => {
+    const dt = Math.min(.05, (now - (last || now)) / 1000 || .016); last = now;
+    const a = REDUCED ? 1 : 1 - Math.exp(-dt / .22);        // ~0.22s lag: the light drifts after the cursor
+    cur.x += (tgt.x - cur.x) * a; cur.y += (tgt.y - cur.y) * a;
+    apply();
+    raf = Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) > .1 ? requestAnimationFrame(tick) : 0;
+    if (!raf) last = 0;
+  };
+  const aim = e => {
+    const r = cta.getBoundingClientRect(), k = r.width / W() || 1;     // screen px → the button's own px
+    const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
+    tgt.x = Math.max(14, Math.min(W() - 14, x));
+    tgt.y = H() * .28 + (y - H() * .5) * .25;                // follows the cursor, but stays near the top of the dome
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+  cta.addEventListener('pointerenter', e => {                // start where the cursor enters (no slide-in from the middle)
+    aim(e); cur.x = tgt.x; cur.y = tgt.y; apply();
+  });
+  cta.addEventListener('pointermove', aim);
+  apply();
+});
+
+/* ------------------------------------------------------------------
    2. Hero → Manifesto
    2a. the hero stays put (pinned, no spacing) while the manifesto rises over it like a warm liquid:
        a long, soft fade edge (no hard surface) with a warm glow ahead of it;
@@ -236,6 +267,7 @@ document.querySelectorAll('[data-magnetic]').forEach(cta => {
 ------------------------------------------------------------------ */
 const hero       = document.querySelector('.sec--hero');
 const heroStages = hero.querySelectorAll('.stage');
+const heroLayers = hero.querySelectorAll('[data-hero-layer]');   // full-screen layers outside the scaled canvas (museum)
 const veil       = hero.querySelector('[data-veil]');
 
 const sec        = document.querySelector('.sec--manifesto');
@@ -360,6 +392,7 @@ if (fixedP !== null) {
     const rise = { trigger: sec, start: 'top bottom', end: () => `top+=${lipH()} top`, invalidateOnRefresh: true };
     gsap.timeline({ scrollTrigger: { ...rise, scrub: lenis ? 0.6 : 1.2 } })
       .fromTo(heroStages, { scale: 1, y: 0 }, { scale: .94, y: -70, ease: 'none' }, 0)
+      .fromTo(heroLayers, { scale: 1, y: 0 }, { scale: .94, y: () => -70 * heroScale(), ease: 'none' }, 0)
       .fromTo(veil, { opacity: 0 }, { opacity: .55, ease: 'none' }, 0)
       // the sand arrives with the liquid: a long top fade that only closes once the canvas top has left the
       // screen (spans the whole rise, linear), so its top edge is never seen as a line
@@ -377,137 +410,6 @@ if (fixedP !== null) {
       scrub: REDUCED ? true : lenis ? 1.2 : 2,
     });
   });
-}
-
-/* ------------------------------------------------------------------
-   3. Ch3 · Five ways to move (Figma 1201:1233)
-   3a. arriving: the background photo sits in a centred window ("Frame 16"). Once half of that window is on
-       screen it slowly opens to full bleed (clip-path inset → 0) while the photo settles from a gentle zoom.
-   3b. pinned: the photo frosts over (backdrop blur 14px + veil fade in), the two hairlines draw across,
-       the title rises line by line, the cards glide in from the right, then the slider controls appear.
-   3c. slider: arrows or drag; snaps card by card; counter + progress bar follow.
------------------------------------------------------------------- */
-const ch3 = document.querySelector('.sec--ch3');
-if (ch3) {
-  const bg3      = ch3.querySelector('[data-ch3-bg]');
-  const bgImg3   = ch3.querySelector('[data-ch3-bgimg]');
-  const veil3    = ch3.querySelector('[data-ch3-veil]');
-  const frost3   = ch3.querySelector('[data-ch3-frost]');
-  const lines3   = gsap.utils.toArray(ch3.querySelectorAll('[data-ch3-line]'));
-  const title3   = gsap.utils.toArray(ch3.querySelectorAll('[data-ch3-title]'));
-  const cards3   = gsap.utils.toArray(ch3.querySelectorAll('[data-ch3-card]'));
-  const cardImg3 = cards3.map(c => c.querySelector(':scope > img'));
-  const controls3 = ch3.querySelector('[data-ch3-controls]');
-
-  const H3 = 900;                                    // design height (tightened from Figma's 1068: one-line title)
-  const WIN_MID = H3 / 2;                            // the clipped window is centred (design px from the top)
-  const s3 = () => root.clientWidth / 1440;
-  const pinOffset3 = () => Math.max(0, (H3 * s3() - innerHeight) / 2);   // centre the section if it's taller than the screen
-
-  gsap.set(bgImg3, { scale: 1.16 });
-  gsap.set(lines3, { scaleX: 0 });
-  gsap.set(title3, { yPercent: 115 });
-  gsap.set(cards3, { x: 240, autoAlpha: 0 });
-  gsap.set(cardImg3, { '--reveal-scale': 1.14 });   // CSS multiplies it with the hover zoom
-  gsap.set(controls3, { autoAlpha: 0, y: 16 });
-
-  gsap.matchMedia().add('(min-width: 1025px)', () => {
-    const scrub = REDUCED ? true : lenis ? 1 : 1.5;
-
-    // 3a. the window opens to full bleed
-    gsap.timeline({ scrollTrigger: {
-        trigger: ch3, scrub, invalidateOnRefresh: true,
-        start: () => `top+=${WIN_MID * s3()} bottom`,      // half of the window is visible
-        end:   () => `top+=${pinOffset3()} top`,           // …fully open as the section settles
-      } })
-      .fromTo(bg3, { clipPath: 'inset(23.8% 20.9% 23.8% 20.9%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.inOut' }, 0)
-      .fromTo(bgImg3, { scale: 1.16 }, { scale: 1, ease: 'power2.out' }, 0);
-
-    // 3b. pinned: frost → hairlines → title → cards → controls
-    const reveal = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      .to([frost3, veil3], { opacity: 1, duration: 1.3, ease: 'power1.inOut' }, 0)
-      .fromTo(bgImg3, { scale: 1 }, { scale: 1.06, duration: 3.4, ease: 'none', immediateRender: false }, 0)
-      .to(lines3, { scaleX: 1, duration: 1.3, ease: 'power3.inOut', stagger: .2 }, .45)
-      .to(title3, { yPercent: 0, duration: 1.1, stagger: .14 }, .65)
-      .to(cards3, { x: 0, autoAlpha: 1, duration: 1.3, stagger: .14 }, 1.05)
-      .fromTo(cardImg3, { '--reveal-scale': 1.14 }, { '--reveal-scale': 1, duration: 1.5, ease: 'power2.out', stagger: .14 }, 1.05)   // explicit start: GSAP can't read a CSS var's start reliably
-      .to(controls3, { autoAlpha: 1, y: 0, duration: .9 }, 2.1)
-      .to({}, { duration: .5 });                     // short rest
-
-    // 3d. hand-off: the pin runs one extra screen; during it Ch4 (pulled up by -100vh) rises over Ch3,
-    //     which holds still and dims underneath
-    const REVEAL_PCT = 170, HANDOFF_PCT = 100;
-    const busy = reveal.duration();
-    reveal.to(ch3.querySelector('[data-ch3-dim]'),
-      { opacity: .45, ease: 'none', duration: busy * HANDOFF_PCT / REVEAL_PCT }, busy);
-
-    ScrollTrigger.create({
-      trigger: ch3, pin: true, scrub, animation: reveal, invalidateOnRefresh: true,
-      start: () => `top+=${pinOffset3()} top`,
-      end: `+=${REVEAL_PCT + HANDOFF_PCT}%`,
-    });
-  });
-
-  /* ---- 3c. slider ---- */
-  const viewport3 = ch3.querySelector('[data-ch3-viewport]');
-  const track3 = ch3.querySelector('[data-ch3-track]');
-  const prev3 = ch3.querySelector('[data-ch3-prev]'), next3 = ch3.querySelector('[data-ch3-next]');
-  const count3 = ch3.querySelector('[data-ch3-count]'), bar3 = ch3.querySelector('[data-ch3-bar]');
-  // 5 cards only overflow the screen by ~816px (fewer than 4 full card widths), so the travel is spread evenly over
-  // all five steps: the counter runs 01 → 05 and the bar fills completely on the last card
-  const total3 = cards3.length;
-  const maxShift = () => Math.max(0, track3.scrollWidth + 160 - 1440);  // 80px padding on both sides
-  const lastIndex = () => total3 - 1;
-  const step3 = () => maxShift() / lastIndex();                             // design px per step
-  const pad = n => String(n).padStart(2, '0');
-  let index3 = 0;
-
-  function go(i, instant) {
-    index3 = gsap.utils.clamp(0, lastIndex(), i);
-    gsap.to(track3, { x: -index3 * step3(), duration: instant ? 0 : 1, ease: 'power3.out', overwrite: true });
-    count3.textContent = `${pad(index3 + 1)} / ${pad(total3)}`;
-    gsap.to(bar3, { scaleX: (index3 + 1) / total3, duration: instant ? 0 : .8, ease: 'power3.out', overwrite: true });
-    prev3.disabled = index3 === 0;
-    next3.disabled = index3 === lastIndex();
-  }
-  prev3.addEventListener('click', () => go(index3 - 1));
-  next3.addEventListener('click', () => go(index3 + 1));
-  go(0, true);
-
-  // drag: follows the pointer 1:1 (with soft resistance past the ends), then snaps to the nearest card
-  let drag = null, dragMoved = false;
-  viewport3.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    dragMoved = false;
-    drag = { x0: e.clientX, start: gsap.getProperty(track3, 'x'), moved: false, id: e.pointerId };
-  });
-  viewport3.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const dx = (e.clientX - drag.x0) / s3();
-    if (!drag.moved) {
-      if (Math.abs(dx) < 4) return;                       // a plain click (e.g. on "Explore classes") stays a click
-      drag.moved = true;
-      viewport3.setPointerCapture(drag.id);               // capture only once it's really a drag
-      viewport3.classList.add('is-dragging');
-      gsap.killTweensOf(track3);
-    }
-    let x = drag.start + dx;
-    const min = -maxShift();
-    if (x > 0) x *= 0.35; else if (x < min) x = min + (x - min) * 0.35;   // rubber band
-    gsap.set(track3, { x });
-  });
-  const release = () => {
-    if (!drag) return;
-    dragMoved = drag.moved;
-    drag = null;
-    if (!dragMoved) return;
-    viewport3.classList.remove('is-dragging');
-    go(Math.round(-gsap.getProperty(track3, 'x') / step3()));
-  };
-  viewport3.addEventListener('pointerup', release);
-  // a drag that ends over "Explore classes" must not also count as a click
-  viewport3.addEventListener('click', e => { if (dragMoved) { e.preventDefault(); e.stopPropagation(); } }, true);
-  viewport3.addEventListener('pointercancel', release);
 }
 
 /* ------------------------------------------------------------------
@@ -592,7 +494,7 @@ if (ch3) {
     close(() => {
       let top = document.querySelector(id)?.getBoundingClientRect().top + scrollY;
       // sections that rise over the previous one are fully up when that section's pin ends
-      const under = { '#classes': 'sec--ch3', '#studio': 'sec--ch5' }[id];
+      const under = { '#studio': 'sec--ch5' }[id];
       if (under) {
         const pin = ScrollTrigger.getAll().find(t => t.pin && t.trigger.classList.contains(under));
         if (pin) top = pin.end;

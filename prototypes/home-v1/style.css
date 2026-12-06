@@ -75,6 +75,61 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .roll{position:relative;display:inline-block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
 .roll::after{content:attr(data-text);content:attr(data-text) / "";position:absolute;left:0;top:100%}
 
+/* ---------- Hero · Rotunda linen (Figma 1368:1371) ----------
+   .museum = full-screen layer under the scaled canvas: the rotunda plate (img = poster / no-WebGL fallback) and the
+   three.js canvas (hero-museum.js) that fades in over it. The design canvas on top only lets its header + stage
+   content take the pointer, so the cloth underneath can be touched and dragged. */
+.museum{position:absolute;inset:0;overflow:hidden;background:#FEF6EB;transform-origin:50% 50%}
+.museum__plate{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.museum__gl{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1s ease}
+.museum__gl.is-on{opacity:1}
+.museum__hit{position:absolute;left:0;top:0;width:90px;height:90px;border-radius:50%}
+.museum__hit[hidden]{display:none}
+.sec--hero.is-dragging,.sec--hero.is-dragging *{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.canvas--hero{background:transparent;pointer-events:none}
+
+.canvas--hero .header{pointer-events:none}
+.canvas--hero .header > *{pointer-events:auto}
+/* title stands on the dais: Figma Frame 62 (524,434) · 392 wide · gap 12 */
+.hm-title{position:absolute;left:524px;top:434px;width:392px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
+.hm-title__city{font:400 24px/30px var(--serif);color:#340912;text-align:left;white-space:nowrap}
+/* the gradient is clipped to the text box → pad the box (and pull it back with margins) so the tall Svetze glyphs
+   stay inside it. Gradient = Figma's (#340912 → #C41D29, ~12.7°) re-mapped onto the padded 392×128 box. */
+.hm-title__logo{font:400 114px/80px var(--serif);text-align:center;white-space:nowrap;letter-spacing:0;padding:24px 0;margin:-24px 0;
+  background:linear-gradient(12.7deg,#340912 9.1%,#AB1A24 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hm-title__tag{font:400 18px/1.5 var(--sans);font-stretch:100%;color:#340912;text-align:right}
+/* CTA (Figma 1369:1608): oxblood glaze pill — texture + inner light (top) / shade (bottom) + soft drop shadow */
+.cta.hm-cta{position:absolute;left:640px;top:729px}   /* hero placement; the glaze itself is reused in the menu panel */
+.cta.cta--glaze{width:160px;height:50px;padding:0;align-items:center;
+  background:#770E17 url(assets/museum/oxblood-glaze.jpg) 50% 50%/cover;color:#fff;
+  font:400 15px/18px var(--sans);font-stretch:115%;
+  box-shadow:0 10px 18px rgba(59,41,28,.18),inset 0 -4px 8px rgba(0,0,0,.32),inset 0 3px 4px rgba(255,255,255,.38)}
+.cta.cta--glaze{transition:box-shadow .6s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.34,1.56,.64,1)}
+/* hover: the sunlight lands on it (hero-museum.js) → its contact shadow on the floor tightens and deepens */
+.cta.cta--glaze:hover,.cta.cta--glaze:focus-visible{box-shadow:0 4px 7px -1px rgba(46,26,14,.32),0 14px 26px -8px rgba(59,41,28,.2),inset 0 -4px 8px rgba(0,0,0,.32),inset 0 3px 4px rgba(255,255,255,.38)}
+/* press: the stone sinks a little (inner shade deepens, outer shadow shrinks), then springs back on release */
+.cta.cta--glaze:active{transform:translateY(1.5px) scale(.975);transition-duration:.12s;
+  box-shadow:0 2px 4px rgba(46,26,14,.28),inset 0 -2px 5px rgba(0,0,0,.28),inset 0 4px 8px rgba(0,0,0,.26),inset 0 1px 2px rgba(255,255,255,.18)}
+.cta.cta--glaze:active .cta__inner{transform:none}
+/* label engraved in the stone on hover: a shade on the upper inner edge, a lip of light below, letters open a touch */
+.cta.cta--glaze .roll{transition:transform .5s cubic-bezier(.65,0,.15,1),letter-spacing .7s cubic-bezier(.22,1,.36,1),text-shadow .6s ease,color .6s ease}
+.cta.cta--glaze:hover .roll,.cta.cta--glaze:focus-visible .roll{letter-spacing:.03em;color:rgba(255,241,233,.94);
+  text-shadow:0 -1px 1px rgba(30,4,8,.55),0 1px 0 rgba(255,214,198,.32)}
+.cta.cta--glaze:focus-visible{outline-color:#770E17}
+/* polished stone: a soft top light (always there, warms on hover) + a soft reflection that glides after the cursor
+   (--gx/--gy, eased in main.js). It sits mostly in the upper half, like light on a domed glaze, and blends as "screen". */
+.cta__sheen{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.cta__sheen::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(75% 65% at 45% 0%,rgba(255,232,220,.3),rgba(255,232,220,0) 75%);
+  opacity:.5;transition:opacity .9s cubic-bezier(.22,1,.36,1)}
+/* satin, not gloss: a wide, diffuse glow with only a faint brighter centre, heavily feathered */
+.cta__sheen::after{content:"";position:absolute;left:var(--gx,50%);top:var(--gy,30%);width:170px;height:62px;margin:-31px 0 0 -85px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,242,233,.3) 0%,rgba(255,238,228,.17) 30%,rgba(255,236,224,.07) 62%,rgba(255,236,224,0) 100%);
+  mix-blend-mode:screen;filter:blur(7px);opacity:0;transition:opacity .9s cubic-bezier(.22,1,.36,1)}
+.cta.cta--glaze:hover .cta__sheen::before,.cta.cta--glaze:focus-visible .cta__sheen::before{opacity:1}
+.cta.cta--glaze:hover .cta__sheen::after,.cta.cta--glaze:focus-visible .cta__sheen::after{opacity:1}
+.cta.cta--glaze .cta__inner{position:relative;z-index:1}
+
 /* ---------- Menu (Figma 1174:1406) ---------- */
 .header{position:absolute;left:0;top:0;width:100%;padding:40px 80px 0;display:flex;justify-content:flex-end}
 .menu{height:24px;display:flex;align-items:center;gap:12px;padding-left:24px;border-left:.5px solid var(--ink-2);
@@ -112,13 +167,29 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cta:hover .cta__dot--r,.cta:focus-visible .cta__dot--r{transform:translateX(3px) scale(1.45)}
 .cta:focus-visible{outline:1px solid var(--clay);outline-offset:4px}
 .cta:active .cta__inner{transform:scale(.96)}
-.cta--menu{width:156px;align-self:flex-start}
+.cta--menu{align-self:flex-start}
 .cta--solid{background:#EC9191}   /* hero CTA (Figma 1220:2418) is a flat clay pill */
 /* light pill on the rose Teachers background: blush fill, mauve label; hover grows a slightly deeper blush */
-.cta--light{background:rgba(253,243,241,.94);color:#8E5E6B;box-shadow:0 8px 24px rgba(89,46,61,.14)}
-.cta--light .cta__fill{background:#F6DDD9}
-.cta--light:hover,.cta--light:focus-visible{box-shadow:0 12px 30px -6px rgba(89,46,61,.24)}
-.cta--light:focus-visible{outline-color:#FDF3F1}
+/* Teachers: the same glazed pill, sized to its longer label */
+.cta.cta--glaze.cta--ch5{width:auto;padding:0 30px}
+/* porcelain: the glaze pill in white, for dark wine backgrounds (the oxblood one disappears into them).
+   Glaze texture (porcelain-glaze.jpg): cloudy rose-grey pooling + fine grain from the oxblood glaze, re-toned to a warm
+   white, with sparse iron speckles; drawn at 300px so the speckles stay visible. A bright top rim and a soft rose shade
+   at the bottom give it its dome; no drop shadow. Hover: a satin reflection glides after the cursor and the label is
+   pressed in; press: it sinks a little. */
+.cta.cta--glaze.cta--porcelain{background:#F4EDE8 url(assets/museum/porcelain-glaze.jpg?v=2) 50% 50%/300px 300px;color:#742128;
+  box-shadow:inset 0 -4px 8px rgba(130,64,70,.2),inset 0 3px 4px rgba(255,255,255,.95)}
+.cta.cta--glaze.cta--porcelain:hover,.cta.cta--glaze.cta--porcelain:focus-visible{
+  box-shadow:inset 0 -4px 8px rgba(130,64,70,.2),inset 0 3px 4px rgba(255,255,255,.95)}
+.cta.cta--glaze.cta--porcelain:active{
+  box-shadow:inset 0 -2px 5px rgba(130,64,70,.18),inset 0 4px 8px rgba(130,64,70,.22),inset 0 1px 2px rgba(255,255,255,.7)}
+.cta.cta--glaze.cta--porcelain:hover .roll,.cta.cta--glaze.cta--porcelain:focus-visible .roll{color:#5E1820;
+  text-shadow:0 1px 0 rgba(255,255,255,.85),0 -1px 1px rgba(116,33,40,.28)}
+.cta.cta--glaze.cta--porcelain:focus-visible{outline-color:#FDEEF2}
+/* on white the light can't "screen": the top light becomes a faint rose-white dome, the reflection a plain satin glow */
+.cta--porcelain .cta__sheen::before{background:radial-gradient(75% 65% at 45% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 75%)}
+.cta--porcelain .cta__sheen::after{mix-blend-mode:normal;
+  background:radial-gradient(closest-side,rgba(255,255,255,.95) 0%,rgba(255,255,255,.5) 35%,rgba(255,255,255,.15) 65%,rgba(255,255,255,0) 100%)}
 
 /* ---------- Menu panel (Figma 1220:2259) ----------
    Fixed card, 40px from the top and 40px from the right (scaled with the hero), over the Menu button. 417×735 design px, scaled by --ms (main.js) so it always fits the screen. */
@@ -185,7 +256,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
      arrives with the liquid instead of starting at a hard line */
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--sand-fade,0px),#000 calc(100% - 300px),transparent 100%);
           mask-image:linear-gradient(180deg,transparent 0,#000 var(--sand-fade,0px),#000 calc(100% - 300px),transparent 100%)}
-/* the bottom 300px fade out as well, so the manifesto melts into Ch3's identical cream + grain (no seam) */
+/* the bottom 300px fade out as well, so the sand never ends on a hard line */
 .has-sand .sand{display:block}
 
 .seam{position:absolute;left:0;top:0;width:1440px;height:260px;mix-blend-mode:multiply;
@@ -221,181 +292,102 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .closing h2{font:700 12px/normal var(--sans);letter-spacing:2.4px;white-space:nowrap}
 .closing p{font:400 18px/1.5 var(--sans)}
 
-/* ---------- CH3 · FIVE WAYS TO MOVE (Figma 1201:1233) ---------- */
-.sec--ch3{height:calc(900px * var(--s))}
-.canvas--ch3{height:900px}
-/* background image: starts clipped to the centred "Frame 16" window (same proportions as Figma), opens to full bleed on scroll */
-.ch3__bg{position:absolute;inset:0;overflow:hidden;clip-path:inset(23.8% 20.9%);will-change:clip-path}
-.ch3__bg img{width:100%;height:100%;object-fit:cover;will-change:transform}
-.ch3__veil{position:absolute;inset:0;opacity:0;pointer-events:none;
-  background:linear-gradient(143.44deg,rgba(247,242,234,.6) 7.14%,rgba(247,242,234,0) 39.29%)}
-/* frosted band: blur is fixed, its opacity is animated (cheap) → the sharp photo melts into a soft background */
-.ch3__frost{position:absolute;inset:0;opacity:0;pointer-events:none;background:rgba(247,242,234,.38);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.ch3__hairline{position:absolute;left:0;width:1440px;height:1px;background:rgba(255,255,255,.7);transform-origin:0 50%}
+/* ---------- CLASSES (Figma 1377:1702) ----------
+   Always exactly one screen (100vh), so the next section only arrives after it has filled the screen. main.js scales
+   the 1440×786 composition to fit (--cls = min(vw/1440, vh/786)) and gives the canvas the rest of the screen in design
+   px (--clw × --clh): header + giant word stay on top, photos / copy / controls on the bottom edge, and the large
+   photo stretches between them (object-fit: cover) when the screen is taller than Figma.
+   The section sits under the manifesto (z-index 1 < 2) and lets its content travel above its own top edge while it is
+   being uncovered (classes.js shifts [data-cls-shift] up, then eases it back to 0) — so it can't clip vertically. */
+.sec--cls{height:100vh;background:#61070F;z-index:1;overflow:visible;overflow-x:clip}
+.cls__hold,.cls__shift{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+.cls__fade{position:absolute;inset:0;background:#2A0306;opacity:0;pointer-events:none;z-index:3}
+.canvas--cls{width:var(--clw,1440px);height:var(--clh,786px);transform:scale(var(--cls,1));background:#61070F;overflow:clip;
+  color:#FFE3E5;outline:none}
+.sec--cls:focus{outline:none}
 
-.ch3__title{position:absolute;left:80px;top:64px;font:400 72px/1.12 var(--serif);color:var(--ink);letter-spacing:0;white-space:nowrap}
-.ch3__line{display:block;overflow:hidden;padding-bottom:.04em;margin-bottom:-.04em}
-.ch3__line > span{display:inline-block;will-change:transform}
+/* depth: one 2864×1731 layer per ring / star (Figma Group 11), centred like Figma; classes.js dollies, pans and tilts them */
+.cls__depth{position:absolute;left:50%;top:143px;width:2864px;height:1731px;margin-left:-1432px;pointer-events:none}
+.cls__layer,.cls__mouse{position:absolute;inset:0;will-change:transform}
+.cls__layer svg{position:absolute;left:0;top:0;display:block;overflow:visible}
+.cls__layer [data-cls-ring]{stroke-dasharray:1 1}
+.cls__stars{position:absolute;inset:0}
+.cls__ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.cls__stars svg{position:absolute;left:0;top:0;display:block;overflow:visible}
+/* mesh gradient: drawn at half the screen resolution and stretched (it is all soft light); dithered in the shader so
+   the dark reds don't band */
+.cls__mesh{position:absolute;left:0;top:0;width:100%;height:100%;display:block;background:#61070F}
 
-.ch3__viewport{position:absolute;left:0;top:208px;width:1440px;height:560px;padding-left:80px;
-  cursor:grab;touch-action:pan-y;user-select:none}
-.ch3__viewport.is-dragging{cursor:grabbing}
-.ch3__track{display:flex;gap:24px;list-style:none;will-change:transform}
-/* Ch3 / Pillar Card (Figma 1200:1162) */
-.ch3__card{position:relative;flex:0 0 400px;width:400px;height:560px;overflow:hidden;will-change:transform,opacity}
-.ch3__card > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;will-change:transform}
-/* photo zoom lives on a wrapper-free transform var so GSAP's reveal scale and the hover scale don't fight */
-.ch3__card > img{transform:scale(calc(var(--reveal-scale,1) * var(--hover-scale,1)));
-  transition:--hover-scale .5s cubic-bezier(.2,.7,.2,1)}
-.ch3__scrim{position:absolute;inset:0;pointer-events:none;transition:opacity .6s cubic-bezier(.33,0,.2,1)}
-/* hover veil: the page's own cream rising from the bottom (under the blur), so the text sits on a soft light ground */
-/* Figma 1289:1331 (latest), mapped onto the 560px card: veil #F8EFE2 — 0 until 35.5%, .5 at 60.4%, .84 at the bottom edge
-   (the Figma layer bleeds 10px past the card, so its .86 stop sits just below it); plus the blur layer's own tint,
-   a #F8EFE2 wash rising from 0 at 36% to ~5% at the bottom */
-.ch3__scrim--hover{opacity:0;background:
-  linear-gradient(180deg,rgba(248,239,226,0) 0%,rgba(248,239,226,0) 35.5%,rgba(248,239,226,.5) 60.4%,rgba(248,239,226,.84) 100%),
-  linear-gradient(180deg,rgba(248,239,226,0) 36%,rgba(248,239,226,.047) 100%)}
-/* progressive blur behind the hover text: three copies of the photo, blurred 3 / 9 / 18px, each faded in by a staggered
-   linear mask, so the photo melts smoothly from sharp to soft toward the bottom.
-   Plain filter blur on copies, NOT backdrop-filter: a backdrop blur samples past the card's edges (nothing there) and
-   left a faint frame along them. A copy that runs out of pixels at an edge just shows the sharp photo beneath.
-   The copies follow the photo's zoom exactly (same transform + transition) and fade in with opacity. */
-.ch3__blur{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;
-  transition:opacity .7s cubic-bezier(.33,0,.2,1),visibility 0s linear .7s}
-.ch3__blur img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform;
-  transform:scale(var(--hover-scale,1));transition:--hover-scale .5s cubic-bezier(.2,.7,.2,1)}
-/* Figma progressive blur: 0 at 36% of the card → 20px at ~93%. SVG filters (index.html) instead of blur(): edge-safe */
-.svg-defs{position:absolute;width:0;height:0;overflow:hidden}
-.ch3__blur img:nth-child(1){filter:url(#ch3-blur-3);-webkit-mask-image:linear-gradient(180deg,transparent 36%,#000 57%);mask-image:linear-gradient(180deg,transparent 36%,#000 57%)}
-.ch3__blur img:nth-child(2){filter:url(#ch3-blur-10);-webkit-mask-image:linear-gradient(180deg,transparent 52%,#000 76%);mask-image:linear-gradient(180deg,transparent 52%,#000 76%)}
-.ch3__blur img:nth-child(3){filter:url(#ch3-blur-20);-webkit-mask-image:linear-gradient(180deg,transparent 70%,#000 93%);mask-image:linear-gradient(180deg,transparent 70%,#000 93%)}
-.ch3__info{position:absolute;left:32px;bottom:32px;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
-.ch3__text{display:flex;flex-direction:column;gap:4px}
-.ch3__name{font:400 32px/normal var(--serif);color:#181716;white-space:nowrap}   /* dark ink on the cream veil */
-.ch3__blurb{width:260px;font:400 16px/1.45 var(--sans);color:#554F4C}
-.ch3__link{display:flex;align-items:center;gap:12px;font:500 12px/1 var(--sans);color:#2A211A;white-space:nowrap}
-.ch3__link-icon{width:20px;height:20px;display:grid;place-items:center;transition:transform .3s ease-out}
-.ch3__link-icon img{width:12.9605px;height:9.2607px}
-.ch3__link:hover .ch3__link-icon,.ch3__link:focus-visible .ch3__link-icon{transform:translateX(4px)}
-.ch3__link:focus-visible{outline:1px solid #2A211A;outline-offset:6px}
-/* the three pieces fade + slide up one after another (300ms ease-out each) */
-.ch3__name,.ch3__blurb,.ch3__link{opacity:0;transform:translateY(14px);transition:opacity .3s ease-out,transform .3s ease-out}
-.ch3__blurb{transition-delay:.05s}
-.ch3__link{transition-delay:.1s}
-/* hover / keyboard focus (not while dragging the slider) */
-.ch3__viewport:not(.is-dragging) .ch3__card:hover,.ch3__card:focus-within{--hover-scale:1.04}
-.ch3__viewport:not(.is-dragging) .ch3__card:hover .ch3__scrim--hover,.ch3__card:focus-within .ch3__scrim--hover{opacity:1}
-.ch3__viewport:not(.is-dragging) .ch3__card:hover .ch3__blur,.ch3__card:focus-within .ch3__blur{opacity:1;visibility:visible;
-  transition:opacity .7s cubic-bezier(.33,0,.2,1),visibility 0s}
-.ch3__viewport:not(.is-dragging) .ch3__card:hover :is(.ch3__name,.ch3__blurb,.ch3__link),
-.ch3__card:focus-within :is(.ch3__name,.ch3__blurb,.ch3__link){opacity:1;transform:none}
-@property --hover-scale{syntax:"<number>";inherits:true;initial-value:1}
+/* header: "Barre, Pilates, / Yoga, Movements" — each category is a button; the current one is lit */
+.cls__head{position:absolute;left:60px;top:57px;font:400 24px/1.12 var(--serif);color:#FFE3E5;white-space:nowrap}
+.cls__head-line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.cls__head-line > span{display:inline-block}
+.cls__head button{font:inherit;color:inherit;opacity:.5;transition:opacity .6s cubic-bezier(.22,1,.36,1)}
+.cls__head button:hover,.cls__head button:focus-visible,.cls__head button.is-active{opacity:1}
+.cls__head button:focus-visible{outline:1px solid #FFE3E5;outline-offset:3px}
 
-.ch3__controls{position:absolute;left:80px;top:800px;display:flex;align-items:center;gap:18px}
-.ch3__arrow{width:24px;height:24px;display:grid;place-items:center;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
-.ch3__arrow img{width:15.5533px;height:11.1115px}
-.ch3__arrow:disabled{opacity:.3;cursor:default}
-[data-ch3-prev]:not(:disabled):hover{transform:translateX(-3px)}
-[data-ch3-next]:not(:disabled):hover{transform:translateX(3px)}
-.ch3__arrow:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
-.ch3__count{font:500 16px/normal var(--sans);letter-spacing:3.2px;color:rgba(42,33,26,.75);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ch3__bar{position:relative;width:120px;height:2px;overflow:hidden;background:rgba(42,33,26,.2)}
-.ch3__bar i{position:absolute;inset:0;background:rgba(42,33,26,.8);transform-origin:0 50%;transform:scaleX(.2)}
+/* cards: geometry (left / width / height, bottom 0) and the clip wipe are tweened by classes.js */
+.cls__cards{position:absolute;inset:0}
+.cls__card{position:absolute;bottom:0;left:977px;width:240px;height:240px;overflow:hidden;background:#4E050C;
+  clip-path:inset(0 0 0 0);will-change:left,width,height,clip-path}
+.cls__card.is-small{cursor:pointer}
+.cls__media,.cls__img{position:absolute;inset:0}
+.cls__media{will-change:transform}
+.cls__img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;max-width:none;will-change:transform;
+  transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+.cls__card.is-small:hover .cls__img{transform:scale(1.06)}
+/* a soft wine veil on the small cards; lifts on hover */
+.cls__card::after{content:"";position:absolute;inset:0;background:#61070F;opacity:0;pointer-events:none;transition:opacity .7s ease}
+.cls__card.is-small::after{opacity:.12}
+.cls__card.is-small:hover::after{opacity:0}
 
-/* Ch3 → Ch4 hand-off: Ch3 holds and dims while Ch4 rises over it */
-.ch3__dim{position:absolute;inset:0;background:#2a211a;opacity:0;pointer-events:none}
+/* copy */
+.cls__content{position:absolute;left:60px;bottom:104px;width:260px;display:flex;flex-direction:column;align-items:flex-start;gap:28px}
+.cls__text{display:flex;flex-direction:column;gap:4px;width:100%}
+.cls__name{font:400 56px/normal var(--serif);color:#FFE3E5;white-space:nowrap}
+.cls__line{font:400 16px/1.45 var(--sans);color:#C6868C;min-height:2.9em}
+.cls-l{padding-bottom:.08em;margin-bottom:-.08em}   /* SplitText line masks (classes.js): room for descenders */
+.cls__link{display:flex;align-items:center;gap:12px;font:500 12px/normal var(--sans);color:#FDC6CB;white-space:nowrap}
+.cls__link-label{position:relative;width:109px;text-box:trim-both cap alphabetic}
+.cls__link-label::after{content:"";position:absolute;left:0;bottom:-6px;width:84px;height:1px;background:currentColor;
+  transform:scaleX(0);transform-origin:100% 50%;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.cls__link:hover .cls__link-label::after,.cls__link:focus-visible .cls__link-label::after{transform:scaleX(1);transform-origin:0 50%}
+.cls__link-icon{width:20px;height:20px;display:grid;place-items:center;overflow:hidden}
+.cls__link-icon img{width:12.9608px;height:9.2607px;max-width:none}
+.cls__link:hover .cls__link-icon img,.cls__link:focus-visible .cls__link-icon img{animation:cls-arrow .6s cubic-bezier(.65,0,.15,1)}
+.cls__link:focus-visible{outline:1px solid #FDC6CB;outline-offset:6px}
+/* the arrow slips out to the right and comes back in from the left */
+@keyframes cls-arrow{0%{transform:none}45%{transform:translateX(160%)}46%{transform:translateX(-160%)}100%{transform:none}}
 
-/* ---------- CH4 · THE PRACTICE (Figma 1197:1909) ---------- */
-/* rises over Ch3: pulled up one screen into Ch3's extended pin (main.js), stacked above it */
-/* always exactly one screen (like the hero): main.js sets --c4s = min(vw/1440, vh/900) and the canvas size in
-   design px (--c4w × --c4h). The photo panel keeps its 588/1440 share and full height; the right-hand content
-   (Figma x 588→1440, 852×900) is centred in the rest. Tightened from Figma's 960 to 900 design px. */
-.sec--ch4{height:100vh;margin-top:-100vh;z-index:3;background:#A77482}
-.canvas--ch4{width:var(--c4w,1440px);height:var(--c4h,900px);transform:scale(var(--c4s,1));background:#A77482}
-.ch4__stage{position:absolute;top:50%;left:calc(var(--c4w,1440px) * .408333 + (var(--c4w,1440px) * .591667 - 852px) / 2);
-  width:852px;height:900px;margin-top:-450px}
-.ch4__noise::after{opacity:.08}
+/* controls: ← progress → */
+.cls__controls{position:absolute;left:60px;bottom:36px;display:flex;align-items:center;gap:18px}
+.cls__arrow{width:24px;height:24px;display:grid;place-items:center;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.cls__arrow img{width:15.5533px;height:11.1115px;max-width:none;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.cls__arrow--prev:hover img,.cls__arrow--prev:focus-visible img{transform:translateX(-4px)}
+.cls__arrow--next:hover img,.cls__arrow--next:focus-visible img{transform:translateX(4px)}
+.cls__arrow:active{transform:scale(.86);transition-duration:.12s}
+.cls__arrow:focus-visible{outline:1px solid #FFE3E5;outline-offset:4px}
+.cls__bar{position:relative;width:120px;height:2px;overflow:hidden;background:rgba(255,255,255,.2)}
+.cls__bar i{position:absolute;inset:0;background:rgba(255,255,255,.8);transform-origin:0 50%;transform:scaleX(.25)}
 
-.ch4__panel{position:absolute;left:0;top:0;bottom:0;width:calc(var(--c4w,1440px) * .408333);overflow:hidden}
-.ch4__panel img{width:100%;height:100%;object-fit:cover;will-change:transform}
-.ch4__intro{position:absolute;left:calc(var(--c4w,1440px) * .204167 - 216px);bottom:38px;width:432px;display:flex;flex-direction:column;align-items:center;gap:8px;
-  text-align:center;color:#fff}
-.ch4__intro-title{font:400 36px/1.1 var(--serif)}
-.ch4__intro-body{width:344px;font:400 16px/1.5 var(--sans)}
+/* giant word: white, 10%, difference — it reads over the photos too */
+.cls__word{position:absolute;z-index:5;left:724px;top:163px;font:400 230px/1.12 var(--serif);color:#fff;opacity:.1;mix-blend-mode:difference;
+  white-space:nowrap;text-box:trim-both cap alphabetic;pointer-events:none;will-change:transform}
 
-.ch4__ornament{position:absolute;width:43px;height:40.7352px;transform:scaleX(-1);max-width:none;pointer-events:none}
-
-/* tabs: one underline that glides to the active tab (transform only) */
-.ch4__tabs{position:absolute;left:156px;top:32px;display:flex;gap:24px;align-items:center}
-.ch4__tab{position:relative;padding:0 8px 12px;font:500 14px/normal var(--sans);color:#fff;white-space:nowrap;
-  opacity:.72;transition:opacity .4s ease}
-.ch4__tab:hover,.ch4__tab:focus-visible,.ch4__tab[aria-selected="true"]{opacity:1}
-.ch4__tab:focus-visible{outline:1px solid rgba(255,255,255,.7);outline-offset:4px}
-.ch4__tab-line{position:absolute;left:0;bottom:0;width:100px;height:1px;background:#fff;transform-origin:0 50%;will-change:transform}
-
-.ch4__col{position:absolute;left:198px;top:90px;width:457px;display:flex;flex-direction:column;align-items:flex-start;gap:36px}
-.ch4__top{width:100%;display:flex;flex-direction:column;align-items:center;gap:16px}
-.ch4__cat{width:100%;font:400 68px/1 var(--serif);color:#FDEEF2;text-align:center;white-space:nowrap}
-.ch4__capsule{position:relative;width:360px;height:560px;border-radius:1000px;overflow:hidden;isolation:isolate;
-  -webkit-mask-image:-webkit-radial-gradient(white,black)}   /* keeps the rounded clip during transforms (Safari) */
-.ch4__shots{position:absolute;inset:0}
-.ch4__shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,clip-path}
-.ch4__shade{position:absolute;inset:0;background:rgba(0,0,0,.15);pointer-events:none}
-.ch4__label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  color:#fff;text-align:center;pointer-events:none}
-.ch4__day{font:500 11px/1 var(--sans);letter-spacing:2.2px;text-transform:uppercase;opacity:.85}
-.ch4__day:empty{display:none}
-.ch4__name{font:500 20px/normal var(--sans);padding:0 32px}
-
-.ch4__nav{display:flex;align-items:center;gap:20px;height:44px}
-.ch4__nav[hidden]{display:flex;visibility:hidden}
-.ch4__arrow{width:24px;height:24px;display:grid;place-items:center;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
-.ch4__arrow img{width:15.5533px;height:11.1115px}
-.ch4__arrow:disabled{opacity:.3;cursor:default}
-[data-ch4-prev]:not(:disabled):hover{transform:translateX(-3px)}
-[data-ch4-next]:not(:disabled):hover{transform:translateX(3px)}
-.ch4__arrow:focus-visible{outline:1px solid #fff;outline-offset:4px}
-.ch4__thumbs{display:flex;align-items:center;gap:14px}
-.ch4__thumb{position:relative;width:44px;height:44px;padding:2px;border-radius:100px;border:.5px solid transparent;
-  transition:border-color .4s ease}
-.ch4__thumb img{display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;transition:opacity .4s ease}
-.ch4__thumb:not([aria-current="true"]) img{opacity:.8}
-.ch4__thumb:hover img{opacity:1}
-.ch4__thumb[aria-current="true"]{border-color:rgba(255,255,255,.5)}
-.ch4__thumb:focus-visible{outline:1px solid #fff;outline-offset:3px}
-/* every caption is written to fit two lines; balance makes both lines the same width; min-height = 2 lines */
-.ch4__desc{width:100%;min-height:42px;font:400 14px/1.5 var(--sans);color:#E3BCC3;text-align:center;text-wrap:balance}
+/* contact shadow under the manifesto's edge (fades as the section is uncovered) */
+.cls__shade{position:absolute;left:0;top:0;width:100%;height:45vh;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,rgba(26,2,5,.6) 0%,rgba(26,2,5,.25) 35%,rgba(26,2,5,0) 100%)}
 
 /* ---------- CH5 · INSPIRING TEACHERS (Figma 1232:2700) ----------
-   One screen, fitted like Ch4: main.js sets --c5s = min(vw/1440, vh/960) and the canvas size (--c5w × --c5h);
+   One screen, fitted like the hero: main.js sets --c5s = min(vw/1440, vh/960) and the canvas size (--c5w × --c5h);
    the 1440×960 composition is centred in it. Cards / tags are placed on the arc by teachers.js (transforms only). */
-/* "B · Soft" (Figma 1258:1237): a soft rose gradient top → bottom, a very fine grain */
-.sec--ch5{height:100vh;background:#A27985}
-.canvas--ch5{width:var(--c5w,1440px);height:var(--c5h,960px);transform:scale(var(--c5s,1));
-  background:linear-gradient(180deg,#C7A0A8 0%,#B58C96 50%,#A27985 100%)}
-/* "B · Rose (blurred bg)" (Figma 1277:1238): pink roses through Figma's bokeh shader (baked into the jpg, the shader is
-   WebGPU-only), then the 30px blur veil + rose wash, then a mauve tint that keeps the copy legible */
-.ch5__bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}   /* own stacking context: the tint stays inside */
-/* the 30px blur is baked into the image (a live CSS blur over the whole screen was redrawn on every scrolled frame) */
-.ch5__roses{position:absolute;inset:-80px;background:url(assets/teachers/roses-bokeh-blur.jpg) center/cover no-repeat;will-change:transform}
-.ch5__bg::after{content:"";position:absolute;inset:0;background:rgba(248,216,220,.25)}
-.ch5__tint{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(158,110,125,.55) 0%,rgba(178,133,145,.32) 45%,rgba(148,102,117,.6) 100%)}
+/* "B · Rose (blurred bg)" (Figma 1355:1652), simplified: a plain wine background */
+.sec--ch5{height:100vh;background:#742128;z-index:2}   /* above Classes: it rises over it */
+.canvas--ch5{width:var(--c5w,1440px);height:var(--c5h,960px);transform:scale(var(--c5s,1));background:#742128}
 .ch5__stage{position:absolute;left:50%;top:50%;width:1440px;height:960px;margin:-480px 0 0 -720px;will-change:transform}
 /* the hand-off to Studio: a dim layer and the glowing edge of the rising dome (both driven by teachers.js) */
 .ch5__head{will-change:transform,opacity}
 .ch5__dim{position:absolute;inset:0;background:#3B2329;opacity:0;pointer-events:none;z-index:2;will-change:opacity}
-
-/* warm sunlight from the top: 1500×1000 ellipse, its svg carries a 40px blur bleed */
-.ch5__sun{position:absolute;left:-230px;top:-420px;width:1900px;height:1250px;pointer-events:none;will-change:transform,opacity}
-.ch5__sun img{position:absolute;left:-60px;top:-60px;width:2020px;height:1370px;max-width:none}
-/* rose haze behind the active teacher: 1100×520, its svg carries a 50px blur bleed */
-.ch5__haze{position:absolute;left:170px;top:560px;width:1100px;height:520px;pointer-events:none;will-change:transform,opacity}
-.ch5__haze img{position:absolute;left:-50px;top:-50px;width:1200px;height:620px;max-width:none}
-/* leaf shadow (feathered): 1150×676 at (520,-70). The multiply blend + feather mask are baked into leaf-teachers.png
-   (its colour = rose bg × leaf), so it's a plain layer: a live blend + mask over an always-swaying layer cost a full
-   redraw of the section every frame */
-.leaf--teachers{left:520px;top:-70px;width:1150px;height:676px;opacity:.18;mix-blend-mode:normal}
 
 .ch5__sky{position:absolute;inset:0;pointer-events:none;will-change:transform}
 .ch5__orbit{position:absolute;pointer-events:none;will-change:transform}
@@ -407,7 +399,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__crown{position:absolute;left:711px;top:386px;width:18px;height:18px;max-width:none;pointer-events:none;will-change:transform}
 
 .ch5__halo{position:absolute;left:596px;top:410px;width:248px;height:320px;border:1px solid rgba(253,238,242,.45);
-  border-radius:124px 124px 0 0;box-shadow:0 0 36px rgba(255,237,235,.28);pointer-events:none;will-change:transform,opacity}
+  border-radius:124px 124px 0 0;pointer-events:none;will-change:transform,opacity}   /* a plain hairline frame, no glow */
 
 /* drag surface: the lower half of the stage (wider than it, for wide screens) */
 .ch5__drag{position:absolute;left:-480px;top:380px;width:2400px;height:580px;cursor:grab;touch-action:pan-y}
@@ -469,7 +461,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__line--1{left:80px;top:120px}
 .ch5__line--2{left:231px;top:240px}
 .ch5__line > span{display:inline-block;will-change:transform}
-.ch5__lede{position:absolute;left:429px;top:146px;width:193px;font:400 12px/1.5 var(--sans);color:#fff}
 
 /* ---------- CH6 · THE STUDIO (Figma 1254:1265) ----------
    1440×922 design px, scaled to the viewport width (--s) like the manifesto. White ground, feathered leaf shadow. */
@@ -970,8 +961,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.ch4__tab,.ch4__arrow,.ch4__thumb,.ch4__thumb img,.ch3__card > img,.ch3__scrim,.ch3__blur,.ch3__blur img,.ch3__name,.ch3__blurb,.ch3__link,.ch3__arrow,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span,.studio__cta,.studio__cta-arrow > span,.studio__print,.studio__photo img,.sched__day,.sched__name,.sched__btn,.sched__btn-icon img,.sched__arrow > span,.sched__link::after,.pr__tab,.pr-card__paper,.pr-card__stamp,.faq__card,.faq__stamp,.faq__text,.faq__no,.faq__toggle,.faq__toggle-fill,.faq__toggle i,.faq__wa-arrow > span,.you__img,.you__shade,.you__cap,.you__type-a,.you__type-b,.you__type-c,.vs-pin__badge,.vs__chip,.vs__chip img,.vs__studio,.vs__studio-photo img,.vs-card__photo img,.vs__route,.vs__open-arrow > span,.vs-pop__close{transition:none}
+  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.cls__head button,.cls__img,.cls__card::after,.cls__link-label::after,.cls__arrow,.cls__arrow img,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span,.studio__cta,.studio__cta-arrow > span,.studio__print,.studio__photo img,.sched__day,.sched__name,.sched__btn,.sched__btn-icon img,.sched__arrow > span,.sched__link::after,.pr__tab,.pr-card__paper,.pr-card__stamp,.faq__card,.faq__stamp,.faq__text,.faq__no,.faq__toggle,.faq__toggle-fill,.faq__toggle i,.faq__wa-arrow > span,.you__img,.you__shade,.you__cap,.you__type-a,.you__type-b,.you__type-c,.vs-pin__badge,.vs__chip,.vs__chip img,.vs__studio,.vs__studio-photo img,.vs-card__photo img,.vs__route,.vs__open-arrow > span,.vs-pop__close{transition:none}
   .vs-pin__dot i{animation:none}
   .sched__link:hover::after,.sched__link:focus-visible::after{animation:none}
   .liquid__glow{animation:none}
+  .cls__link-icon img{animation:none!important}
 }

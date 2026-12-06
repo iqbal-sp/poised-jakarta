@@ -3,7 +3,8 @@
    - Follow: both chase the pointer with GSAP quickTo — the dot almost immediately, the ring with a longer,
      softer lag — so they trail each other and settle together.
    - Hover on anything interactive: the ring grows (×1.9). The dot stays a dot…
-       data-cursor="arrow-right" | "arrow-left" | "arrow-down"  → …unless it's an icon target (drag area, link, side card): the dot gives way to that icon,
+       data-cursor="arrow-right" | "arrow-left" | "arrow-down" | "chevron-right" | "chevron-left"
+                                                               → …unless it's an icon target (drag area, link, side card): the dot gives way to that icon,
                                                                  centred in the ring
        data-cursor="blend"                                     → buttons: dot + ring take on the button's colour and
                                                                  fade out, as if the cursor melts into the button
@@ -31,6 +32,8 @@
     'arrow-right': path('<path d="M2.5 8h11M9.5 4l4 4-4 4"/>'),
     'arrow-left':  path('<path d="M13.5 8h-11M6.5 4l-4 4 4 4"/>'),
     'arrow-down':  path('<path d="M8 2.5v11M4 9.5l4 4 4-4"/>'),
+    'chevron-right': path('<path d="M6 3.5 10.5 8 6 12.5"/>'),
+    'chevron-left':  path('<path d="M10 3.5 5.5 8l4.5 4.5"/>'),
   };
 
   /* ---- DOM ---- */
@@ -139,6 +142,8 @@
     setState(el);
   });
   document.addEventListener('pointerout', e => { if (!e.relatedTarget) setState(null); });
+  // a target can change its data-cursor while hovered (Classes: the chevron flips side) → re-read it
+  document.addEventListener('cursor:refresh', () => { const el = current; current = null; setState(el); });
   // a button that becomes disabled under the pointer (slider ends) drops its hover state
   document.addEventListener('click', () => requestAnimationFrame(() => { if (current && current.disabled) setState(null); }));
 

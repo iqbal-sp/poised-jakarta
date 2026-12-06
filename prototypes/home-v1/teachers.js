@@ -1,4 +1,4 @@
-/* Poised — Ch5 · Inspiring Teachers (Figma 1232:2700, "Arc carousel (refined)")
+/* Poised — Ch5 · Inspiring Teachers (Figma 1355:1652, "B · Rose" — simplified to a plain wine background)
    Ten teachers stand on one big circle, the card track (centre 720,1930 · r 1360 in design px), 9° apart.
    The active one stands upright at the top, inside the halo; the others lean away along the arc, shrink to 168px
    and fade (1 · .92 · .78 · .60 · .42). The wheel is endless: a card leaving one end comes back at the other,
@@ -8,14 +8,15 @@
    Windy's line is the one written in Figma. Photos are the Figma placeholder until real portraits arrive.
 
    Motion
-   - arriving: scrolls in normally after Ch4. Once it is mostly up, the title lines slide up out of their masks, the orbits
-     turn into place, the cards fan out from the top of the arc, the halo + crown star settle, name and CTA follow.
+   - arriving: scrolls in normally after Classes. As soon as it is well on screen it plays in as three groups, each
+     moving as one: the heading (title lines, counter + arrows), then — almost with it — the arc (orbits turn
+     into place, cards fan out, halo + crown star settle), then the active teacher's name, classes and CTA.
+     About 1.4s in all, so nobody waits for it.
    - turning (arrows · a card · drag · ← → keys · horizontal trackpad swipe): the whole wheel glides, the orbit rings
      turn with it at a slower pace (depth), their stars ride along; the halo breathes, the crown star turns 45°,
      name / classes / counter roll in the direction of travel, the progress line grows.
    - hover: a side card lifts outward along its radius and brightens (cursor shows which way it will turn);
-     the active card's photo zooms gently. The sky + sunlight drift a little with the mouse, the leaf shadow too
-     (main.js), and the small stars twinkle. */
+     the active card's photo zooms gently. The orbits drift a little with the mouse and the small stars twinkle. */
 (() => {
   const sec = document.querySelector('.sec--ch5');
   if (!sec || typeof gsap === 'undefined') return;
@@ -65,13 +66,12 @@
   const arc = $('[data-ch5-arc]'), dragEl = $('[data-ch5-drag]');
   const halo = $('[data-ch5-halo]'), crown = $('[data-ch5-crown]');
   const ring = $('[data-ch5-ring]'), outer = $('[data-ch5-outer]'), track = $('[data-ch5-track]');
-  const sky = $('[data-ch5-sky]'), sun = $('[data-ch5-sun]'), haze = $('[data-ch5-haze]'), roses = $('[data-ch5-roses]');
+  const sky = $('[data-ch5-sky]');
   const nameEl = $('[data-ch5-name]'), classesEl = $('[data-ch5-classes]'), curEl = $('[data-ch5-current]');
   const bar = $('[data-ch5-bar]'), cta = $('[data-ch5-cta]');
   const prevBtn = $('[data-ch5-prev]'), nextBtn = $('[data-ch5-next]');
   const stars = [...sec.querySelectorAll('[data-ch5-star]')];
   const lines = [...sec.querySelectorAll('[data-ch5-line]')];
-  const lede = $('[data-ch5-lede]');
   const info = [...$('[data-ch5-info]').children];
   const controls = [...$('[data-ch5-controls]').children];
 
@@ -162,8 +162,6 @@
         .to(halo, { scale: .965, opacity: .4, duration: .22, ease: 'power2.out' })
         .to(halo, { scale: 1, opacity: 1, duration: .8, ease: 'power3.out' });
       gsap.to(crown, { rotation: `+=${45 * dir}`, duration: .9, ease: 'power3.out' });
-      // the rose haze behind the halo dims for a beat and glows back up behind the newcomer
-      if (gsap.getProperty(haze, 'opacity') > .5) gsap.fromTo(haze, { opacity: .55 }, { opacity: 1, duration: 1.2, ease: 'power2.out', overwrite: 'auto' });
     }
     activeIdx = idx;
   }
@@ -268,48 +266,41 @@
   const ambient = [
     ...stars.map((s, i) => gsap.fromTo(s, { scale: .7, opacity: .45 },
       { scale: 1.15, opacity: 1, duration: 2.4 + i * .7, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .5 })),
-    gsap.to(sun, { scale: 1.05, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 20%' }),
-    gsap.to(haze, { scale: 1.06, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 40%' }),
   ];
   // breathe only while Teachers is on screen (off screen they'd keep the compositor busy for nothing)
   new IntersectionObserver(([e]) => ambient.forEach(tw => e.isIntersecting ? tw.resume() : tw.pause())).observe(sec);
 
-  // the sky and the sunlight drift a little with the mouse, in opposite directions (the leaf shadow: main.js)
+  // the orbits drift a little with the mouse
   const skyX = gsap.quickTo(sky, 'x', { duration: 2.2, ease: 'power3.out' }), skyY = gsap.quickTo(sky, 'y', { duration: 2.2, ease: 'power3.out' });
-  const sunX = gsap.quickTo(sun, 'x', { duration: 3, ease: 'power3.out' }), sunY = gsap.quickTo(sun, 'y', { duration: 3, ease: 'power3.out' });
-  // the blurred roses behind everything drift the other way, slowest of all (deepest layer)
-  const rosesX = gsap.quickTo(roses, 'x', { duration: 3.6, ease: 'power3.out' }), rosesY = gsap.quickTo(roses, 'y', { duration: 3.6, ease: 'power3.out' });
   addEventListener('pointermove', e => {
     const nx = (e.clientX / innerWidth) * 2 - 1, ny = (e.clientY / innerHeight) * 2 - 1;
-    skyX(nx * 12); skyY(ny * 6); sunX(-nx * 24); sunY(-ny * 12); rosesX(-nx * 22); rosesY(-ny * 14);
+    skyX(nx * 12); skyY(ny * 6);
   }, { passive: true });
 
   /* ---------------- arrival ---------------- */
   const orbits = [sky, track];
   gsap.set(lines, { yPercent: 115 });
-  gsap.set(lede, { autoAlpha: 0, y: 14 });
   gsap.set(controls, { autoAlpha: 0, y: 10 });
   gsap.set(orbits, { autoAlpha: 0 });
-  gsap.set([sun, haze], { autoAlpha: 0 });
   gsap.set(halo, { autoAlpha: 0, scale: .86 });
   gsap.set(crown, { autoAlpha: 0, scale: 0 });
   gsap.set(info, { autoAlpha: 0, y: 16 });
   Object.assign(state, { spread: .3, show: 0, turn: 7 });
   touch();
 
-  const arrive = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
-    .to(sun, { autoAlpha: 1, duration: 2, ease: 'power1.inOut' }, 0)
-    .to(haze, { autoAlpha: 1, duration: 1.8, ease: 'power1.inOut' }, .6)
-    .to(lines, { yPercent: 0, duration: 1.1, stagger: .14 }, .1)
-    .to(lede, { autoAlpha: 1, y: 0, duration: .9 }, .45)
-    .to(orbits, { autoAlpha: 1, duration: 1.6, ease: 'power1.inOut' }, .15)
-    .to(state, { turn: 0, duration: 2.2, ease: 'expo.out', onUpdate: touch }, .15)
-    .to(state, { spread: 1, duration: 1.8, ease: 'expo.out', onUpdate: touch }, .35)
-    .to(state, { show: 1, duration: 1.1, ease: 'power2.out', onUpdate: touch }, .35)
-    .to(halo, { autoAlpha: 1, scale: 1, duration: 1.2, ease: 'expo.out' }, .85)
-    .fromTo(crown, { rotation: -135 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 1.3, ease: 'expo.out' }, .95)
-    .to(info, { autoAlpha: 1, y: 0, duration: .9, stagger: .1 }, 1.05)
-    .to(controls, { autoAlpha: 1, y: 0, duration: .7, stagger: .05 }, .6);
+  const HEAD = 0, ARC = .08, INFO = .32;   // three groups; everything in a group starts together
+  const arrive = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
+    // heading
+    .to(lines, { yPercent: 0, duration: 1 }, HEAD)
+    .to(controls, { autoAlpha: 1, y: 0, duration: .9 }, HEAD)
+    // arc: orbits, cards, halo and crown as one movement
+    .to(orbits, { autoAlpha: 1, duration: .9, ease: 'power1.out' }, ARC)
+    .to(state, { turn: 0, spread: 1, duration: 1.3, onUpdate: touch }, ARC)
+    .to(state, { show: 1, duration: .8, ease: 'power2.out', onUpdate: touch }, ARC)
+    .to(halo, { autoAlpha: 1, scale: 1, duration: 1.1 }, ARC)
+    .fromTo(crown, { rotation: -135 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 1.1 }, ARC)
+    // the active teacher: name, classes and CTA together
+    .to(info, { autoAlpha: 1, y: 0, duration: .9 }, INFO);
 
   gsap.matchMedia().add('(min-width: 1025px)', () => {
     // (no scroll weight here: the dwell below is what holds the reader — weight + dwell + pin felt sluggish)
@@ -404,9 +395,9 @@
         LENIS ? LENIS.scrollTo(wall(), { duration: .8, onComplete: done, force: true }) : (scrollTo({ top: wall(), behavior: 'smooth' }), setTimeout(done, 800));
       }
     }
-    // the section simply scrolls in after Ch4 (no overlap); its content plays in once most of it is up
+    // the section simply scrolls in after Classes (no overlap); its content plays in once most of it is up
     ScrollTrigger.create({
-      trigger: sec, start: 'top 40%',
+      trigger: sec, start: 'top 65%',                               // starts while it is still coming up
       onEnter: () => arrive.play(),
       onLeaveBack: () => arrive.reverse(),
     });
