@@ -527,97 +527,105 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   box-shadow:6px 34px 54px -6px rgba(18,11,14,.16),0 8px 14px rgba(18,11,14,.05)}
 .studio__item:hover .studio__photo img{transform:scale(1.06)}
 
-/* ---------- CH7 · SCHEDULE (Figma 1265:1237) ----------
-   1440 wide, auto height (schedule.js sets --sc-h from the content), scaled to the viewport width (--s). */
-.sec--sched{height:calc(var(--sc-h,1232.5px) * var(--s));background:#FDF8FA}
-.canvas--sched{display:flex;flex-direction:column;align-items:flex-start;gap:48px;padding:120px;background:#FDF8FA}
+/* ---------- CH7 · SCHEDULE (restyled 2026-12-06 to the live style; layout from Figma 1355:1460) ----------
+   1440 wide, auto height (schedule.js sets --sc-h from the content), scaled to the viewport width (--s).
+   Plain white ground like Studio, no eyebrow, Svetze + Acumin, oxblood accents and the glazed booking pill.
+   Rolling: lists every day from today to the end of the newest released week (the studio posts the week ahead every
+   weekend; no monthly schedule). Past days and sessions that already started drop out. */
+.sec--sched{height:calc(var(--sc-h,1100px) * var(--s));background:#FFFFFF}
+.canvas--sched{display:flex;flex-direction:column;align-items:flex-start;gap:48px;padding:120px;background:#FFFFFF}
 .sched__head{width:100%;display:flex;align-items:flex-end;justify-content:space-between}
-.sched__intro{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.sched__eyebrow{font:600 14px/normal var(--sans);color:#554F4C}
-.sched__title{font:400 64px/normal "Cormorant Garamond",var(--serif);color:#181716;white-space:nowrap}
-.sched__line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.sched__intro{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.sched__title{font:400 60px/1.15 var(--serif);color:#1A1A1A;white-space:nowrap}
+.sched__line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .sched__line > span{display:inline-block;will-change:transform}
-.sched__sub{width:560px;font:300 17px/1.5 var(--sans);color:#554F4C}
+.sched__sub{width:520px;font:400 16px/1.5 var(--sans);color:#6B6B6B}
+/* the released week: date range + when the next one comes out */
+.sched__week{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+.sched__week-label{font:400 12px/normal var(--sans);font-stretch:115%;letter-spacing:2.4px;text-transform:uppercase;color:#742128}
+.sched__week-range{font:400 32px/1.1 var(--serif);color:#1A1A1A;white-space:nowrap}
+.sched__week-note{font:400 14px/1.5 var(--sans);color:#8B817C;white-space:nowrap}
 
-/* text links (View full schedule · Book <date> via WhatsApp): underline wipes out to the right and back in from the
-   left, the label rolls, the arrow passes through */
-.sched__link{position:relative;display:inline-flex;align-items:center;gap:8px;padding-bottom:4px;font:600 14px/normal "Figtree",var(--sans);
-  color:#181716;white-space:nowrap}
-.sched__link::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#181716;transform-origin:100% 50%;
+/* text link (Book <day> via WhatsApp): underline wipes out to the right and back in from the left, the label rolls,
+   the arrow passes through */
+.sched__link{position:relative;display:inline-flex;align-items:center;gap:8px;padding-bottom:4px;font:500 14px/normal var(--sans);
+  color:#742128;white-space:nowrap}
+.sched__link::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform-origin:100% 50%;
   transition:transform .45s cubic-bezier(.65,0,.35,1)}
 .sched__link:hover::after,.sched__link:focus-visible::after{animation:sc-underline .9s cubic-bezier(.65,0,.35,1)}
 @keyframes sc-underline{0%{transform:scaleX(1);transform-origin:100% 50%}45%{transform:scaleX(0);transform-origin:100% 50%}
   46%{transform:scaleX(0);transform-origin:0 50%}100%{transform:scaleX(1);transform-origin:0 50%}}
 .sched__link-label{display:block;overflow:hidden;line-height:1.2}
 .sched__link:hover .roll,.sched__link:focus-visible .roll{transform:translateY(-100%)}
-.sched__arrow{position:relative;display:block;overflow:hidden;width:14px;font:400 14px/1.2 "Figtree",var(--sans);text-align:center}
+.sched__arrow{position:relative;display:block;overflow:hidden;width:14px;font:400 14px/1.2 var(--sans);text-align:center}
 .sched__arrow > span{position:relative;display:block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
 .sched__arrow > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;top:0;left:-100%;width:100%}
 .sched__link:hover .sched__arrow > span,.sched__link:focus-visible .sched__arrow > span{transform:translateX(100%)}
-.sched__link:focus-visible{outline:1px solid #181716;outline-offset:4px}
+.sched__link:focus-visible{outline:1px solid #742128;outline-offset:4px}
 
-/* day picker: the dark pill glides to the chosen day; the cards lift a touch on hover */
+/* day picker (only the released days): an oxblood glaze tile glides to the chosen day; the cards lift a touch on hover */
 .sched__days{position:relative;display:flex;gap:12px;align-items:center}
-.sched__day-ind{position:absolute;left:0;top:0;width:76px;height:88px;border-radius:12px;background:#181716;pointer-events:none;will-change:transform}
-.sched__day{position:relative;width:76px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  border:.5px solid #E2D2D8;border-radius:12px;transition:border-color .35s ease,transform .45s cubic-bezier(.16,1,.3,1)}
-.sched__day-name{font:500 13px/normal var(--sans);color:#554F4C;transition:color .35s ease}
-.sched__day-num{font:400 28px/normal var(--serif);color:#181716;transition:color .35s ease}
-.sched__day:hover{border-color:#C9AEB8;transform:translateY(-3px)}
+.sched__day-ind{position:absolute;left:0;top:0;width:88px;height:96px;border-radius:12px;pointer-events:none;will-change:transform;
+  background:#770E17 url(assets/museum/oxblood-glaze.jpg) 50% 50%/cover;
+  box-shadow:0 10px 18px -6px rgba(59,41,28,.22),inset 0 -4px 8px rgba(0,0,0,.28),inset 0 3px 4px rgba(255,255,255,.3)}
+.sched__day{position:relative;width:88px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:.5px solid #E6DCDA;border-radius:12px;transition:border-color .35s ease,transform .45s cubic-bezier(.16,1,.3,1)}
+.sched__day-name{font:400 12px/normal var(--sans);font-stretch:115%;letter-spacing:1.8px;text-transform:uppercase;color:#8B817C;transition:color .35s ease}
+.sched__day-num{font:400 32px/normal var(--serif);color:#1A1A1A;transition:color .35s ease}
+.sched__day:hover{border-color:#C9A9A6;transform:translateY(-3px)}
 .sched__day[aria-selected="true"]{border-color:transparent;transform:none}
-.sched__day[aria-selected="true"] .sched__day-name{color:rgba(255,255,255,.8)}
-.sched__day[aria-selected="true"] .sched__day-num{color:#fff}
-.sched__day:focus-visible{outline:1px solid #181716;outline-offset:3px}
+.sched__day[aria-selected="true"] .sched__day-name{color:rgba(255,236,228,.75)}
+.sched__day[aria-selected="true"] .sched__day-num{color:#FFF6F0}
+.sched__day:focus-visible{outline:1px solid #742128;outline-offset:3px}
+/* a new week starts (a Monday, or the first day of a newer release): a little more air before it */
+.sched__day--week{margin-left:20px}
+.sched__days[hidden]{display:none}
 
-/* sessions */
-.sched__list{position:relative;width:100%;border-top:.5px solid #E2D2D8;overflow:hidden}
-.sched__session{position:relative;width:100%;border-bottom:.5px solid #E6DCD1}
+/* session list */
+.sched__list{position:relative;width:100%;border-top:.5px solid #E6DCDA;overflow:hidden}
+.sched__session{position:relative;width:100%;border-bottom:.5px solid #EEE6E4}
 .sched__session.is-full{padding-bottom:24px}
-.sched__session::before{content:"";position:absolute;inset:0;background:rgba(167,116,130,.045);opacity:0;pointer-events:none;transition:opacity .4s ease}
+.sched__session::before{content:"";position:absolute;inset:0;background:rgba(119,14,23,.025);opacity:0;pointer-events:none;transition:opacity .4s ease}
 .sched__session:hover::before{opacity:1}
 .sched__row{position:relative;display:flex;align-items:center;padding:28px 0}
-.sched__time{width:150px;flex:none;font:400 28px/normal var(--serif);color:#181716;font-variant-numeric:tabular-nums}
+.sched__time{width:150px;flex:none;display:flex;flex-direction:column;gap:4px}
+.sched__start{font:400 30px/1 var(--serif);color:#1A1A1A;font-variant-numeric:tabular-nums}
+.sched__end{font:400 13px/normal var(--sans);color:#8B817C;font-variant-numeric:tabular-nums}
 .sched__class{flex:1 1 0;min-width:1px;display:flex;flex-direction:column;gap:6px;white-space:nowrap}
-.sched__name{font:400 24px/normal var(--serif);color:#181716;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.sched__name{font:400 26px/1.15 var(--serif);color:#1A1A1A;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .sched__session:hover .sched__name{transform:translateX(4px)}
 .sched__meta{font:400 14px/normal var(--sans);color:#8B817C}
 .sched__cat{width:160px;flex:none;display:flex}
-.sched__chip{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:var(--chip,#EFD3D3);
-  font:500 12px/1 var(--sans);color:#181716;white-space:nowrap}
-.sched__spots{width:250px;flex:none;display:flex;align-items:center;gap:10px}
+.sched__chip{display:inline-flex;align-items:center;padding:6px 12px;border:.5px solid rgba(116,33,40,.35);border-radius:999px;
+  font:400 11px/1 var(--sans);font-stretch:115%;letter-spacing:1.4px;text-transform:uppercase;color:#742128;white-space:nowrap}
+.sched__spots{width:240px;flex:none;display:flex;align-items:center;gap:10px}
 .sched__meter{display:flex;gap:5px}
-.sched__meter i{width:9px;height:9px;border-radius:50%;border:1px solid #D6C7B7;transform-origin:50% 50%}
-.sched__meter i.is-taken{border:0;background:#A77482}
-.sched__spots-text{font:500 14px/normal var(--sans);color:#554F4C;white-space:nowrap}
-.sched__spots-text.is-low{color:#A77482}
-.sched__action{width:190px;flex:none;display:flex;justify-content:flex-end}
+.sched__meter i{width:9px;height:9px;border-radius:50%;border:1px solid #DCCDCA;transform-origin:50% 50%}
+.sched__meter i.is-taken{border:0;background:#770E17}
+.sched__spots-text{font:400 14px/normal var(--sans);color:#6B6B6B;white-space:nowrap}
+.sched__spots-text.is-low{color:#770E17}
+.sched__action{width:200px;flex:none;display:flex;justify-content:flex-end}
 
-/* pill buttons: label rolls, arrow passes through; the dark one softens a shade, the outline one firms up */
-.sched__btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-size:13px;white-space:nowrap;
-  transition:background-color .4s ease,border-color .4s ease,transform .4s cubic-bezier(.16,1,.3,1)}
-.sched__btn--dark{background:#181716;color:#fff;font:600 13px/normal var(--sans)}
-.sched__btn--dark:hover,.sched__btn--dark:focus-visible{background:#33302D}
-.sched__btn--line{border:1px solid rgba(24,23,22,.85);color:#181716;font:600 13px/normal "Figtree",var(--sans)}
-.sched__btn--line:hover,.sched__btn--line:focus-visible{border-color:#181716;background:rgba(24,23,22,.04)}
+/* booking: the same oxblood glaze pill as the hero (sheen follows the cursor, schedule.js);
+   waitlist: an outline pill like Studio's (border firms up, label rolls, arrow passes through) */
+.cta.cta--glaze.sched__book{width:auto;height:42px;padding:0 22px;font-size:14px}
+.sched__btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border:.5px solid rgba(24,23,22,.4);border-radius:999px;
+  color:#181716;font:500 14px/normal var(--sans);white-space:nowrap;transition:border-color .45s ease,background-color .45s ease}
+.sched__btn:hover,.sched__btn:focus-visible{border-color:#181716;background-color:rgba(24,23,22,.03)}
 .sched__btn:active{transform:scale(.97)}
 .sched__btn-label{display:block;overflow:hidden;line-height:1.2}
 .sched__btn:hover .roll,.sched__btn:focus-visible .roll{transform:translateY(-100%)}
-.sched__btn-icon{position:relative;width:16px;height:16px;overflow:hidden}
-.sched__btn-icon img{position:absolute;left:2.82px;top:4.3px;width:10.37px;height:7.41px;max-width:none;transition:transform .55s cubic-bezier(.65,0,.15,1)}
-.sched__btn-icon img + img{transform:translateX(-16px)}
-.sched__btn:hover .sched__btn-icon img,.sched__btn:focus-visible .sched__btn-icon img{transform:translateX(16px)}
-.sched__btn:hover .sched__btn-icon img + img,.sched__btn:focus-visible .sched__btn-icon img + img{transform:translateX(0)}
+.sched__btn:hover .sched__arrow > span,.sched__btn:focus-visible .sched__arrow > span{transform:translateX(100%)}
 .sched__btn:focus-visible{outline:1px solid #181716;outline-offset:3px}
 
-/* a full session: waitlist + next available date */
+/* full session: waitlist + the next session of the same class this week */
 .sched__detail{padding-left:150px}
-.sched__panel{display:flex;flex-direction:column;gap:16px;padding:24px 28px;border-radius:4px;background:#fff}
+.sched__panel{display:flex;flex-direction:column;gap:16px;padding:24px 28px;border-radius:4px;background:#FBF6F4}
 .sched__waitlist{display:flex;align-items:center;gap:12px}
-.sched__wl-label{font:600 13px/normal var(--sans);color:#A77482}
-.sched__wl-name{display:inline-flex;padding:6px 12px;border-radius:999px;background:#fff;font:500 13px/1 var(--sans);color:#181716}
-.sched__next{display:flex;align-items:center;justify-content:space-between;gap:24px;font:400 14px/normal var(--sans);color:#554F4C;white-space:nowrap}
-.sched__next .sched__link{font-size:14px}
-.sched__empty{padding:40px 0;font:300 17px/1.5 var(--sans);color:#8B817C}
+.sched__wl-label{font:400 12px/normal var(--sans);font-stretch:115%;letter-spacing:1.8px;text-transform:uppercase;color:#742128}
+.sched__wl-name{display:inline-flex;padding:6px 12px;border-radius:999px;background:#fff;font:400 13px/1 var(--sans);color:#1A1A1A}
+.sched__next{display:flex;align-items:center;justify-content:space-between;gap:24px;font:400 14px/normal var(--sans);color:#6B6B6B;white-space:nowrap}
+.sched__empty{padding:40px 0;font:400 16px/1.5 var(--sans);color:#8B817C}
 .sched__note{font:400 13px/normal var(--sans);color:#8B817C}
 
 /* ---------- CH8 · PRICING — postcards (Figma 1304:1269) ----------

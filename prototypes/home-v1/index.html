@@ -15,7 +15,7 @@
 <!-- Cormorant Garamond (Schedule heading) + Figtree (small labels / CTAs) aren't local fonts → Google Fonts -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
-<link rel="stylesheet" href="style.css?v=1206u">
+<link rel="stylesheet" href="style.css?v=1206y">
 </head>
 <body>
 
@@ -348,25 +348,28 @@
 </section>
 
 <!-- ============ CH7 · SCHEDULE ============
-     Figma: "Ch7 · Schedule — Clean (white)" (1265:1237), 1440 wide, auto height (it grows with the day's sessions),
-     scaled to the viewport width. Scrolls in normally. Day picker for this week (today selected) → that day's sessions:
-     time · class + teacher · category chip · spots meter · Book via WhatsApp / Join waitlist. A full session shows its
-     waitlist and the next available date. Sessions are SAMPLE data until the admin dashboard feeds them (schedule.js). -->
+     Restyled 2026-12-06 to the live style (white like Studio, no eyebrow, Svetze/Acumin, oxblood glaze); layout from
+     Figma "Ch7 · Schedule — Clean (white)" (1355:1460). 1440 wide, auto height, scaled to the viewport width.
+     The studio releases ONE week at a time (posted at the weekend for the week ahead; no monthly schedule). The list
+     rolls: every day from today to the end of the newest release (past days drop out): day picker → that day's
+     sessions: time · class + teacher · category ·
+     spots meter · Book via WhatsApp / Join waitlist. Classes, teachers and times come from the client's weekly
+     schedule (schedule.js); spots / waitlists are SAMPLE until the admin dashboard feeds them. -->
 <section class="sec sec--sched" id="schedule" aria-label="Schedule">
   <div class="canvas canvas--sched" data-sc-canvas>
     <header class="sched__head">
       <div class="sched__intro">
-        <p class="sched__eyebrow" data-sc-in>This week at Poised</p>
         <h2 class="sched__title"><span class="sched__line"><span data-sc-line>Make time for yourself</span></span></h2>
         <p class="sched__sub" data-sc-in>Choose a class and book with us on WhatsApp. Short on time? Join a 45-minute Express class at lunchtime, Monday to Friday.</p>
       </div>
-      <a class="sched__link" href="#" data-sc-in data-sc-full>
-        <span class="sched__link-label"><span class="roll" data-text="View full schedule">View full schedule</span></span>
-        <span class="sched__arrow" aria-hidden="true"><span data-g="→">→</span></span>
-      </a>
+      <div class="sched__week" data-sc-in>
+        <p class="sched__week-label" data-sc-week-label>This week</p>
+        <p class="sched__week-range" data-sc-range></p>
+        <p class="sched__week-note">The week ahead is posted every weekend.</p>
+      </div>
     </header>
 
-    <div class="sched__days" role="tablist" aria-label="Days this week" data-sc-days>
+    <div class="sched__days" role="tablist" aria-label="Days" data-sc-days>
       <span class="sched__day-ind" data-sc-ind aria-hidden="true"></span>
     </div>
 
@@ -822,7 +825,7 @@
 <script src="classes-ink.js?v=1206o"></script>
 <script src="teachers.js?v=1206r"></script>
 <script src="studio.js?v=1206w"></script>
-<script src="schedule.js?v=1203e"></script>
+<script src="schedule.js?v=1206za"></script>
 <script src="pricing.js?v=1203e"></script>
 <script src="faq.js?v=1203e"></script>
 <script src="you.js?v=1203e"></script>
