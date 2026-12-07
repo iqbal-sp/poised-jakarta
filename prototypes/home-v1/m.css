@@ -24,7 +24,8 @@ html:has(body.m){scroll-behavior:smooth}
 
 /* ---------- header: Menu, sticky top-right ---------- */
 .m-header{position:fixed;top:0;right:0;z-index:40;padding:22px 20px 0;pointer-events:none}
-.m-header .menu{pointer-events:auto;font:400 14px/1 var(--sans);font-stretch:115%;color:#181716;gap:10px}
+.m-header .menu{pointer-events:auto;height:28px;font:400 16px/1 var(--sans);font-stretch:115%;color:#181716;gap:12px}
+.m-header .menu__icon{transform:scale(1.15)}                          /* a touch larger on touch screens */
 .m-header.is-light .menu{color:#FDEEF2}
 .m-header.is-light .menu__dots{filter:brightness(0) invert(1)}
 .m-header.is-hidden{opacity:0;pointer-events:none}
@@ -460,7 +461,8 @@ html.m-lock,html.m-lock body{overflow:hidden}
 @media (min-width:768px){
   body.m{--pad:max(48px, calc((100vw - 760px) / 2))}
   .m-header{padding:32px 40px 0}
-  .m-header .menu{font-size:15px}
+  .m-header .menu{font-size:17px}
+  .m-header .menu__icon{transform:scale(1.25)}
 
   /* hero: five photos (190) on a circle r 760, 16° apart (the outer two half off the edge on a 768 screen) */
   .m-hero__body{padding:120px 0 96px}
