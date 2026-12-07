@@ -1,0 +1,341 @@
+/* Poised — Home, MOBILE (m.html). Interactions for the phone layout (Figma "MOBILE · 390 — Home", 1432:1821).
+   Kept light: native scrolling, CSS transitions, GSAP only for the FAQ heights. schedule.js runs the schedule as on
+   desktop. Swipes: a horizontal drag of 30px or more on a carousel turns it; vertical drags still scroll the page. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pad = n => String(n).padStart(2, '0');
+
+  // back to the desktop page if the window grows past phone width (the desktop page sends phones here)
+  matchMedia('(min-width: 768px)').addEventListener('change', e => { if (e.matches) location.replace('./' + location.search + location.hash); });
+
+  /* a horizontal swipe on el → fn(+1 | -1). Taps still click; vertical drags scroll the page. */
+  function swipe(el, fn) {
+    let x0 = 0, y0 = 0, on = false;
+    el.addEventListener('pointerdown', e => { on = true; x0 = e.clientX; y0 = e.clientY; el.dataset.swiped = ''; });
+    el.addEventListener('pointerup', e => {
+      if (!on) return; on = false;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) { el.dataset.swiped = '1'; fn(dx < 0 ? 1 : -1); }
+    });
+    el.addEventListener('pointercancel', () => { on = false; });
+    // a swipe that ends on a link must not follow it
+    el.addEventListener('click', e => { if (el.dataset.swiped) { e.preventDefault(); e.stopPropagation(); el.dataset.swiped = ''; } }, true);
+  }
+
+  /* ---------------- header: light over dark sections, menu ---------------- */
+  const header = $('[data-m-header]');
+  const darks = $$('[data-tone="dark"]');
+  const tone = () => {
+    const y = 34;
+    header.classList.toggle('is-light', darks.some(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom >= y; }));
+  };
+
+  const menu = $('[data-m-menu]'), openBtn = $('[data-m-menu-open]');
+  const setMenu = open => {
+    menu.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('m-lock', open);
+    header.classList.toggle('is-hidden', open);
+    if (open) $('.m-menu__close', menu).focus(); else openBtn.focus({ preventScroll: true });
+  };
+  openBtn.addEventListener('click', () => setMenu(true));
+  $$('[data-m-menu-close]', menu).forEach(b => b.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+  $$('[data-m-top]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }); }));
+  // no studio number / pages yet → "#" links stay put
+  document.addEventListener('click', e => { const a = e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
+
+  /* ---------------- M01 · hero: the photo arc ---------------- */
+  {
+    const arc = $('[data-h-arc]'), items = $$('[data-h-photo]'), dotsEl = $('[data-h-dots]');
+    const N = items.length, R = 460, STEP = 16;
+    let active = 2;                                                  // "You" in the middle, as on desktop
+    const offOf = k => ((k - active) % N + N + Math.floor(N / 2)) % N - Math.floor(N / 2);   // −2 … 2
+    const last = items.map(() => 0);
+    const dots = items.map((_, k) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', items[k].querySelector('a').getAttribute('aria-label'));
+      b.addEventListener('click', () => go(k));
+      dotsEl.append(b);
+      return b;
+    });
+    function place(first) {
+      items.forEach((li, k) => {
+        const off = offOf(k), a = off * STEP * Math.PI / 180;
+        const jump = !first && Math.abs(off - last[k]) > 2;          // wrapping round the back: no flight across the screen
+        li.style.transition = first || jump ? 'none' : '';
+        li.style.transform = `translate(${(R * Math.sin(a)).toFixed(1)}px, ${(R * (1 - Math.cos(a))).toFixed(1)}px)`;
+        li.style.zIndex = 5 - Math.abs(off);
+        li.querySelector('a').tabIndex = off === 0 ? 0 : -1;
+        last[k] = off;
+      });
+      dots.forEach((d, k) => { d.classList.toggle('is-on', k === active); d.setAttribute('aria-selected', String(k === active)); });
+    }
+    const go = k => { active = (k + N) % N; place(); };
+    place(true);
+    swipe(arc, d => go(active + d));
+    // tap a side photo → turn it to the middle; tap the middle one → that class
+    items.forEach((li, k) => li.querySelector('a').addEventListener('click', e => {
+      if (k !== active) { e.preventDefault(); go(k); return; }
+      const ci = li.querySelector('a').dataset.classIndex;
+      if (ci != null) document.dispatchEvent(new CustomEvent('m:class', { detail: +ci }));
+    }));
+  }
+
+  /* ---------------- M02 · manifesto: lines light up as they pass the middle ---------------- */
+  const man = (() => {
+    const lines = $$('.m-man__line'), rail = $('.m-man__rail'), fill = $('[data-man-fill]'), count = $('[data-man-count]');
+    const marks = lines.map(() => {
+      const m = document.createElement('span'); m.className = 'm-man__mark'; m.innerHTML = '<img src="assets/marker-off.svg" alt="">';
+      rail.append(m); return m;
+    });
+    const layout = () => marks.forEach((m, i) => { m.style.top = (lines[i].offsetTop + 11) + 'px'; });
+    let lit = -1;
+    const update = () => {
+      const edge = innerHeight * .62;
+      let n = -1;
+      lines.forEach((l, i) => { if (l.getBoundingClientRect().top < edge) n = i; });
+      if (n === lit) return;
+      lit = n;
+      lines.forEach((l, i) => l.classList.toggle('is-on', i <= n));
+      marks.forEach((m, i) => {
+        m.classList.toggle('is-active', i === n);
+        m.firstChild.src = i === n ? 'assets/marker-active.svg' : i < n ? 'assets/marker-on.svg' : 'assets/marker-off.svg';
+      });
+      fill.style.transform = `scaleY(${n < 0 ? 0 : Math.min(1, (lines[n].offsetTop + 1) / (fill.offsetHeight || 1)).toFixed(4)})`;
+      count.textContent = pad(Math.max(1, n + 1));
+    };
+    layout();
+    document.fonts && document.fonts.ready.then(() => { layout(); lit = -2; update(); });
+    addEventListener('resize', layout);
+    return update;
+  })();
+
+  /* ---------------- M03 · classes ---------------- */
+  {
+    const CLASSES = [
+      { name: 'Barre',     img: 'assets/classes/card-barre.webp?v=2',     line: 'Ballet feels, gentle on the body, and super strong.' },
+      { name: 'Pilates',   img: 'assets/classes/card-pilates.webp?v=2',   line: 'Focus on control, core, and breath—whether on the mat or reformer.' },
+      { name: 'Yoga',      img: 'assets/classes/card-yoga.webp?v=2',      line: 'From laid-back Hatha to a chill evening flow into yin.' },
+      { name: 'Movements', img: 'assets/classes/card-movements.webp',     line: 'Toning, belly dance, and ballet—movement that brings pure joy.' },
+    ];
+    const N = CLASSES.length;
+    const main = $('[data-cls-main]'), next = $('[data-cls-thumb]'), name = $('[data-cls-name]'), line = $('[data-cls-line]');
+    const bar = $('[data-cls-bar]'), tabs = $$('[data-cls-go]');
+    CLASSES.forEach(c => { const i = new Image(); i.src = c.img; });   // warm the cache: swaps don't flash
+    let i = 0;
+    function show(n, dir = 1) {
+      i = (n + N) % N;
+      const c = CLASSES[i], nx = CLASSES[(i + 1) % N];
+      const swap = () => { main.src = c.img; next.src = nx.img; name.textContent = c.name; line.textContent = c.line; };
+      if (REDUCED || typeof gsap === 'undefined') swap();
+      else gsap.timeline()
+        .to([main, name, line], { autoAlpha: 0, x: -14 * dir, duration: .22, ease: 'power2.in' })
+        .add(swap)
+        .fromTo([main, name, line], { autoAlpha: 0, x: 14 * dir }, { autoAlpha: 1, x: 0, duration: .5, ease: 'power3.out', stagger: .04 });
+      tabs.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
+      bar.style.transform = `translateX(${i * 100}%)`;            // the lit segment is a quarter of the bar
+    }
+    tabs.forEach((b, k) => { b.classList.toggle('is-on', k === 0); b.addEventListener('click', () => k !== i && show(k, k > i ? 1 : -1)); });
+    $('[data-cls-prev]').addEventListener('click', () => show(i - 1, -1));
+    $('button[data-cls-next]').addEventListener('click', () => show(i + 1, 1));
+    $('[data-cls-track]').addEventListener('click', e => {         // tap the bar → that quarter's class
+      const r = e.currentTarget.getBoundingClientRect(), k = Math.max(0, Math.min(N - 1, Math.floor((e.clientX - r.left) / r.width * N)));
+      if (k !== i) show(k, k > i ? 1 : -1);
+    });
+    swipe($('[data-cls-stage]'), d => show(i + d, d));
+    $('.m-cls__next').addEventListener('click', () => show(i + 1, 1));
+    document.addEventListener('m:class', e => { if (e.detail !== i) show(e.detail, 1); });
+  }
+
+  /* ---------------- M04 · teachers ---------------- */
+  {
+    const T = [
+      ['Windy', 'Barre · Barreless · Toning by Poised'],
+      ['Miyane', 'Barreless · Barre-belles'],
+      ['Amanda', 'Mat Pilates · Reformer Pilates'],
+      ['Natalia', 'Mat Pilates · Reformer Pilates'],
+      ['Tari', 'Mindful Vinyasa'],
+      ['Nu', 'Gentle Flow Yoga'],
+      ['Anne', 'Yin Yoga'],
+      ['Stephanie', 'Yoga After Hours · Sunday Vinyasa Flow'],
+      ['Nadiah', 'Toning by Poised'],
+      ['Uul', 'Raks Sharki'],
+      ['Karina', 'Mat Pilates · Reformer Pilates'],
+    ];
+    const NO_PHOTO = new Set(['Amanda']);
+    const photo = n => NO_PHOTO.has(n) ? 'assets/teachers/teacher-placeholder-toned.webp' : `assets/teachers/${n.toLowerCase()}.webp?v=4`;
+    const N = T.length, wrap = $('[data-tea-cards]');
+    const cards = T.map(([n]) => {
+      const c = document.createElement('div');
+      c.className = 'm-tea__card';
+      c.innerHTML = `<img src="${photo(n)}" alt="${n}" loading="lazy" draggable="false">`;
+      wrap.append(c);
+      return c;
+    });
+    const nameEl = $('[data-tea-name]'), clsEl = $('[data-tea-classes]'), cur = $('[data-tea-cur]'), bar = $('[data-tea-bar]');
+    let a = 0;
+    const last = cards.map(() => 0);
+    const offOf = k => { let o = ((k - a) % N + N) % N; if (o > N / 2) o -= N; return o; };
+    // the neighbours sit 14px clear of the halo and peek in at the screen edges (Figma M04)
+    const pose = o => o === 0 ? 'translate(0,0)'
+      : Math.abs(o) === 1 ? `translate(${o * 215}px,34px) rotate(${o * 8}deg) scale(.667)`
+      : `translate(${Math.sign(o) * 420}px,120px) rotate(${Math.sign(o) * 16}deg) scale(.6)`;
+    function place(first) {
+      cards.forEach((c, k) => {
+        const o = offOf(k), jump = !first && Math.abs(o - last[k]) > 2;
+        c.style.transition = first || jump ? 'none' : '';
+        c.style.transform = pose(o);
+        c.style.opacity = o === 0 ? 1 : Math.abs(o) === 1 ? .6 : 0;
+        c.classList.toggle('is-active', o === 0); c.classList.toggle('is-side', Math.abs(o) === 1);
+        last[k] = o;
+      });
+      nameEl.textContent = T[a][0]; clsEl.textContent = T[a][1];
+      cur.textContent = pad(a + 1);
+      bar.style.transform = `translateX(${a * 100}%)`;
+    }
+    const go = n => { a = (n + N) % N; place(); };
+    place(true);
+    $('[data-tea-prev]').addEventListener('click', () => go(a - 1));
+    $('[data-tea-next]').addEventListener('click', () => go(a + 1));
+    swipe($('[data-tea-stage]'), d => go(a + d));
+    cards.forEach((c, k) => c.addEventListener('click', () => { const o = offOf(k); if (Math.abs(o) === 1) go(k); }));
+  }
+
+  /* ---------------- M05 · studio: the strip + its dots ---------------- */
+  {
+    const strip = $('[data-st-strip]'), dotsEl = $('[data-st-dots]'), photos = $$('li', strip);
+    const dots = photos.map((li, k) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', li.querySelector('img').alt);
+      b.addEventListener('click', () => strip.scrollTo({ left: li.offsetLeft - 9, behavior: REDUCED ? 'auto' : 'smooth' }));
+      dotsEl.append(b); return b;
+    });
+    const sync = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      const k = strip.scrollLeft >= max - 4 ? photos.length - 1 : Math.round(strip.scrollLeft / (photos[1].offsetLeft - photos[0].offsetLeft));
+      dots.forEach((d, j) => { d.classList.toggle('is-on', j === k); d.setAttribute('aria-selected', String(j === k)); });
+    };
+    strip.addEventListener('scroll', sync, { passive: true });
+    sync();
+  }
+
+  /* ---------------- M07 · pricing: the ticket deck ---------------- */
+  {
+    const DATA = {   // prices and validity are DUMMY (as on desktop, pricing.js) until the studio's packages arrive
+      packs: [
+        { kind: 'Class pack', no: 'No. 01', name: 'Single class', price: '000.000', valid: 'Valid 7 days (dummy)', items: ['1 group class', 'Any category', 'Book via WhatsApp'] },
+        { kind: 'Class pack', no: 'No. 02', name: '5-class pack', price: '000.000', valid: 'Valid 30 days (dummy)', items: ['5 group classes', 'Any category', 'Book via WhatsApp'] },
+        { kind: 'Class pack', no: 'No. 03', name: '10-class pack', price: '000.000', valid: 'Valid 60 days (dummy)', items: ['10 group classes', 'Any category', 'Book via WhatsApp'] },
+      ],
+      memberships: [
+        { kind: 'Membership', no: 'No. 01', name: '1-month', price: '000.000', valid: 'Valid 30 days (dummy)', items: ['Group classes (dummy)', 'Any category', 'Book via WhatsApp'] },
+        { kind: 'Membership', no: 'No. 02', name: '3-month', price: '000.000', valid: 'Valid 90 days (dummy)', items: ['Group classes (dummy)', 'Any category', 'Book via WhatsApp'] },
+        { kind: 'Membership', no: 'No. 03', name: '6-month', price: '000.000', valid: 'Valid 180 days (dummy)', items: ['Group classes (dummy)', 'Any category', 'Book via WhatsApp'] },
+      ],
+    };
+    const deck = $('[data-pr-deck]'), dotsEl = $('[data-pr-dots]'), tabs = $$('[data-pr-tab]');
+    const card = c => `<article class="pr-card"><div class="pr-card__paper">
+        <img class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true" draggable="false">
+        <div class="pr-card__top"><span class="pr-card__kind">${c.kind}</span><span class="pr-card__no">${c.no}</span></div>
+        <h3 class="pr-card__name">${c.name}</h3>
+        <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt">${c.price}</span></p>
+        <p class="pr-card__valid">${c.valid}</p>
+        <i class="pr-card__rule" aria-hidden="true"></i>
+        <ul class="pr-card__list">${c.items.map(t => `<li>${t}</li>`).join('')}</ul>
+        <span class="pr-card__spacer"></span>
+        <div class="pr-card__stub">
+          <a class="cta cta--glaze pr-card__cta" href="#"><span class="cta__sheen" aria-hidden="true"></span>
+            <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span></span></a>
+          <img class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true" draggable="false">
+        </div></div></article>`;
+    // the dots are buttons: tap one → that ticket comes to the front
+    const dots = [0, 1, 2].map(k => {
+      const d = document.createElement('button');
+      d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', `Ticket ${k + 1}`);
+      d.addEventListener('click', () => { front = k; place(); });
+      dotsEl.append(d); return d;
+    });
+    let cards = [], front = 1;                                       // the 5-class pack in front, as in the Figma deck
+    function place() {
+      cards.forEach((c, k) => {
+        const pos = (k - front + 3) % 3;
+        c.dataset.pos = pos;
+        c.setAttribute('aria-hidden', String(pos !== 0));
+        c.querySelector('a').tabIndex = pos === 0 ? 0 : -1;
+      });
+      dots.forEach((d, k) => { d.classList.toggle('is-on', k === front); d.setAttribute('aria-selected', String(k === front)); });
+    }
+    function fill(set) { deck.innerHTML = DATA[set].map(card).join(''); cards = $$('.pr-card', deck); front = 1; place(); }
+    fill('packs');
+    swipe(deck, d => { front = (front + d + 3) % 3; place(); });
+    deck.addEventListener('click', e => { const c = e.target.closest('.pr-card'); if (c && c.dataset.pos !== '0') { front = cards.indexOf(c); place(); } });
+    tabs.forEach(t => t.addEventListener('click', () => {
+      if (t.getAttribute('aria-selected') === 'true') return;
+      tabs.forEach(x => x.setAttribute('aria-selected', String(x === t)));
+      if (REDUCED || typeof gsap === 'undefined') return fill(t.dataset.prTab);
+      gsap.to(deck, { autoAlpha: 0, y: 12, duration: .25, ease: 'power2.in', onComplete: () => {
+        fill(t.dataset.prTab);
+        gsap.to(deck, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.out' });
+      } });
+    }));
+  }
+
+  /* ---------------- M08 · FAQ: one open at a time ---------------- */
+  {
+    const items = $$('.m-faq__item');
+    const set = (it, open) => {
+      const q = $('.m-faq__q', it), a = $('.m-faq__a', it);
+      it.classList.toggle('is-open', open); q.setAttribute('aria-expanded', String(open));
+      if (REDUCED || typeof gsap === 'undefined') { a.hidden = !open; return; }
+      if (open) { a.hidden = false; gsap.fromTo(a, { height: 0 }, { height: 'auto', duration: .45, ease: 'power3.out' }); }
+      else gsap.to(a, { height: 0, duration: .35, ease: 'power3.inOut', onComplete: () => { a.hidden = true; gsap.set(a, { clearProps: 'height' }); } });
+    };
+    items.forEach(it => $('.m-faq__q', it).addEventListener('click', () => {
+      const open = !it.classList.contains('is-open');
+      items.forEach(o => { if (o !== it && o.classList.contains('is-open')) set(o, false); });
+      set(it, open);
+    }));
+  }
+
+  /* ---------------- M10 · visit: the map window, pins, routes ---------------- */
+  {
+    const win = $('.m-vs__size'), S = .8;
+    // open on the walk from the MRT to the tower (map point 790 / 372)
+    const centre = () => { win.scrollLeft = 790 * S - win.clientWidth / 2; win.scrollTop = 372 * S - win.clientHeight / 2; };
+    centre();
+    const cardsBy = Object.fromEntries($$('[data-vs-card]').map(c => [c.dataset.vsCard, c]));
+    $$('[data-vs-pin]').forEach(p => $('.vs-pin__badge', p).addEventListener('click', e => {
+      e.preventDefault();
+      const c = cardsBy[p.dataset.vsPin], on = !c.classList.contains('is-on');
+      Object.values(cardsBy).forEach(x => x.classList.remove('is-on'));
+      c.classList.toggle('is-on', on);
+      if (!on) return;
+      // bring the opened card into the window (the cards sit beside their pins, often off to one side)
+      const w = win.getBoundingClientRect(), r = c.getBoundingClientRect();
+      const dx = r.left < w.left + 12 ? r.left - w.left - 12 : r.right > w.right - 12 ? r.right - w.right + 12 : 0;
+      const dy = r.top < w.top + 12 ? r.top - w.top - 12 : r.bottom > w.bottom - 12 ? r.bottom - w.bottom + 12 : 0;
+      if (dx || dy) win.scrollBy({ left: dx, top: dy, behavior: REDUCED ? 'auto' : 'smooth' });
+    }));
+    $('.m-vs__map').addEventListener('click', e => {             // tap the map elsewhere → close the card
+      if (!e.target.closest('.vs-pin,.vs-card')) Object.values(cardsBy).forEach(x => x.classList.remove('is-on'));
+    });
+    const chips = $$('[data-vs-chip]'), ind = $('[data-vs-seg-ind]');
+    chips.forEach(ch => ch.addEventListener('click', () => {
+      const r = ch.dataset.vsChip;
+      chips.forEach(x => { x.classList.toggle('is-active', x === ch); x.setAttribute('aria-pressed', String(x === ch)); });
+      ind.style.transform = r === 'car' ? 'translateX(100%)' : '';
+      $$('[data-vs-route]').forEach(g => g.classList.toggle('is-active', g.dataset.vsRoute === r));
+      $$('[data-vs-how]').forEach(l => l.classList.toggle('is-on', l.dataset.vsHow === r));
+    }));
+    ind.style.transition = 'transform .5s cubic-bezier(.16,1,.3,1)';
+  }
+
+  /* ---------------- scroll ---------------- */
+  let tick = false;
+  const onScroll = () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; tone(); man(); }); };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  tone(); man();
+})();

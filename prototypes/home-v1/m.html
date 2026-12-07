@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poised — Home</title>
+<!--
+  Poised — Home, MOBILE (phones, < 768px). Figma: section "MOBILE · 390 — Home" (1432:1821), frames M01–M12, 390 wide.
+  The desktop page (index.html) sends phones here; this page sends wider screens back. Shared with desktop: the assets,
+  style.css (glazed pills, tickets, map pins, schedule rows) and schedule.js (released weeks + sessions).
+  Mobile-only layout and motion: m.css + m.js. Fonts: Svetze + Acumin Variable Concept only (web fonts, assets/fonts/).
+-->
+<script>
+  // wider than a phone → the desktop page (it shows the tablet notice between 768 and 1024px)
+  if (matchMedia('(min-width: 768px)').matches) location.replace('./' + location.search + location.hash);
+</script>
+<link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1207-arrows">
+<link rel="stylesheet" href="m.css?v=13">
+</head>
+<body class="m">
+
+<!-- ============ HEADER: Menu, sticky top-right; light over the dark sections ============ -->
+<header class="m-header" data-m-header>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="m-menu" data-m-menu-open>
+    <span class="menu__label"><span class="roll" data-text="Menu">Menu</span></span>
+    <span class="menu__icon" aria-hidden="true">
+      <img class="menu__dots menu__dots--v" src="assets/menu-dots-v.svg" alt="" width="3.5" height="17">
+      <img class="menu__dots menu__dots--h" src="assets/menu-dots-h.svg" alt="" width="16.6108" height="3.5">
+    </span>
+  </button>
+</header>
+
+<main>
+
+<!-- ============ M01 · HERO — arc wall ============
+     Plaster wall, hairline arcs, POISED / JAKARTA, five round photos on an arc (3 on screen), dots, tagline + CTA.
+     Swipe the arc (or tap a dot) to turn it; tap a photo → that class in Classes. -->
+<section class="m-hero" aria-label="Poised">
+  <div class="m-hero__wall" aria-hidden="true"></div>
+  <div class="m-leaf m-leaf--r" aria-hidden="true"><img src="assets/hero-arc/leaf-right.webp" alt=""></div>
+  <div class="m-leaf m-leaf--l" aria-hidden="true"><img src="assets/hero-arc/leaf-left.webp" alt=""></div>
+
+  <div class="m-hero__body">
+    <img class="m-hero__arcs" src="assets/hero-arc/arcs-flat.svg" alt="" aria-hidden="true">
+    <h1 class="m-hero__title"><span>POISED</span><span>JAKARTA</span></h1>
+
+    <div class="m-hero__arc" data-h-arc aria-roledescription="carousel" aria-label="Classes">
+      <svg class="m-hero__line" viewBox="0 0 920 920" aria-hidden="true"><circle cx="460" cy="460" r="459.5"/></svg>
+      <ul class="m-hero__photos" role="list">
+        <li class="m-hero__photo" data-h-photo><a href="#classes" data-class-index="2" aria-label="Yoga"><img src="assets/hero-arc/yoga.webp" alt="Yoga, tree pose"></a></li>
+        <li class="m-hero__photo" data-h-photo><a href="#classes" data-class-index="3" aria-label="Movements"><img src="assets/hero-arc/movements.webp" alt="Movements, an arabesque at the barre"></a></li>
+        <li class="m-hero__photo" data-h-photo><a href="#classes" aria-label="You"><img src="assets/hero-arc/you.webp" alt="Two members at the barre"></a></li>
+        <li class="m-hero__photo" data-h-photo><a href="#classes" data-class-index="0" aria-label="Barre"><img src="assets/hero-arc/barre.webp" alt="Barre at the studio window"></a></li>
+        <li class="m-hero__photo" data-h-photo><a href="#classes" data-class-index="1" aria-label="Pilates"><img src="assets/hero-arc/pilates.webp" alt="Pilates on the reformer"></a></li>
+      </ul>
+    </div>
+    <div class="m-dots m-dots--hero" role="tablist" aria-label="Photos" data-h-dots></div>
+
+    <p class="m-hero__tag">Movement with intention</p>
+    <a class="cta cta--glaze m-hero__cta" href="#schedule">
+      <span class="cta__sheen" aria-hidden="true"></span>
+      <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ M02 · MANIFESTO ============
+     The lines light up one by one as they cross the middle of the screen; the rail fills to the lit line. -->
+<section class="m-man" id="manifesto" aria-label="Manifesto">
+  <img class="m-man__leaf" src="assets/leaf-shadow.webp" alt="" aria-hidden="true">
+  <p class="m-man__count" aria-hidden="true"><span data-man-count>01</span> / 05</p>
+  <div class="m-man__wrap">
+    <div class="m-man__rail" aria-hidden="true"><i class="m-man__fill" data-man-fill></i></div>
+    <div class="m-man__lines" data-man-lines>
+      <p class="m-man__line">The city asks you to rush.</p>
+      <p class="m-man__line">Here, we ask you to slow down.</p>
+      <p class="m-man__line">To find strength, mobility and good posture.</p>
+      <p class="m-man__line">To know your body a little better each day.</p>
+      <p class="m-man__line">And to feel at peace within yourself.</p>
+    </div>
+  </div>
+  <div class="m-man__close">
+    <h2 class="m-man__eyebrow">A STUDIO FOR INTENTIONAL MOVEMENT</h2>
+    <p class="m-man__body">Movement here isn’t a punishment. It’s how we look after ourselves together as a Poised community.</p>
+  </div>
+</section>
+
+<!-- ============ M03 · CLASSES ============
+     Categories = tabs. Swipe the photo (or the arrows) for the next class; the next one peeks in at the right. -->
+<section class="m-cls" id="classes" data-tone="dark" aria-label="Classes" aria-roledescription="carousel">
+  <p class="m-cls__head" data-cls-tabs>
+    <span><button type="button" data-cls-go="0">Barre</button>, <button type="button" data-cls-go="1">Pilates</button>,</span>
+    <span><button type="button" data-cls-go="2">Yoga</button>, <button type="button" data-cls-go="3">Movements</button></span>
+  </p>
+  <p class="m-cls__word" aria-hidden="true">Classes</p>
+  <div class="m-cls__stage" data-cls-stage>
+    <div class="m-cls__main"><img data-cls-main src="assets/classes/card-barre.webp?v=2" alt="" draggable="false"></div>
+    <div class="m-cls__next" aria-hidden="true"><img data-cls-thumb src="assets/classes/card-pilates.webp?v=2" alt="" draggable="false"></div>
+  </div>
+  <div class="m-cls__text" aria-live="polite">
+    <h2 class="m-cls__name" data-cls-name>Barre</h2>
+    <p class="m-cls__line" data-cls-line>Ballet feels, gentle on the body, and super strong.</p>
+    <a class="cls__link m-cls__link" href="#schedule"><span class="cls__link-label">Explore Classes</span><span class="cls__link-icon"><img src="assets/classes/link-arrow.svg" alt=""></span></a>
+  </div>
+  <div class="m-cls__controls">
+    <button class="m-cls__arrow" type="button" aria-label="Previous class" data-cls-prev><img src="assets/classes/arrow-left.svg" alt=""></button>
+    <span class="cls__bar m-cls__bar" data-cls-track aria-hidden="true"><i data-cls-bar></i></span>
+    <button class="m-cls__arrow" type="button" aria-label="Next class" data-cls-next><img src="assets/classes/arrow-right.svg" alt=""></button>
+  </div>
+</section>
+
+<!-- ============ M04 · TEACHERS ============
+     A wheel of cards: the active one upright in the halo, its neighbours peeking (14px clear of the halo).
+     Swipe / arrows turn it. -->
+<section class="m-tea" id="teachers" data-tone="dark" aria-label="Teachers">
+  <div class="m-tea__sky" aria-hidden="true"><i class="m-tea__orbit m-tea__orbit--outer"></i><i class="m-tea__orbit m-tea__orbit--ring"></i><i class="m-tea__orbit m-tea__orbit--track"></i></div>
+  <h2 class="m-tea__title"><span>Inspiring</span><span>Teachers</span></h2>
+  <div class="m-tea__stage" data-tea-stage aria-roledescription="carousel" aria-label="Teachers">
+    <img class="m-tea__crown" src="assets/teachers/star-lg.svg" alt="" aria-hidden="true">
+    <span class="m-tea__halo" aria-hidden="true"></span>
+    <div class="m-tea__cards" data-tea-cards></div>
+  </div>
+  <div class="m-tea__info" aria-live="polite">
+    <h3 class="m-tea__name" data-tea-name>Windy</h3>
+    <p class="m-tea__classes" data-tea-classes>Barre · Barreless · Toning by Poised</p>
+    <a class="cta cta--glaze cta--porcelain m-tea__cta" href="#">
+      <span class="cta__sheen" aria-hidden="true"></span>
+      <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Read their story">Read their story</span></span></span>
+    </a>
+  </div>
+  <div class="m-tea__controls">
+    <p class="m-tea__count"><span data-tea-cur>01</span><span class="m-tea__total">/ 11</span></p>
+    <span class="m-tea__track" aria-hidden="true"><i data-tea-bar></i></span>
+    <div class="m-tea__arrows">
+      <button class="m-round" type="button" aria-label="Previous teacher" data-tea-prev><i class="m-ico m-ico--left" aria-hidden="true"></i></button>
+      <button class="m-round m-round--on" type="button" aria-label="Next teacher" data-tea-next><i class="m-ico m-ico--right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ M05 · STUDIO ============
+     Torn oxblood paper on a sunlit wall; the photo strip swipes sideways, the dots follow. -->
+<section class="m-st" id="studio" aria-label="The studio">
+  <img class="m-st__palm" src="assets/studio/palm.webp" alt="" aria-hidden="true" loading="lazy">
+  <img class="m-st__curtain" src="assets/studio/curtain.webp" alt="" aria-hidden="true" loading="lazy">
+  <img class="m-st__paper" src="assets/studio/paper-torn.webp" alt="" aria-hidden="true" loading="lazy">
+  <div class="m-st__text">
+    <h2 class="m-st__title">A space to<br>come home to</h2>
+    <p class="m-st__body">Our approach is to create space for our Poised healthy community to find strength, mobility, good posture, body awareness, but ultimately peace and good feeling within yourself, rather than treat it as punishment in modern exercise culture.</p>
+  </div>
+  <div class="m-st__band">
+    <ul class="m-st__strip" data-st-strip>
+      <li><img src="assets/studio/changing-room.webp" alt="Changing room" loading="lazy" draggable="false"></li>
+      <li><img src="assets/studio/barre-room.webp" alt="Barre room" loading="lazy" draggable="false"></li>
+      <li><img src="assets/studio/reformer-room.webp" alt="Reformer room" loading="lazy" draggable="false"></li>
+      <li><img src="assets/studio/the-studio.webp" alt="The studio" loading="lazy" draggable="false"></li>
+      <li><img src="assets/studio/little-details.webp" alt="Little details" loading="lazy" draggable="false"></li>
+    </ul>
+    <img class="m-st__clip" src="assets/studio/paperclip.png" alt="" aria-hidden="true" loading="lazy">
+  </div>
+  <div class="m-st__dots" role="tablist" aria-label="Studio photos" data-st-dots></div>
+</section>
+
+<!-- ============ M06 · SCHEDULE (same markup + data as desktop: schedule.js) ============ -->
+<section class="sec sec--sched" id="schedule" aria-label="Schedule">
+  <div class="canvas canvas--sched" data-sc-canvas>
+    <header class="sched__head">
+      <div class="sched__intro">
+        <h2 class="sched__title"><span class="sched__line"><span data-sc-line>Make time for yourself</span></span></h2>
+        <p class="sched__sub" data-sc-in>Choose a class and book with us on WhatsApp. Short on time? Join a 45-minute Express class at lunchtime, Monday to Friday.</p>
+      </div>
+      <div class="sched__week" data-sc-in>
+        <p class="sched__week-label" data-sc-week-label>This week</p>
+        <p class="sched__week-range" data-sc-range></p>
+        <p class="sched__week-note">The week ahead is posted every weekend.</p>
+      </div>
+    </header>
+    <div class="sched__days" role="tablist" aria-label="Days" data-sc-days>
+      <span class="sched__day-ind" data-sc-ind aria-hidden="true"></span>
+    </div>
+    <div class="sched__list" role="tabpanel" aria-live="polite" data-sc-list></div>
+    <p class="sched__note" data-sc-in>Availability is updated by our team. We’ll confirm your spot on WhatsApp.</p>
+  </div>
+</section>
+
+<!-- ============ M07 · PRICING ============
+     A deck of tickets: one whole ticket in front, the other two tilted behind it. Swipe for the next one. -->
+<section class="m-pr" id="pricing" data-tone="dark" aria-label="Pricing">
+  <img class="m-pr__leaf" src="assets/pricing/leaf-light.webp?v=2" alt="" aria-hidden="true" loading="lazy">
+  <p class="m-pr__eyebrow">Packages &amp; memberships</p>
+  <h2 class="m-pr__title">Find your rhythm</h2>
+  <div class="m-pr__tabs" role="tablist" aria-label="Packages">
+    <button class="m-pr__tab" type="button" role="tab" aria-selected="true" data-pr-tab="packs">Class Packs</button>
+    <button class="m-pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="memberships">Memberships</button>
+  </div>
+  <div class="m-pr__deck" role="tabpanel" aria-live="polite" data-pr-deck></div>
+  <div class="m-dots m-dots--pr" role="tablist" aria-label="Tickets" data-pr-dots></div>
+  <p class="m-pr__note">Class packs for busy weeks, memberships for when movement becomes a habit, and private sessions made just for you.</p>
+</section>
+
+<!-- ============ M08 · FAQ ============ -->
+<section class="m-faq" id="faq" aria-label="Before your first class">
+  <p class="m-faq__eyebrow">Good to know</p>
+  <h2 class="m-faq__title">Before your<br>first class</h2>
+  <p class="m-faq__sub">Everything you need to arrive calm and ready.</p>
+  <div class="m-faq__list" data-faq>
+    <div class="m-faq__item is-open">
+      <h3><button class="m-faq__q" type="button" aria-expanded="true" aria-controls="mfa1" id="mfq1"><span class="m-faq__no">01</span><span class="m-faq__text">How do I book a class?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
+      <div class="m-faq__a" id="mfa1" role="region" aria-labelledby="mfq1"><p>Check which sessions still have spots on our schedule, then tap “Book via WhatsApp” — your message is prefilled with the class, date and time. Your spot is confirmed once payment is received.</p></div>
+    </div>
+    <div class="m-faq__item">
+      <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa2" id="mfq2"><span class="m-faq__no">02</span><span class="m-faq__text">When is my spot confirmed?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
+      <div class="m-faq__a" id="mfa2" role="region" aria-labelledby="mfq2" hidden><p>Your spot is confirmed once payment is received. We’ll confirm your spot on WhatsApp.</p></div>
+    </div>
+    <div class="m-faq__item">
+      <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa3" id="mfq3"><span class="m-faq__no">03</span><span class="m-faq__text">What happens when a class is full?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
+      <div class="m-faq__a" id="mfa3" role="region" aria-labelledby="mfq3" hidden><p>Join the waiting list via WhatsApp and we’ll let you know.</p></div>
+    </div>
+    <div class="m-faq__item">
+      <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa4" id="mfq4"><span class="m-faq__no">04</span><span class="m-faq__text">Do I need grip socks?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
+      <div class="m-faq__a" id="mfa4" role="region" aria-labelledby="mfq4" hidden><p>Yes for Pilates — grip socks are required in all Poised Pilates classes.</p></div>
+    </div>
+    <div class="m-faq__item">
+      <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa5" id="mfq5"><span class="m-faq__no">05</span><span class="m-faq__text">I’m a complete beginner — which class should I take?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
+      <div class="m-faq__a" id="mfa5" role="region" aria-labelledby="mfq5" hidden><p>Poised Barre is low-impact and suitable for all levels.</p></div>
+    </div>
+    <div class="m-faq__item">
+      <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa6" id="mfq6"><span class="m-faq__no">06</span><span class="m-faq__text">What is the cancellation policy?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
+      <div class="m-faq__a" id="mfa6" role="region" aria-labelledby="mfq6" hidden><p>Details coming soon.</p></div>
+    </div>
+    <div class="m-faq__item">
+      <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa7" id="mfq7"><span class="m-faq__no">07</span><span class="m-faq__text">Can I book a private session or event?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
+      <div class="m-faq__a" id="mfa7" role="region" aria-labelledby="mfq7" hidden><p>Any Poised class can be made private, for individuals or groups, and tailored to your goal — post-injury rehabilitation, company wellness, a bridal shower or a birthday. Reformer Pilates is available as a private class. Ask us on WhatsApp.</p></div>
+    </div>
+  </div>
+  <div class="m-faq__card">
+    <img class="m-faq__paper" src="assets/faq/postcard-oxblood.webp" alt="" aria-hidden="true" loading="lazy">
+    <p class="m-faq__card-title">Still curious?</p>
+    <p class="m-faq__card-sub">Chat with us on WhatsApp.</p>
+    <a class="m-faq__wa" href="https://wa.me/628138854545" target="_blank" rel="noopener">Chat on WhatsApp <img src="assets/faq/wa-arrow.svg" alt="" width="15.5522" height="11.1128"></a>
+  </div>
+</section>
+
+<!-- ============ M09 · YOU — community wheel ============
+     The quote on top; the wheel of 12 Instagram slices rises from the bottom edge and turns slowly. -->
+<section class="m-you" id="you" aria-label="You">
+  <p class="yw__emboss m-you__emboss m-you__emboss--a" aria-hidden="true">Poised</p>
+  <p class="yw__emboss m-you__emboss m-you__emboss--b" aria-hidden="true">Jakarta</p>
+  <div class="m-you__copy">
+    <p class="yw__eyebrow">@poisedjakarta</p>
+    <p class="m-you__text">At Poised, we value the collective energy of you — who are working on the greatest project you will ever work on:</p>
+    <p class="m-you__self">yourself.</p>
+    <a class="cta cta--glaze m-you__cta" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener">
+      <span class="cta__sheen" aria-hidden="true"></span>
+      <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Follow us on Instagram">Follow us on Instagram</span></span></span>
+    </a>
+  </div>
+  <div class="m-you__wheel">
+    <span class="m-you__ring m-you__ring--orbit" aria-hidden="true"></span>
+    <span class="m-you__ring m-you__ring--hub" aria-hidden="true"></span>
+    <div class="m-you__scale">
+      <div class="yw__spin m-you__spin">
+      <ul class="yw__wheel" data-yw-wheel aria-label="Moments from @poisedjakarta on Instagram">
+        <li class="yw__wedge" style="--k:0"><a href="https://www.instagram.com/poisedjakarta/p/DgThtUwTEqM/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View">
+          <img class="yw__img" src="assets/you/wheel-07.webp?v=1207" alt="A woman stretching a resistance band overhead against a plaster wall" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">The beauty of controlled movement</span></a></li>
+        <li class="yw__wedge" style="--k:1"><a href="https://www.instagram.com/poisedjakarta/p/DgKu7xrTHMv/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View">
+          <img class="yw__img" src="assets/you/wheel-09.jpg?v=1207" alt="A woman walking through the bright, empty studio" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">New beginnings</span></a></li>
+        <li class="yw__wedge" style="--k:2"><a href="https://www.instagram.com/poisedjakarta/p/DgaN5triUj7/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View">
+          <img class="yw__img" src="assets/you/wheel-05.webp?v=1207" alt="Rolled yoga mats resting on the studio floor" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">One mat at a time</span></a></li>
+        <li class="yw__wedge" style="--k:3"><a href="https://www.instagram.com/poisedjakarta/reel/DghM08cvRqs/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View">
+          <img class="yw__img" src="assets/you/wheel-03.webp?v=1207" alt="Wooden slats and the glowing Poised sign at the entrance" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">Your little corner for movements in SCBD</span></a></li>
+        <li class="yw__wedge" style="--k:4"><a href="https://www.instagram.com/poisedjakarta/p/DgOnJcqkyYU/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View">
+          <img class="yw__img" src="assets/you/wheel-08.webp?v=1207" alt="Wooden shelves with small ceramic details" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">Our little corner is ready</span></a></li>
+        <li class="yw__wedge" style="--k:5"><a href="https://www.instagram.com/poisedjakarta/reel/Dgksr1RvuWW/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View">
+          <img class="yw__img" src="assets/you/wheel-01.jpg?v=1207" alt="A leaf-shaped shadow falling across a yoga mat" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">An invitation to slow down</span></a></li>
+        <li class="yw__wedge" style="--k:6" aria-hidden="true"><a href="https://www.instagram.com/poisedjakarta/p/DgThtUwTEqM/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View" tabindex="-1">
+          <img class="yw__img" src="assets/you/wheel-07.webp?v=1207" alt="" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">The beauty of controlled movement</span></a></li>
+        <li class="yw__wedge" style="--k:7" aria-hidden="true"><a href="https://www.instagram.com/poisedjakarta/p/DgKu7xrTHMv/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View" tabindex="-1">
+          <img class="yw__img" src="assets/you/wheel-09.jpg?v=1207" alt="" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">New beginnings</span></a></li>
+        <li class="yw__wedge" style="--k:8" aria-hidden="true"><a href="https://www.instagram.com/poisedjakarta/p/DgaN5triUj7/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View" tabindex="-1">
+          <img class="yw__img" src="assets/you/wheel-05.webp?v=1207" alt="" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">One mat at a time</span></a></li>
+        <li class="yw__wedge" style="--k:9" aria-hidden="true"><a href="https://www.instagram.com/poisedjakarta/reel/DghM08cvRqs/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View" tabindex="-1">
+          <img class="yw__img" src="assets/you/wheel-03.webp?v=1207" alt="" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">Your little corner for movements in SCBD</span></a></li>
+        <li class="yw__wedge" style="--k:10" aria-hidden="true"><a href="https://www.instagram.com/poisedjakarta/p/DgOnJcqkyYU/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View" tabindex="-1">
+          <img class="yw__img" src="assets/you/wheel-08.webp?v=1207" alt="" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">Our little corner is ready</span></a></li>
+        <li class="yw__wedge" style="--k:11" aria-hidden="true"><a href="https://www.instagram.com/poisedjakarta/reel/Dgksr1RvuWW/" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View" tabindex="-1">
+          <img class="yw__img" src="assets/you/wheel-01.jpg?v=1207" alt="" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span><span class="yw__cap">An invitation to slow down</span></a></li>
+      </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ M10 · VISIT — satellite ============
+     Title + routes + Maps on top, the map in a window you can drag (pins: tap for the photo card). -->
+<section class="m-vs sec--visit is-live" id="visit" aria-label="Visit us">
+  <div class="vs__panel vs__panel--title">
+    <p class="vs__eyebrow">Visit us</p>
+    <h2 class="vs__title">See you on the mat.</h2>
+    <p class="vs__address"><img src="assets/visit/icon-pin.svg?v=2" alt="" width="16" height="16">Treasury Tower · District 8, SCBD</p>
+  </div>
+  <div class="vs__panel vs__panel--routes">
+    <p class="vs__small">Getting here</p>
+    <div class="vs__seg" role="group" aria-label="Show the route" data-vs-seg>
+      <span class="vs__seg-ind" aria-hidden="true" data-vs-seg-ind></span>
+      <button class="vs__chip is-active" type="button" aria-pressed="true" data-vs-chip="mrt"><img src="assets/visit/line-mrt.svg?v=2" alt="" width="18" height="3">By MRT</button>
+      <button class="vs__chip" type="button" aria-pressed="false" data-vs-chip="car"><img src="assets/visit/line-car.svg?v=2" alt="" width="18" height="3">By car</button>
+    </div>
+    <div class="vs__how" aria-live="polite">
+      <p class="vs__how-line is-on" data-vs-how="mrt"><span class="vs__how-dot vs__how-dot--mrt" aria-hidden="true"></span>From MRT Istora Mandiri · ≈ 11 min walk</p>
+      <p class="vs__how-line" data-vs-how="car"><span class="vs__how-dot vs__how-dot--car" aria-hidden="true"></span>By car via Jl. Senopati · ASHTA District 8</p>
+    </div>
+  </div>
+  <a class="cta cta--glaze vs__open m-vs__open" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">
+    <span class="cta__sheen" aria-hidden="true"></span>
+    <span class="cta__inner vs__open-inner">
+      <span class="cta__label"><span class="roll" data-text="Open in Maps">Open in Maps</span></span>
+      <span class="vs__open-arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
+    </span>
+  </a>
+  <div class="m-vs__window" data-vs-window aria-label="Map — drag to look around">
+    <div class="m-vs__size">
+      <div class="vs__map m-vs__map" data-vs-map>
+      <!-- the ground: photo + routes + street names (moves a little with the mouse, with the marks) -->
+      <div class="vs__layer vs__ground" data-vs-layer>
+        <img loading="lazy" decoding="async" class="vs__base" src="assets/visit/satellite.webp?v=1207b" alt="" aria-hidden="true" decoding="async">
+        <svg class="vs__svg" viewBox="0 0 1392 852" width="1392" height="852" aria-hidden="true">
+          <defs>
+            <path id="vs-p-mrt" d="M918.0 153.5 L906.9 168.5 L860.7 198.9 L845.8 207.9 L848.0 211.1 L839.2 216.6 L828.7 226.4 L821.9 230.6 L812.0 236.8 L780.7 255.8 L777.3 258.1 L763.0 267.5 L743.8 280.2 L737.1 285.0 L723.1 295.1 L720.7 294.8 L712.6 300.8 L709.9 302.9 L688.7 319.2 L670.2 334.6 L664.2 339.0 L657.4 344.3 L654.1 346.9 L654.9 349.8 L656.5 352.2 L694.2 399.5 L698.8 405.6 L709.8 419.9 L714.8 426.3 L718.0 430.5 L724.7 438.9 L730.4 451.8 L736.0 469.8 L736.9 475.0 L739.2 478.3 L742.8 480.4 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0"/>
+            <path id="vs-p-car" d="M845.1 776.3 L852.2 778.8 L875.9 789.3 L882.6 792.3 L953.9 823.6 L971.5 832.7 L984.2 827.9 L988.4 825.4 L991.6 822.3 L993.4 817.3 L998.8 797.1 L999.2 786.5 L997.9 753.4 L996.2 744.4 L992.6 728.8 L990.0 721.3 L978.4 702.2 L967.8 684.3 L956.0 665.6 L950.4 655.3 L945.9 645.0 L943.0 635.2 L940.8 627.9 L938.5 613.3 L930.4 606.5 L925.2 605.0 L876.6 604.1 L870.4 603.0 L862.2 597.2 L858.3 590.5 L857.2 582.9 L857.7 574.8 L860.4 555.2 L861.9 548.5 L864.4 537.0 L865.7 528.7 L865.3 522.2 L860.2 515.1 L848.2 515.6 L834.0 515.2 L822.5 513.1 L797.4 504.6 L793.6 503.1 L775.1 493.5 L770.8 491.5 L752.3 484.0 L744.6 480.9 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0"/>
+            <mask id="vs-m-mrt" maskUnits="userSpaceOnUse" x="0" y="0" width="1392" height="852">
+              <path d="M918.0 153.5 L906.9 168.5 L860.7 198.9 L845.8 207.9 L848.0 211.1 L839.2 216.6 L828.7 226.4 L821.9 230.6 L812.0 236.8 L780.7 255.8 L777.3 258.1 L763.0 267.5 L743.8 280.2 L737.1 285.0 L723.1 295.1 L720.7 294.8 L712.6 300.8 L709.9 302.9 L688.7 319.2 L670.2 334.6 L664.2 339.0 L657.4 344.3 L654.1 346.9 L654.9 349.8 L656.5 352.2 L694.2 399.5 L698.8 405.6 L709.8 419.9 L714.8 426.3 L718.0 430.5 L724.7 438.9 L730.4 451.8 L736.0 469.8 L736.9 475.0 L739.2 478.3 L742.8 480.4 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" data-vs-draw="mrt"/>
+            </mask>
+            <mask id="vs-m-car" maskUnits="userSpaceOnUse" x="0" y="0" width="1392" height="852">
+              <path d="M845.1 776.3 L852.2 778.8 L875.9 789.3 L882.6 792.3 L953.9 823.6 L971.5 832.7 L984.2 827.9 L988.4 825.4 L991.6 822.3 L993.4 817.3 L998.8 797.1 L999.2 786.5 L997.9 753.4 L996.2 744.4 L992.6 728.8 L990.0 721.3 L978.4 702.2 L967.8 684.3 L956.0 665.6 L950.4 655.3 L945.9 645.0 L943.0 635.2 L940.8 627.9 L938.5 613.3 L930.4 606.5 L925.2 605.0 L876.6 604.1 L870.4 603.0 L862.2 597.2 L858.3 590.5 L857.2 582.9 L857.7 574.8 L860.4 555.2 L861.9 548.5 L864.4 537.0 L865.7 528.7 L865.3 522.2 L860.2 515.1 L848.2 515.6 L834.0 515.2 L822.5 513.1 L797.4 504.6 L793.6 503.1 L775.1 493.5 L770.8 491.5 L752.3 484.0 L744.6 480.9 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" data-vs-draw="car"/>
+            </mask>
+          </defs>
+          <!-- each route: a soft shadow, a cream casing (reads on dark roofs), then the line -->
+          <g class="vs__route" mask="url(#vs-m-car)" data-vs-route="car">
+            <use href="#vs-p-car" class="vs__route-shade"/>
+            <use href="#vs-p-car" class="vs__route-casing"/>
+            <path d="M845.1 776.3 L852.2 778.8 L875.9 789.3 L882.6 792.3 L953.9 823.6 L971.5 832.7 L984.2 827.9 L988.4 825.4 L991.6 822.3 L993.4 817.3 L998.8 797.1 L999.2 786.5 L997.9 753.4 L996.2 744.4 L992.6 728.8 L990.0 721.3 L978.4 702.2 L967.8 684.3 L956.0 665.6 L950.4 655.3 L945.9 645.0 L943.0 635.2 L940.8 627.9 L938.5 613.3 L930.4 606.5 L925.2 605.0 L876.6 604.1 L870.4 603.0 L862.2 597.2 L858.3 590.5 L857.2 582.9 L857.7 574.8 L860.4 555.2 L861.9 548.5 L864.4 537.0 L865.7 528.7 L865.3 522.2 L860.2 515.1 L848.2 515.6 L834.0 515.2 L822.5 513.1 L797.4 504.6 L793.6 503.1 L775.1 493.5 L770.8 491.5 L752.3 484.0 L744.6 480.9 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0" class="vs__route-line vs__route-line--car" data-vs-path="car"/>
+          </g>
+          <g class="vs__route is-active" mask="url(#vs-m-mrt)" data-vs-route="mrt">
+            <use href="#vs-p-mrt" class="vs__route-shade"/>
+            <use href="#vs-p-mrt" class="vs__route-casing"/>
+            <path d="M918.0 153.5 L906.9 168.5 L860.7 198.9 L845.8 207.9 L848.0 211.1 L839.2 216.6 L828.7 226.4 L821.9 230.6 L812.0 236.8 L780.7 255.8 L777.3 258.1 L763.0 267.5 L743.8 280.2 L737.1 285.0 L723.1 295.1 L720.7 294.8 L712.6 300.8 L709.9 302.9 L688.7 319.2 L670.2 334.6 L664.2 339.0 L657.4 344.3 L654.1 346.9 L654.9 349.8 L656.5 352.2 L694.2 399.5 L698.8 405.6 L709.8 419.9 L714.8 426.3 L718.0 430.5 L724.7 438.9 L730.4 451.8 L736.0 469.8 L736.9 475.0 L739.2 478.3 L742.8 480.4 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0" class="vs__route-line" data-vs-path="mrt"/>
+          </g>
+          <!-- street names, along their streets -->
+          <text class="vs__street" transform="translate(805 204) rotate(-35.5)">JL. JEND. SUDIRMAN</text>
+          <text class="vs__street" transform="translate(916 823) rotate(23.9)">JL. SENOPATI</text>
+        </svg>
+      </div>
+      <div class="vs__veil" aria-hidden="true"></div>
+
+      <!-- the marks: pins, the label, a traveller on the active route, and each pin's hover card -->
+      <div class="vs__layer vs__marks" data-vs-layer>
+        <span class="vs__traveller" data-vs-traveller aria-hidden="true"></span>
+
+        <div class="vs-pin vs-pin--poised" style="left:704px;top:332px" data-vs-pin="poised">
+          <button class="vs-pin__badge" type="button" aria-label="Poised · Treasury Tower — view photo" data-vs-open="tower" data-cursor-hover>
+            <svg viewBox="36 28 28 28" width="28" height="28" aria-hidden="true"><path d="M59.8933 32.1067L54.9156 39.9622L64 42L54.9156 44.0378L59.8933 51.8933L52.0378 46.9156L50 56L47.9622 46.9156L40.1067 51.8933L45.0844 44.0378L36 42L45.0844 39.9622L40.1067 32.1067L47.9622 37.0844L50 28L52.0378 37.0844L59.8933 32.1067Z" fill="#fff"/></svg>
+          </button>
+          <span class="vs-pin__stem" aria-hidden="true"></span>
+          <span class="vs-pin__dot" aria-hidden="true"><i></i></span>
+        </div>
+        <div class="vs__label" style="left:778px;top:346px" data-vs-label>Poised · Treasury Tower</div>
+
+        <div class="vs-pin vs-pin--sm vs-pin--mrt" style="left:902px;top:88px" data-vs-pin="mrt">
+          <button class="vs-pin__badge" type="button" aria-label="MRT Istora Mandiri — view photo" data-vs-open="mrt" data-cursor-hover>M</button>
+          <span class="vs-pin__stem" aria-hidden="true"></span>
+          <span class="vs-pin__dot" aria-hidden="true"></span>
+        </div>
+
+        <div class="vs-pin vs-pin--sm vs-pin--car" style="left:829px;top:710px" data-vs-pin="car">
+          <button class="vs-pin__badge" type="button" aria-label="ASHTA District 8 — view photo and the car route" data-vs-open="ashta" data-vs-route-btn="car" data-cursor-hover><img loading="lazy" decoding="async" src="assets/visit/icon-car.svg" alt="" width="16" height="16"></button>
+          <span class="vs-pin__stem" aria-hidden="true"></span>
+          <span class="vs-pin__dot" aria-hidden="true"></span>
+        </div>
+
+        <!-- hover cards (Figma "Visit · Pin hover states" 1351:5051), each beside its pin, clear of the routes' ends -->
+        <div class="vs-card" style="left:946px;top:12px" data-vs-card="mrt">
+          <div class="vs-card__photo"><img src="assets/visit/mrt-hover.webp?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__text"><p class="vs-card__title">MRT Istora Mandiri</p><p class="vs-card__sub">Start here · ≈ 11 min walk</p></div>
+        </div>
+        <div class="vs-card" style="left:790px;top:120px" data-vs-card="poised">
+          <div class="vs-card__photo"><img src="assets/visit/tower-hover.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__text"><p class="vs-card__title">Poised · Treasury Tower</p><p class="vs-card__sub">Your studio is here</p></div>
+        </div>
+        <div class="vs-card" style="left:584px;top:600px" data-vs-card="car">
+          <div class="vs-card__photo"><img src="assets/visit/ashta-hover.webp?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__text"><p class="vs-card__title">ASHTA District 8</p><p class="vs-card__sub">By car via Jl. Senopati</p></div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <p class="m-vs__credit">Imagery © Esri, Maxar, Earthstar Geographics</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ M11 · FOOTER ============ -->
+<footer class="m-ft" id="footer" data-tone="dark" aria-label="Footer">
+  <div class="m-ft__slab">
+    <span class="m-ft__glow" aria-hidden="true"></span>
+    <p class="m-ft__label">Poised Jakarta</p>
+    <p class="m-ft__tagline">Movement with <em>intention.</em></p>
+    <div class="m-ft__actions">
+      <a class="cta cta--glaze cta--porcelain m-ft__book" href="#schedule">
+        <span class="cta__sheen" aria-hidden="true"></span>
+        <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
+      </a>
+      <a class="m-ft__link" href="https://wa.me/628138854545" target="_blank" rel="noopener">Chat on WhatsApp <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
+    </div>
+    <span class="m-ft__rule" aria-hidden="true"></span>
+    <div class="m-ft__col">
+      <p class="m-ft__label">Visit</p>
+      <address class="m-ft__text">Treasury Tower, District 8 Lot 28<br>Jl. Tulodong Atas 2 No. 28, SCBD<br>Senayan, Jakarta Selatan</address>
+      <a class="m-ft__link m-ft__link--more" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">Open in Maps <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
+    </div>
+    <div class="m-ft__col">
+      <p class="m-ft__label">Hours</p>
+      <p class="m-ft__text">Opening December 2026</p>
+      <p class="m-ft__text m-ft__text--dim">Opening hours — TBD</p>
+    </div>
+    <div class="m-ft__col">
+      <p class="m-ft__label">Connect</p>
+      <a class="m-ft__row" href="https://wa.me/628138854545" target="_blank" rel="noopener"><span class="m-ft__key">WhatsApp</span>+62 813 8854 545</a>
+      <a class="m-ft__row" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span class="m-ft__key">Instagram</span>@poisedjakarta</a>
+    </div>
+    <span class="m-ft__rule" aria-hidden="true"></span>
+    <div class="m-ft__meta">
+      <span>© 2026 Poised Jakarta</span>
+      <a class="m-ft__link m-ft__link--sm" href="#top" data-m-top>Back to top <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--up" aria-hidden="true"></i></span></a>
+    </div>
+    <p class="m-ft__classes">Barre · Pilates · Yoga · Movements</p>
+    <p class="m-ft__mark" aria-hidden="true">POISED</p>
+  </div>
+</footer>
+
+<!-- ============ M12 · MENU (full screen, frosted glass) ============ -->
+<div class="m-menu" id="m-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-m-menu>
+  <button class="menu-close m-menu__close" type="button" data-m-menu-close>
+    <span class="menu-close__label"><span class="roll" data-text="Close">Close</span></span><span class="menu-close__icon"><img src="assets/menu/close.svg" alt=""></span>
+  </button>
+  <nav class="m-menu__body">
+    <p class="m-menu__group">Menu</p>
+    <a class="m-menu__link" href="#classes" data-m-menu-close><span>01</span>Classes</a>
+    <a class="m-menu__link" href="#schedule" data-m-menu-close><span>02</span>Schedule</a>
+    <a class="m-menu__link" href="#studio" data-m-menu-close><span>03</span>Studio</a>
+    <a class="m-menu__link" href="#footer" data-m-menu-close><span>04</span>Contact</a>
+    <span class="m-menu__rule" aria-hidden="true"></span>
+    <p class="m-menu__group">Social media</p>
+    <a class="m-menu__link" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span>01</span>Instagram</a>
+  </nav>
+  <a class="cta cta--glaze m-menu__cta" href="#schedule" data-m-menu-close>
+    <span class="cta__sheen" aria-hidden="true"></span>
+    <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
+  </a>
+</div>
+
+<script src="vendor/gsap.min.js?v=1207-opt"></script>
+<script src="vendor/ScrollTrigger.min.js?v=1207-opt"></script>
+<script src="schedule.js?v=1207-arrows"></script>
+<script src="m.js?v=4"></script>
+</body>
+</html>

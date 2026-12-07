@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poised — Home</title>
+<script>
+  // phones (< 768px) get the mobile page (m.html, Figma "MOBILE · 390 — Home"); it sends wider screens back here
+  if (matchMedia('(max-width: 767px)').matches) location.replace('m.html' + location.search + location.hash);
+  else matchMedia('(max-width: 767px)').addEventListener('change', e => { if (e.matches) location.replace('m.html' + location.search + location.hash); });
+</script>
 <!--
   Figma: Work-area-iqbal · Frame 13 (1178:1858) = Hero (1168:1322) + Manifesto (1175:1836).
   Stack: HTML + CSS + vanilla JS + GSAP (ScrollTrigger) + Lenis (smooth scroll, driven by the GSAP ticker).
   Both sections are drawn on a fixed 1440px design canvas and scaled to the viewport width (desktop prototype).
-  Fonts (Svetze, Acumin Variable Concept, Geist) must be installed locally, as in Figma.
+  Fonts: Svetze + Acumin Variable Concept ship as web fonts (assets/fonts/, @font-face in style.css); Geist falls back to Acumin.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +24,9 @@
 <link rel="modulepreload" href="hero-leaves.js?v=1207-opt">
 <link rel="modulepreload" href="vendor/three.module.js">
 <link rel="modulepreload" href="vendor/three.core.js">
-<link rel="stylesheet" href="style.css?v=1207-opt">
+<link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1207-arrows">
 </head>
 <body>
 
@@ -32,9 +39,9 @@
   <div class="notice__inner">
     <p class="notice__logo">POISED</p>
     <img class="notice__star" src="assets/marker-active.svg" alt="">
-    <h1 class="notice__title">Versi mobile &amp; tablet<br>sedang kami siapkan.</h1>
-    <p class="notice__body">Untuk sementara, halaman ini baru bisa dilihat di desktop. Silakan buka di laptop atau komputer, atau perlebar jendela browser.</p>
-    <p class="notice__meta">Minimal 1025px · lebar sekarang <span data-vw>—</span>px</p>
+    <h1 class="notice__title">Versi tablet<br>sedang kami siapkan.</h1>
+    <p class="notice__body">Untuk sementara, halaman ini bisa dilihat di ponsel atau desktop. Silakan buka di ponsel, laptop atau komputer, atau ubah lebar jendela browser.</p>
+    <p class="notice__meta">Ponsel &lt; 768px · desktop ≥ 1025px · lebar sekarang <span data-vw>—</span>px</p>
   </div>
 </div>
 
@@ -845,7 +852,7 @@
           <span class="cta__sheen" aria-hidden="true"></span>
           <span class="cta__inner vs__open-inner">
             <span class="cta__label"><span class="roll" data-text="Open in Maps">Open in Maps</span></span>
-            <span class="vs__open-arrow" aria-hidden="true"><span data-g="↗">↗</span></span>
+            <span class="vs__open-arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
           </span>
         </a>
       </div>
@@ -888,7 +895,7 @@
           </a>
           <a class="ft__wa" href="https://wa.me/628138854545" target="_blank" rel="noopener">
             <span class="ft__roll"><span class="roll" data-text="Chat on WhatsApp">Chat on WhatsApp</span></span>
-            <span class="ft__arrow" aria-hidden="true"><span data-g="↗">↗</span></span>
+            <span class="ft__arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
           </a>
         </div>
       </div>
@@ -901,7 +908,7 @@
           <address class="ft__text">Treasury Tower, District 8 Lot 28<br>Jl. Tulodong Atas 2 No. 28, SCBD<br>Senayan, Jakarta Selatan</address>
           <a class="ft__link ft__link--more" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">
             <span class="ft__roll"><span class="roll" data-text="Open in Maps">Open in Maps</span></span>
-            <span class="ft__arrow" aria-hidden="true"><span data-g="↗">↗</span></span>
+            <span class="ft__arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
           </a>
         </div>
         <div class="ft__col ft__col--hours" data-ft-in>
@@ -934,7 +941,7 @@
         <p class="ft__classes">Barre · Pilates · Yoga · Movements</p>
         <a class="ft__top-btn" href="#top" data-ft-top>
           <span class="ft__roll"><span class="roll" data-text="Back to top">Back to top</span></span>
-          <span class="ft__arrow ft__arrow--up" aria-hidden="true"><span data-g="↑">↑</span></span>
+          <span class="ft__arrow ft__arrow--up" aria-hidden="true"><span class="arw arw--up"></span></span>
         </a>
       </div>
 
@@ -1014,7 +1021,7 @@
 <script src="teachers.js?v=1207-opt"></script>
 <script src="teachers-atmo.js?v=1207-opt"></script>
 <script src="studio.js?v=1207-opt"></script>
-<script src="schedule.js?v=1207-opt"></script>
+<script src="schedule.js?v=1207-arrows"></script>
 <script src="pricing.js?v=1207-opt"></script>
 <script src="faq.js?v=1207-opt"></script>
 <script src="you.js?v=1207-opt"></script>

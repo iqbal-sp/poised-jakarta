@@ -107,7 +107,7 @@
   const wa = msg => WA_NUMBER ? `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` : '#';
   const ext = href => href.startsWith('http') ? ' target="_blank" rel="noopener"' : '';
   const roll = t => `<span class="roll" data-text="${esc(t)}">${esc(t)}</span>`;
-  const arrow = '<span class="sched__arrow" aria-hidden="true"><span data-g="→">→</span></span>';
+  const arrow = '<span class="sched__arrow" aria-hidden="true"><span class="arw"></span></span>';   // icon: .arw in style.css
   const book = href => `<a class="cta cta--glaze sched__book" href="${href}" data-cursor="blend"${ext(href)}>
       <span class="cta__sheen" aria-hidden="true"></span>
       <span class="cta__inner"><span class="cta__label">${roll('Book via WhatsApp')}</span></span>
@@ -262,7 +262,8 @@
     }, .5)
     .to(intro.slice(2), { autoAlpha: 1, y: 0, duration: .6 }, .95);
 
-  gsap.matchMedia().add('(min-width: 1025px)', () => {
+  // desktop (index.html) and phones (m.html); the 768–1024px tablet notice hides the section
+  gsap.matchMedia().add('(min-width: 1025px), (max-width: 767px)', () => {
     ScrollTrigger.create({ trigger: sec, start: 'top 70%', once: true, onEnter: () => arrive.play() });
   });
 })();

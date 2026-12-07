@@ -1,4 +1,10 @@
 /* Poised — Home prototype (Hero + Manifesto). Values taken from Figma frame 1178:1858. */
+/* brand fonts, served with the site (not only on machines that have them installed): Svetze (Grezline Studio) and
+   Acumin Variable Concept (Adobe), from the files in ~/Library/Fonts, subset to Latin + punctuation, woff2.
+   Acumin is cut to the axes the site uses: weight 300–700, width 100–115% (slant pinned to 0). */
+@font-face{font-family:"Svetze";src:url(assets/fonts/svetze.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Acumin Variable Concept";src:url(assets/fonts/acumin-variable-concept.woff2) format("woff2");
+  font-weight:300 700;font-stretch:100% 115%;font-style:normal;font-display:swap}
 :root{
   --bg:#FBF5EE;
   --ink:#181716;
@@ -74,6 +80,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* text roll used by Menu + CTA: the label slides up and an identical copy slides in from below */
 .roll{position:relative;display:inline-block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+/* arrow icon (the site's drawn arrow, assets/icons/arrow.svg) in the text colour, instead of arrow glyphs (Acumin has
+   none). On the slide-through arrows the span's ::before is the arrow and its ::after the copy that slides in on hover;
+   each component keeps placing the ::after as before. --ne / --up turn it. */
+.arw::before,.arw::after{content:"";position:absolute;width:100%;height:100%;background:currentColor;
+  -webkit-mask:url(assets/icons/arrow.svg) 50% 50%/var(--arw-w,12px) var(--arw-h,8.6px) no-repeat;
+  mask:url(assets/icons/arrow.svg) 50% 50%/var(--arw-w,12px) var(--arw-h,8.6px) no-repeat}
+.arw::before{left:0;top:0}
+.arw--ne::before,.arw--ne::after{transform:rotate(-45deg)}
+.arw--up::before,.arw--up::after{transform:rotate(-90deg)}
 .roll::after{content:attr(data-text);content:attr(data-text) / "";position:absolute;left:0;top:100%}
 
 /* ---------- Hero · Rotunda linen (Figma 1368:1371) ----------
@@ -580,7 +595,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sched__link-label{display:block;overflow:hidden;line-height:1.2}
 .sched__link:hover .roll,.sched__link:focus-visible .roll{transform:translateY(-100%)}
 .sched__arrow{position:relative;display:block;overflow:hidden;width:14px;font:400 14px/1.2 var(--sans);text-align:center}
-.sched__arrow > span{position:relative;display:block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.sched__arrow > span{position:relative;display:block;height:1.2em;--arw-w:13px;--arw-h:9.3px;transition:transform .55s cubic-bezier(.65,0,.15,1)}
 .sched__arrow > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;top:0;left:-100%;width:100%}
 .sched__link:hover .sched__arrow > span,.sched__link:focus-visible .sched__arrow > span{transform:translateX(100%)}
 .sched__link:focus-visible{outline:1px solid #742128;outline-offset:4px}
