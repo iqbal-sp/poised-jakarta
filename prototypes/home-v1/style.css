@@ -540,10 +540,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* pager: 32 / 24 / 24 × 4, gap 4, centred at y 900. Buttons get a taller hit area than the bar they draw */
 .studio__dots{position:absolute;left:720px;top:890px;translate:-50% 0;display:flex;gap:4px}
 .studio__dot{position:relative;width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;transition:width .5s cubic-bezier(.16,1,.3,1)}
-.studio__dot::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:100px;background:#3E0005;transition:background-color .4s}
+/* on the oxblood paper: inactive dots are translucent blush (the old #3E0005 vanished into the paper), active is white */
+.studio__dot::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:100px;background:rgba(255,227,229,.35);transition:background-color .4s}
 .studio__dot.is-on{width:32px}
 .studio__dot.is-on::before{background:#FFF}
-.studio__dot:hover::before{background:rgba(255,227,229,.55)}
+.studio__dot:hover::before{background:rgba(255,227,229,.7)}
 .studio__dot.is-on:hover::before{background:#FFF}
 .studio__dot:focus-visible{outline:1px solid #FFE3E5;outline-offset:2px;border-radius:2px}
 
@@ -797,7 +798,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- CH10 · YOU — Community wheel (Figma 1453:2079 "Community Wheel B (light)") ----------
    1440 × 900 on warm paper (#F7EDE0), scaled by --s. Scrolls in normally.
    - Two embossed words (Pinyon Script 330) in the paper's own colour, read only through a soft shade below-right and a
-     faint light above-left, at 75% (the user wants it barely there — no hard highlight).
+     faint light above-left, at full opacity (was 75%; the user raised it to 100% on 2026-12-07).
    - Wheel: centre (1560, 450) on the canvas, slices r 330 → 560, 30° each (29.4° drawn, so a thin gap shows).
      A slice is drawn pointing left (the photo reads upright at 9 o'clock) and turned by --k × 30° about the centre.
    - Copy on the left like FAQ: eyebrow, Cormorant quote, "yourself." in Svetze oxblood, the glazed pill. */
@@ -805,14 +806,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .canvas--you{height:900px;background:#F7EDE0;overflow:hidden}
 
 .yw__emboss{position:absolute;margin:0;font:400 330px/normal "Pinyon Script",cursive;color:#F7EDE0;white-space:nowrap;
-  opacity:.75;pointer-events:none;user-select:none;
+  opacity:1;pointer-events:none;user-select:none;
   text-shadow:1px 1.5px 4px rgba(102,69,51,.07),-.75px -1px 2px rgba(255,255,255,.3)}
 .yw__emboss--a{left:40px;top:-150px}
 .yw__emboss--b{left:260px;top:560px}
 
 .yw__ring{position:absolute;border-radius:50%;pointer-events:none}
-.yw__ring--orbit{left:960px;top:-150px;width:1200px;height:1200px;border:1px solid rgba(42,32,35,.12)}
-.yw__ring--hub{left:1254px;top:144px;width:612px;height:612px;border:1px solid rgba(42,32,35,.1)}
+/* Figma "Orbit line" / "Hub line": 0.8px #E5CDAE circles */
+.yw__ring--orbit{left:960px;top:-150px;width:1200px;height:1200px;border:.8px solid #E5CDAE}
+.yw__ring--hub{left:1254px;top:144px;width:612px;height:612px;border:.8px solid #E5CDAE}
 
 .yw__spin{position:absolute;left:1000px;top:-110px;width:1120px;height:1120px;will-change:transform}
 .yw__wheel{position:absolute;inset:0;list-style:none;will-change:transform}

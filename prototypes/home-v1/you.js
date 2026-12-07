@@ -70,7 +70,7 @@
     if (lines.length) gsap.set(lines, { yPercent: 105 });
 
     const arrive = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
-      .to(emboss, { autoAlpha: .75, duration: 2.6, ease: 'sine.out', stagger: .4 }, 0)   // .75 = its resting opacity (CSS)
+      .to(emboss, { autoAlpha: 1, duration: 2.6, ease: 'sine.out', stagger: .4 }, 0)   // 1 = its resting opacity (CSS)
       .to(spin, { rotation: 0, duration: 2.4, ease: 'expo.out' }, 0)
       .to(order, { autoAlpha: 1, duration: 1.1, ease: 'sine.out', stagger: .07 }, .05)
       .to(ins[0], { autoAlpha: 1, y: 0, duration: .8 }, .2);

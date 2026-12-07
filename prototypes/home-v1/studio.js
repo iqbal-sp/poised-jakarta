@@ -12,7 +12,8 @@
    - arriving: the paper settles in, the title lines rise out of their masks, the copy follows; the strip slides in and
      lands on its tilt, the clip snaps on, the dots appear.
    - strip: shows four prints; the dots slide it one print at a time (auto every 5 s, paused while the cursor is on the
-     strip or the dots). The photos are shown clean; hovering one eases it in a touch (CSS). */
+     strip or the dots). Clicking the strip pages it too: right half → next, left half ← previous (the cursor shows
+     the arrow). The photos are shown clean; hovering one eases it in a touch (CSS). */
 (() => {
   const sec = document.querySelector('.sec--studio');
   if (!sec || typeof gsap === 'undefined') return;
@@ -53,6 +54,21 @@
     el.addEventListener('pointerenter', () => { hold = true; });
     el.addEventListener('pointerleave', () => { hold = false; });
   });
+  // the strip itself pages too: on its right half the cursor shows → and a click slides to the next prints,
+  // on its left half ← and the previous ones (wrapping round, like the dots)
+  const N = dots.length;
+  let side = 1;
+  const sideOf = e => { const r = board.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? -1 : 1; };
+  const aim = e => {
+    const s = sideOf(e);
+    if (s === side) return;
+    side = s;
+    board.setAttribute('data-cursor', s < 0 ? 'arrow-left' : 'arrow-right');
+    document.dispatchEvent(new Event('cursor:refresh'));
+  };
+  board.addEventListener('pointerenter', aim);
+  board.addEventListener('pointermove', aim);
+  board.addEventListener('click', e => { aim(e); show((page + side + N) % N); if (running) { stop(); start(); } });
   if (REDUCED) return;
 
   /* ---------------- curtain + breeze ---------------- */
