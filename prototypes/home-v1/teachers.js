@@ -35,12 +35,14 @@
     ['Stephanie', 'Yoga After Hours · Sunday Vinyasa Flow'],
     ['Nadiah', 'Toning by Poised'],
     ['Uul', 'Raks Sharki'],
+    ['Karina', 'Mat Pilates · Reformer Pilates'],   // added 2026-12-07 (classes from the user)
   ];
-  // real photos (Figma cards 1232:2776 …), cropped to the Figma framing with the card's soft-light tone baked in;
-  // teachers without a photo yet keep the placeholder
-  const PHOTOS = { Miyane: 'miyane', Natalia: 'natalia', Stephanie: 'stephanie' };
+  // real photos from the studio (2026-12-07), 440×584 (2× the active card), cropped to the arch — ungraded (the user
+  // preferred the original colours). A teacher without a photo falls back to the placeholder.
+  const PHOTOS = { Windy: 'windy', Miyane: 'miyane', Natalia: 'natalia', Tari: 'tari', Nu: 'nu',
+    Anne: 'anne', Stephanie: 'stephanie', Nadiah: 'nadiah', Uul: 'uul', Karina: 'karina' };
   const PLACEHOLDER = 'assets/teachers/teacher-placeholder-toned.jpg';
-  const photoOf = name => PHOTOS[name] ? `assets/teachers/${PHOTOS[name]}.jpg?v=1` : PLACEHOLDER;
+  const photoOf = name => PHOTOS[name] ? `assets/teachers/${PHOTOS[name]}.jpg?v=4` : PLACEHOLDER;
   const N = TEACHERS.length;
 
   /* ---------------- geometry (design px) ---------------- */
@@ -56,7 +58,7 @@
   const OPA = [1, .92, .78, .6, .42, 0];
   const RING_TURN = .35, OUTER_TURN = .18;   // the orbits turn slower than the cards → depth
 
-  const wrap = o => (((o + N / 2) % N) + N) % N - N / 2;   // any offset → [-5, 5)
+  const wrap = o => (((o + N / 2) % N) + N) % N - N / 2;   // any offset → [-N/2, N/2)
   const mod = i => ((i % N) + N) % N;
   const opaAt = a => (a >= 5 ? 0 : OPA[Math.floor(a)] + (OPA[Math.floor(a) + 1] - OPA[Math.floor(a)]) * (a % 1));
   const easeOut = t => 1 - (1 - t) * (1 - t);
@@ -74,12 +76,14 @@
   const lines = [...sec.querySelectorAll('[data-ch5-line]')];
   const info = [...$('[data-ch5-info]').children];
   const controls = [...$('[data-ch5-controls]').children];
+  const totalEl = sec.querySelector('.ch5__total');
+  if (totalEl) totalEl.textContent = `/ ${N}`;   // follows the list
 
   const cards = TEACHERS.map(([name, classes], i) => {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'ch5__card';
-    el.setAttribute('aria-label', `${name} — ${classes}`);
+    el.setAttribute('aria-label', classes ? `${name} — ${classes}` : name);
     el.innerHTML = `<img src="${photoOf(name)}" alt="" draggable="false" decoding="async"><span class="ch5__veil" aria-hidden="true"></span><span class="ch5__tone" aria-hidden="true"></span>`;
     const tag = document.createElement('span');
     tag.className = 'ch5__tag';

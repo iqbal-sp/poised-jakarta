@@ -15,7 +15,7 @@
 <!-- Cormorant Garamond (Schedule heading) + Figtree (small labels / CTAs) aren't local fonts → Google Fonts -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
-<link rel="stylesheet" href="style.css?v=1207-arrows2">
+<link rel="stylesheet" href="style.css?v=1207-faq1">
 </head>
 <body>
 
@@ -34,6 +34,20 @@
   </div>
 </div>
 
+<!-- ============ HEADER (sticky) ============
+     Fixed to the top-right over every section, text only (Figma 1174:1406). Over the dark sections
+     (data-nav-tone="dark") the text turns light; main.js toggles .is-light. -->
+<header class="header">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-open>
+    <span class="menu__label"><span class="roll" data-text="Menu">Menu</span></span>
+    <!-- Figma 1174:1406: two dot pairs (3.5px dots) crossed in a 20px frame -->
+    <span class="menu__icon" aria-hidden="true">
+      <img class="menu__dots menu__dots--v" src="assets/menu-dots-v.svg" alt="" width="3.5" height="17">
+      <img class="menu__dots menu__dots--h" src="assets/menu-dots-h.svg" alt="" width="16.6108" height="3.5">
+    </span>
+  </button>
+</header>
+
 <!-- ============ HERO ============ -->
 <!-- Hero = exactly one screen. Figma: "Hero · Rotunda linen — B" (1368:1371).
      · museum layer (full screen, real px): the rotunda + linen banners + maple shadow, drawn by hero-museum.js (three.js).
@@ -48,16 +62,6 @@
   </div>
 
   <div class="canvas canvas--hero">
-    <header class="header">
-      <button class="menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-open>
-        <span class="menu__label"><span class="roll" data-text="Menu">Menu</span></span>
-        <!-- Figma 1174:1406: two dot pairs (3.5px dots) crossed in a 20px frame -->
-        <span class="menu__icon" aria-hidden="true">
-          <img class="menu__dots menu__dots--v" src="assets/menu-dots-v.svg" alt="" width="3.5" height="17">
-          <img class="menu__dots menu__dots--h" src="assets/menu-dots-h.svg" alt="" width="16.6108" height="3.5">
-        </span>
-      </button>
-    </header>
 
     <div class="stage stage--front">
       <!-- title stands on the dais (Figma Frame 62: 392 wide, gap 12) -->
@@ -141,7 +145,7 @@
      almost still and eases into the scroll until both rise together (classes.js).
      Depth: the three circles + two stars from Figma, split into layers that sit at different depths (dolly-in on
      arrival, pan between classes, mouse parallax). Slider, cards and copy are built in classes.js. -->
-<section class="sec sec--cls" id="classes" aria-label="Classes" aria-roledescription="carousel" data-scroll-weight=".35" tabindex="-1" data-cursor="chevron-right">
+<section class="sec sec--cls" data-nav-tone="dark" id="classes" aria-label="Classes" aria-roledescription="carousel" data-scroll-weight=".35" tabindex="-1" data-cursor="chevron-right">
   <!-- holds back (moves slower than the page) while Teachers rises over it (classes.js) -->
   <div class="cls__hold" data-cls-hold>
   <div class="cls__shift" data-cls-shift>
@@ -197,10 +201,10 @@
 <!-- ============ CH5 · INSPIRING TEACHERS (arc carousel) ============
      Figma: "Teachers — B · Rose (blurred bg)" (1355:1652), 1440×960, fitted to one screen like the hero. Kept simple:
      the atmosphere background (#61070F + a red haze, live in WebGL), the orbits and their stars, the arc of cards.
-     Scrolls in normally after Classes (no overlap). The ten teachers sit on one big circle (the card track):
+     Scrolls in normally after Classes (no overlap). The teachers (11) sit on one big circle (the card track):
      the active one stands upright in the halo at the top, the rest lean away and fade along the arc.
      Arrows / a card / drag / ← → keys turn the wheel. Cards and copy are built in teachers.js. -->
-<section class="sec sec--ch5" id="teachers" aria-label="Teachers">
+<section class="sec sec--ch5" data-nav-tone="dark" id="teachers" aria-label="Teachers">
   <div class="canvas canvas--ch5">
     <!-- the atmosphere haze, live: flows slowly on its own, the cursor sweeps it and warms it (teachers-atmo.js);
          the baked image under it (.canvas--ch5 background) is the fallback -->
@@ -245,7 +249,7 @@
       <div class="ch5__controls" data-ch5-controls>
         <p class="ch5__count" aria-hidden="true">
           <span class="ch5__current"><span data-ch5-current>01</span></span>
-          <span class="ch5__total">/ 10</span>
+          <span class="ch5__total">/ 11</span>
         </p>
         <button class="ch5__arrow ch5__arrow--prev" type="button" aria-label="Previous teacher" data-ch5-prev>
           <!-- a drawn arrow (two copies: on hover the first slides out and the second slides in) -->
@@ -373,7 +377,7 @@
      Arrival: the middle ticket appears first, then the other two are dealt out from under it like poker cards and
      spread to the left and right (pricing.js). Switching tab gathers them back under the middle one and deals the
      other set. Prices / validity are DUMMY (as in Figma) until the studio's packages arrive. -->
-<section class="sec sec--pricing" id="pricing" aria-label="Pricing">
+<section class="sec sec--pricing" data-nav-tone="dark" id="pricing" aria-label="Pricing">
   <div class="canvas canvas--pricing">
     <!-- sunlight through the palms: a warm patch on the ground with the leaves cut out (under the tickets);
          the same leaves fall on the tickets as a soft espresso shadow (leaf--pr-shade, over them). Both move as one. -->
@@ -472,7 +476,7 @@
   </div>
 </section>
 
-<!-- ============ Ch9 · FAQ — Before your first class (Figma 1316:1278) ============
+<!-- ============ Ch9 · FAQ — Before your first class (Figma 1355:1818, white) ============
      Rises over Pricing (which drifts up at half speed behind it). Answers 2–7 are from the client docs; the cancellation
      policy isn't in them yet → "Details coming soon." (TBD) -->
 <section class="sec sec--faq" id="faq" aria-label="Before your first class">
@@ -489,22 +493,24 @@
         </div>
       </div>
 
-      <!-- Postcard · Still curious (rotated 4°, stamp −3°) -->
+      <!-- Postcard · Still curious (Figma 1355:1818): an oxblood glazed card, rotated 4°, white WhatsApp pill -->
       <div class="faq__slot">
         <div class="faq__card" data-fq-card>
-          <div class="faq__paper" aria-hidden="true"><img src="assets/faq/postcard-paper.jpg" alt=""></div>
-          <div class="faq__card-copy">
-            <p class="faq__card-title">Still curious?</p>
-            <p class="faq__card-sub">Chat with us on WhatsApp.</p>
+          <div class="faq__paper" aria-hidden="true"><img src="assets/faq/postcard-oxblood.jpg?v=1" alt=""></div>
+          <div class="faq__card-body">
+            <div class="faq__card-copy">
+              <p class="faq__card-title">Still curious?</p>
+              <p class="faq__card-sub">Chat with us on WhatsApp.</p>
+            </div>
+            <a class="cta cta--wa" href="#" data-magnetic data-cursor="blend" data-fq-wa>
+              <span class="cta__inner" data-magnetic-inner>
+                <span class="cta__label"><span class="roll" data-text="Chat on WhatsApp">Chat on WhatsApp</span></span>
+                <!-- the Figma arrow (24px frame), two copies: on hover the first slides out and the second slides in -->
+                <span class="faq__wa-arrow" aria-hidden="true"><span><img src="assets/faq/wa-arrow.svg" alt="" width="15.5522" height="11.1128"><img src="assets/faq/wa-arrow.svg" alt="" width="15.5522" height="11.1128"></span></span>
+              </span>
+            </a>
           </div>
-          <a class="cta cta--solid cta--wa" href="#" data-magnetic data-cursor="blend" data-fq-wa>
-            <span class="cta__fill" aria-hidden="true"></span>
-            <span class="cta__inner" data-magnetic-inner>
-              <span class="cta__label"><span class="roll" data-text="Chat on WhatsApp">Chat on WhatsApp</span></span>
-              <span class="faq__wa-arrow" aria-hidden="true"><span data-g="→">→</span></span>
-            </span>
-          </a>
-          <div class="faq__stamp" data-fq-stamp aria-hidden="true"><img src="assets/faq/stamp@3x.png" alt=""></div>
+          <span class="faq__glaze" aria-hidden="true"></span>
         </div>
       </div>
     </div>
@@ -770,11 +776,8 @@
           <ul class="menu-nav">
           <li><a class="menu-link" href="#classes" data-menu-item><span class="menu-link__num">01</span><span class="menu-link__label"><span class="roll" data-text="Classes">Classes</span></span></a></li>
           <li><a class="menu-link" href="#schedule" data-menu-item><span class="menu-link__num">02</span><span class="menu-link__label"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
-          <li><a class="menu-link" href="#teachers" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Teachers">Teachers</span></span></a></li>
-          <li><a class="menu-link" href="#studio" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="Studio">Studio</span></span></a></li>
-          <li><a class="menu-link" href="#pricing" data-menu-item><span class="menu-link__num">05</span><span class="menu-link__label"><span class="roll" data-text="Pricing">Pricing</span></span></a></li>
-          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">06</span><span class="menu-link__label"><span class="roll" data-text="FAQ">FAQ</span></span></a></li>
-          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">07</span><span class="menu-link__label"><span class="roll" data-text="Contact">Contact</span></span></a></li>
+          <li><a class="menu-link" href="#studio" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Studio">Studio</span></span></a></li>
+          <li><a class="menu-link" href="#" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="Contact">Contact</span></span></a></li>
           </ul>
         </div>
         <img class="menu-divider" src="assets/menu/divider.svg" alt="" aria-hidden="true" data-menu-item>
@@ -806,17 +809,17 @@
 <script src="vendor/SplitText.min.js?v=3.15.1"></script>
 <script src="vendor/lenis.min.js?v=1.3.29"></script>
 <script src="cursor.js?v=1206d"></script>
-<script src="main.js?v=1207p"></script>
+<script src="main.js?v=1207-nav6"></script>
 <script src="sand.js?v=1203e"></script>
 <script src="classes.js?v=1206u"></script>
 <script src="classes-mesh.js?v=1206d"></script>
 <script src="classes-ink.js?v=1206o"></script>
-<script src="teachers.js?v=1206r"></script>
+<script src="teachers.js?v=1207-photos5"></script>
 <script src="teachers-atmo.js?v=1207e"></script>
 <script src="studio.js?v=1207b"></script>
 <script src="schedule.js?v=1206za"></script>
 <script src="pricing.js?v=1207r"></script>
-<script src="faq.js?v=1203e"></script>
+<script src="faq.js?v=1207-faq1"></script>
 <script src="you.js?v=1203e"></script>
 <script src="visit.js?v=1203e"></script>
 <script type="module" src="hero-museum.js?v=1205s"></script>

@@ -88,8 +88,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sec--hero.is-dragging,.sec--hero.is-dragging *{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .canvas--hero{background:transparent;pointer-events:none}
 
-.canvas--hero .header{pointer-events:none}
-.canvas--hero .header > *{pointer-events:auto}
 /* title stands on the dais: Figma Frame 62 (524,434) · 392 wide · gap 12 */
 .hm-title{position:absolute;left:524px;top:434px;width:392px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
 .hm-title__city{font:400 24px/30px var(--serif);color:#340912;text-align:left;white-space:nowrap}
@@ -131,9 +129,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cta.cta--glaze .cta__inner{position:relative;z-index:1}
 
 /* ---------- Menu (Figma 1174:1406) ---------- */
-.header{position:absolute;left:0;top:0;width:100%;padding:40px 80px 0;display:flex;justify-content:flex-end}
-.menu{height:24px;display:flex;align-items:center;gap:12px;padding-left:24px;border-left:.5px solid var(--ink-2);
+/* sticky: fixed top-right over every section, drawn in hero design px (scaled by --hs from the top-right corner,
+   so on the hero it sits exactly where Figma has it). Text only, no divider line before "Menu". */
+.header{position:fixed;top:0;right:0;z-index:40;padding:40px 80px 0;display:flex;justify-content:flex-end;
+  transform:scale(var(--hs,1));transform-origin:100% 0;pointer-events:none}
+.header > *{pointer-events:auto}
+.header > *{pointer-events:auto}
+.menu{position:relative;height:24px;display:flex;align-items:center;gap:12px;
   font:400 14px/normal var(--sans);font-stretch:115%;color:var(--ink-2)}
+/* over dark sections (Classes, Teachers, Pricing) the text turns blush and the dots white; main.js sets .is-light
+   from the section under the button (data-nav-tone="dark"). */
+.menu,.menu:focus-visible{transition:color .5s ease,outline-color .5s ease}
+.menu__dots{transition:filter .5s ease}
+.header.is-light .menu{color:#FDEEF2}
+.header.is-light .menu__dots{filter:brightness(0) invert(1)}
+.header.is-light .menu:focus-visible{outline-color:#FDEEF2}
 .menu__label{display:block;overflow:hidden;line-height:1.2}
 .menu__icon{position:relative;width:20px;height:20px;transition:transform .8s cubic-bezier(.16,1,.3,1)}   /* expo-out: calm, no overshoot */
 .menu__dots{position:absolute;left:50%;top:50%;max-width:none}
@@ -192,15 +202,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   background:radial-gradient(closest-side,rgba(255,255,255,.95) 0%,rgba(255,255,255,.5) 35%,rgba(255,255,255,.15) 65%,rgba(255,255,255,0) 100%)}
 
 /* ---------- Menu panel (Figma 1220:2259) ----------
-   Fixed card, 40px from the top and 40px from the right (scaled with the hero), over the Menu button. 417×735 design px, scaled by --ms (main.js) so it always fits the screen. */
+   Fixed card, 40px from the top and 40px from the right (scaled with the hero), over the Menu button. 417 design px
+   wide; its height hugs the content (measured on open by main.js → --mh), scaled by --ms so it always fits the screen. */
 .menu-panel{position:fixed;inset:0;z-index:50}
 .menu-panel[hidden]{display:none}
 .menu-panel__scrim{position:absolute;inset:0}
 .menu-panel__card{position:absolute;top:calc(40px * var(--hs,1));right:calc(40px * var(--hs,1));
-  width:calc(417px * var(--ms,1));height:calc(735px * var(--ms,1));overflow:hidden;will-change:clip-path}
-.menu-panel__inner{position:absolute;left:0;top:0;width:417px;height:735px;transform:scale(var(--ms,1));transform-origin:0 0}
-.menu-panel__bg{position:absolute;inset:0;will-change:transform;background:#A77482 url(assets/menu/panel-bg.jpg) 0 0/100% 100% no-repeat}
-.menu-panel__frost{position:absolute;inset:0;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  width:calc(417px * var(--ms,1));height:calc(var(--mh,735px) * var(--ms,1));overflow:hidden;will-change:clip-path}
+.menu-panel__inner{position:absolute;left:0;top:0;width:417px;transform:scale(var(--ms,1));transform-origin:0 0}
+/* frosted glass over a 30px background blur. Whatever is behind can be anything (a white ticket next to espresso,
+   a dark banner on the cream hero), so the backdrop is first flattened — contrast pulled down and lifted towards
+   white — and then veiled in white. The panel then always reads as light glass and the ink text stays legible;
+   the colours behind still glow through softly. The blur sits on the card itself: its clip-path makes it the
+   backdrop root for its children, so a child's backdrop-filter would only see the (empty) card. */
+.menu-panel__card{background:rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(30px) contrast(.55) brightness(1.35) saturate(1.1);
+  backdrop-filter:blur(30px) contrast(.55) brightness(1.35) saturate(1.1)}
+.menu-panel__bg,.menu-panel__frost{display:none}
 .menu-close{position:absolute;left:32px;top:32px;display:flex;align-items:center;gap:12px;padding:8px 16px;border:.5px solid #1A1A1A;
   border-radius:100px;font:400 14px/1 var(--sans);font-stretch:115%;color:#1A1A1A;transition:background-color .4s ease}
 .menu-close__icon{width:20px;height:20px;display:grid;place-items:center;transition:transform .6s cubic-bezier(.16,1,.3,1)}
@@ -209,7 +227,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .menu-close:hover .roll,.menu-close:focus-visible .roll{transform:translateY(-100%)}
 .menu-close:hover .menu-close__icon,.menu-close:focus-visible .menu-close__icon{transform:rotate(90deg)}
 .menu-close:focus-visible{outline:1px solid #1A1A1A;outline-offset:4px}
-.menu-panel__body{position:absolute;left:32px;top:105px;width:353px;display:flex;flex-direction:column;gap:32px}
+.menu-panel__body{position:relative;margin:105px 32px 0;padding-bottom:40px;width:353px;display:flex;flex-direction:column;gap:32px}
 .menu-group{display:flex;flex-direction:column;gap:12px;color:#564330}
 .menu-group__title{font:400 16px/1.25 var(--serif)}
 .menu-nav{list-style:none;display:flex;flex-direction:column;gap:20px}
@@ -701,12 +719,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .leaf--pr-light{opacity:.45;z-index:0}
 .leaf--pr-shade{opacity:.55;z-index:6}
 
-/* ---------- CH9 · FAQ — Before your first class (Figma 1316:1278) ----------
-   1440 wide, auto height (faq.js sets --fq-h from the content as answers open/close), scaled to the viewport width (--s).
-   It rises over Pricing: a soft shadow along its top edge reads as one sheet sliding over the other. */
-.sec--faq{height:calc(var(--fq-h,1028.5px) * var(--s));background:#FDF8FA;z-index:6;overflow:visible;
+/* ---------- CH9 · FAQ — Before your first class (Figma 1355:1818) ----------
+   1440 wide on white, auto height (faq.js sets --fq-h from the content as answers open/close), scaled to the viewport
+   width (--s). It rises over Pricing: a soft shadow along its top edge reads as one sheet sliding over the other. */
+.sec--faq{height:calc(var(--fq-h,1028.5px) * var(--s));background:#FFFFFF;z-index:6;overflow:visible;
   box-shadow:0 -28px 60px -28px rgba(107,61,66,.16)}
-.canvas--faq{display:flex;align-items:flex-start;gap:112px;padding:120px;background:#FDF8FA}
+.canvas--faq{display:flex;align-items:flex-start;gap:112px;padding:120px;background:#FFFFFF}
 .canvas--pricing{will-change:transform}   /* drifts down while FAQ covers it (faq.js) */
 
 .faq__left{width:400px;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:60px}
@@ -718,30 +736,33 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .faq__line > span{display:inline-block;will-change:transform}
 .faq__sub{font:300 17px/1.5 var(--sans);color:#5E4E50}
 
-/* the postcard: 340 wide, rotated 4° inside its 351×194 box (as in Figma) */
-.faq__slot{position:relative;width:351.1px;height:194.3px;margin-left:11.93px;display:flex;align-items:center;justify-content:center}
-.faq__card{position:relative;flex:none;width:340px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:30px;
-  border-radius:3px;box-shadow:0 2px 4px rgba(107,61,66,.08);will-change:transform;
+/* the postcard: 340 wide, rotated 4° inside its 351.6×201.3 box (as in Figma). Oxblood under a glaze texture,
+   12px corners, a soft drop shadow and an inner light/shade like the glazed CTAs. */
+.faq__slot{position:relative;width:351.588px;height:201.284px;display:flex;align-items:center;justify-content:center}
+.faq__card{position:relative;flex:none;width:340px;display:flex;flex-direction:column;align-items:flex-start;padding:30px;
+  border-radius:12px;background:#61070F;
+  box-shadow:0 10px 18px rgba(59,41,28,.18),0 2px 4px rgba(107,61,66,.08);will-change:transform;
   transition:box-shadow .6s cubic-bezier(.16,1,.3,1)}
-.faq__card:hover{box-shadow:0 22px 36px -6px rgba(107,61,66,.16),0 2px 4px rgba(107,61,66,.06)}
-.faq__paper{position:absolute;inset:0;border-radius:3px;overflow:hidden;pointer-events:none}
+.faq__card:hover{box-shadow:0 24px 38px -6px rgba(59,41,28,.24),0 2px 4px rgba(107,61,66,.08)}
+.faq__paper{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .faq__paper img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.faq__paper::after{content:"";position:absolute;inset:0;background:rgba(255,247,247,.55)}
-.faq__card-copy{position:relative;display:flex;flex-direction:column;white-space:nowrap}
-.faq__card-title{font:400 28px/normal var(--serif);color:#2A2023}
-.faq__card-sub{font:400 15px/1.5 "Figtree",var(--sans);color:#5E4E50}
-.cta--wa{position:relative;padding:12px 22px;font:600 14px/normal "Figtree",var(--sans);font-stretch:normal}
+.faq__glaze{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 3px 4px rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.3)}
+.faq__card-body{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.faq__card-copy{display:flex;flex-direction:column;white-space:nowrap;color:#fff}
+.faq__card-title{font:400 28px/normal var(--serif)}
+.faq__card-sub{font:400 15px/1.5 var(--sans)}
+/* white pill (Figma "Button · Chat on WhatsApp"): label rolls, the arrow passes through, magnetic — no colour change */
+.cta--wa{padding:12px 22px;background:#fff;color:#1A1A1A;font:600 14px/normal var(--sans);font-stretch:normal}
+.cta--wa:hover,.cta--wa:focus-visible{box-shadow:0 10px 24px -10px rgba(20,4,6,.55)}
+.cta--wa:focus-visible{outline-color:#fff}
 .cta--wa .cta__inner{gap:8px}
-.faq__wa-arrow{position:relative;display:block;overflow:hidden;width:14px;font:400 14px/1.2 "Figtree",var(--sans);text-align:center}
-.faq__wa-arrow > span{position:relative;display:block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
-.faq__wa-arrow > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;top:0;left:-100%;width:100%}
+.faq__wa-arrow{position:relative;display:block;overflow:hidden;width:24px;height:24px}
+.faq__wa-arrow > span{position:relative;display:block;width:100%;height:100%;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+/* the arrow sits in its 24px frame as in Figma (inset 26.85% 17.61% 26.84% 17.59%) */
+.faq__wa-arrow img{position:absolute;left:17.59%;top:26.85%;width:15.5522px;height:11.1128px;max-width:none}
+.faq__wa-arrow img + img{left:calc(17.59% - 100%)}
 .cta--wa:hover .faq__wa-arrow > span,.cta--wa:focus-visible .faq__wa-arrow > span{transform:translateX(100%)}
-.faq__stamp{position:absolute;left:265.07px;top:20.57px;width:52.8px;height:72.8px;transform:rotate(-3deg);pointer-events:none;
-  box-shadow:.8px 3.2px 6.4px rgba(89,56,56,.1),0 .8px 1.2px rgba(89,56,56,.18);
-  transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s cubic-bezier(.16,1,.3,1)}
-.faq__stamp img{display:block;width:100%;height:100%;object-fit:contain}
-.faq__card:hover .faq__stamp{transform:rotate(-7deg) translateY(-3px) scale(1.05);
-  box-shadow:1.6px 7px 12px rgba(89,56,56,.14),0 1px 2px rgba(89,56,56,.18)}
 
 /* the accordion */
 .faq__list{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column}
@@ -755,13 +776,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .faq__text{flex:1 1 0;min-width:0;font:400 26px/normal var(--serif);color:#2A2023;transition:transform .7s cubic-bezier(.16,1,.3,1)}
 .faq__toggle{position:relative;flex:none;width:36px;height:36px;border-radius:999px;border:1px solid rgba(42,32,35,.25);
   transition:border-color .5s ease}
-.faq__toggle-fill{position:absolute;inset:-1px;border-radius:inherit;background:#2A2023;transform:scale(0);
+.faq__toggle-fill{position:absolute;inset:-1px;border-radius:inherit;background:#61070F;transform:scale(0);
   transition:transform .6s cubic-bezier(.65,0,.15,1)}
 /* + / −: two 1px bars (Figtree Light 18 "+" ≈ 11px wide); the vertical one folds away when open */
 .faq__toggle i{position:absolute;left:50%;top:50%;width:11px;height:1px;margin:-.5px 0 0 -5.5px;background:#2A2023;
   transition:transform .6s cubic-bezier(.65,0,.15,1),background-color .45s ease}
 .faq__toggle i + i{transform:rotate(90deg)}
-.faq__item.is-open .faq__toggle{border-color:#2A2023}
+.faq__item.is-open .faq__toggle{border-color:#61070F}
 .faq__item.is-open .faq__toggle-fill{transform:scale(1)}
 .faq__item.is-open .faq__toggle i{background:#fff}
 .faq__item.is-open .faq__toggle i + i{transform:rotate(90deg) scaleX(0)}
@@ -965,6 +986,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (max-width:1024px){
   .sec{display:none}
   .cursor{display:none}
+  .header{display:none}
   .notice{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:48px 28px;text-align:center;
     background:radial-gradient(120% 70% at 85% 0%,rgba(255,204,140,.32),rgba(255,229,199,0) 70%),var(--bg)}
   .notice__inner{max-width:440px;display:flex;flex-direction:column;align-items:center}
@@ -977,7 +999,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.cls__head button,.cls__img,.cls__card::after,.cls__link-label::after,.cls__arrow,.cls__arrow img,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span,.studio__cta,.studio__cta-arrow > span,.studio__print,.studio__photo img,.sched__day,.sched__name,.sched__btn,.sched__btn-icon img,.sched__arrow > span,.sched__link::after,.pr__tab,.pr-card__paper,.faq__card,.faq__stamp,.faq__text,.faq__no,.faq__toggle,.faq__toggle-fill,.faq__toggle i,.faq__wa-arrow > span,.you__img,.you__shade,.you__cap,.you__type-a,.you__type-b,.you__type-c,.vs-pin__badge,.vs__chip,.vs__chip img,.vs__studio,.vs__studio-photo img,.vs-card__photo img,.vs__route,.vs__open-arrow > span,.vs-pop__close{transition:none}
+  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.cls__head button,.cls__img,.cls__card::after,.cls__link-label::after,.cls__arrow,.cls__arrow img,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span,.studio__cta,.studio__cta-arrow > span,.studio__print,.studio__photo img,.sched__day,.sched__name,.sched__btn,.sched__btn-icon img,.sched__arrow > span,.sched__link::after,.pr__tab,.pr-card__paper,.faq__card,.faq__text,.faq__no,.faq__toggle,.faq__toggle-fill,.faq__toggle i,.faq__wa-arrow > span,.you__img,.you__shade,.you__cap,.you__type-a,.you__type-b,.you__type-c,.vs-pin__badge,.vs__chip,.vs__chip img,.vs__studio,.vs__studio-photo img,.vs-card__photo img,.vs__route,.vs__open-arrow > span,.vs-pop__close{transition:none}
   .vs-pin__dot i{animation:none}
   .sched__link:hover::after,.sched__link:focus-visible::after{animation:none}
   .liquid__glow{animation:none}

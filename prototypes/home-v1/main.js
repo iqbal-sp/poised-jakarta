@@ -46,7 +46,8 @@ function fit() {
   root.style.setProperty('--hh', (h / hs).toFixed(2) + 'px');
   root.style.setProperty('--lip', lipH() + 'px');           // height of the manifesto's liquid edge
   // menu panel: scaled like the hero, but never taller than the screen minus its 40px top + 40px bottom
-  root.style.setProperty('--ms', Math.min(hs, (h - 80 * hs) / 735).toFixed(5));
+  const mh = parseFloat(root.style.getPropertyValue('--mh')) || 735;   // panel height, measured when it opens
+  root.style.setProperty('--ms', Math.min(hs, (h - 80 * hs) / mh).toFixed(5));
   // Classes: one screen, the 1440×786 composition fitted the same way
   const cls = Math.min(w / 1440, h / 786);
   root.style.setProperty('--cls', cls.toFixed(5));
@@ -413,6 +414,35 @@ if (fixedP !== null) {
 }
 
 /* ------------------------------------------------------------------
+   Sticky header: the Menu text follows the section under it — ink on light sections, blush on dark ones
+   (sections marked data-nav-tone="dark"). Reads what is actually painted under the button, so sections that
+   rise over each other (Studio over Teachers, FAQ over Pricing) switch it at the right moment.
+------------------------------------------------------------------ */
+(() => {
+  const head = document.querySelector('.header');
+  const btn = head && head.querySelector('.menu');
+  if (!btn) return;
+  let light = null, queued = false;
+  const check = () => {
+    queued = false;
+    const r = btn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    let sec = null;
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (head.contains(el)) continue;
+      sec = el.closest('[data-nav-tone], .sec');
+      if (sec) break;
+    }
+    const l = !!sec && sec.dataset.navTone === 'dark';
+    if (l !== light) { light = l; head.classList.toggle('is-light', l); }
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  check();
+})();
+
+/* ------------------------------------------------------------------
    4. Menu panel (Figma 1220:2259)
    Sits 40px from the top and 40px from the right. Opens with a clip mask that grows slowly from a hairline at its
    top-right corner into the whole panel, its corners easing from sharp to 12px round on the way.
@@ -432,8 +462,12 @@ if (fixedP !== null) {
   gsap.set(items, { autoAlpha: 0, y: 14 });
   let tl = null;
   function buildTimeline() {
-    const w = card.offsetWidth, h = card.offsetHeight;
+    // the card hugs its content: measure the inner layout (design px, unaffected by the scale) and fit it to the screen
     const k = parseFloat(root.style.getPropertyValue('--hs')) || 1;
+    const mh = card.querySelector('.menu-panel__inner').offsetHeight;
+    root.style.setProperty('--mh', mh + 'px');
+    root.style.setProperty('--ms', Math.min(k, (innerHeight - 80 * k) / mh).toFixed(5));
+    const w = card.offsetWidth, h = card.offsetHeight;
     // starts (and ends) as a hairline 2px tall across the Menu button's width, faded out — never a solid blob
     const bw = Math.min(w, 104 * k), bh = 2;
     // the mask goes from sharp (0px) to the panel's 12px corners while it opens (radius scaled like the panel)

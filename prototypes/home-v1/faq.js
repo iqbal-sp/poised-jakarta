@@ -9,7 +9,7 @@
    - accordion: the answer unfolds (height + a short rise of the text); the toggle fills dark from its centre and its
      vertical bar folds away (+ → −). Opening one closes the other.
    - hover: a question slides a little to the right, its number warms and its toggle ring darkens; the postcard lifts
-     and straightens a touch, its shadow deepens and the stamp tilts (CSS); the CTA is magnetic (main.js). */
+     and straightens a touch and its shadow deepens (CSS); the CTA is magnetic (main.js). */
 (() => {
   const sec = document.querySelector('.sec--faq');
   if (!sec || typeof gsap === 'undefined') return;
