@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poised — Home</title>
 <script>
-  // phones (< 768px) get the mobile page (m.html, Figma "MOBILE · 390 — Home"); it sends wider screens back here
-  if (matchMedia('(max-width: 767px)').matches) location.replace('m.html' + location.search + location.hash);
-  else matchMedia('(max-width: 767px)').addEventListener('change', e => { if (e.matches) location.replace('m.html' + location.search + location.hash); });
+  // phones and tablets (< 1025px) get the mobile page (m.html, Figma "MOBILE · 390 — Home", widened for tablets);
+  // it sends wider screens back here
+  if (matchMedia('(max-width: 1024px)').matches) location.replace('m.html' + location.search + location.hash);
+  else matchMedia('(max-width: 1024px)').addEventListener('change', e => { if (e.matches) location.replace('m.html' + location.search + location.hash); });
 </script>
 <!--
   Figma: Work-area-iqbal · Frame 13 (1178:1858) = Hero (1168:1322) + Manifesto (1175:1836).
@@ -26,7 +27,7 @@
 <link rel="modulepreload" href="vendor/three.core.js">
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1207-arrows">
+<link rel="stylesheet" href="style.css?v=1208-eyebrow">
 </head>
 <body>
 
@@ -39,9 +40,9 @@
   <div class="notice__inner">
     <p class="notice__logo">POISED</p>
     <img class="notice__star" src="assets/marker-active.svg" alt="">
-    <h1 class="notice__title">Versi tablet<br>sedang kami siapkan.</h1>
-    <p class="notice__body">Untuk sementara, halaman ini bisa dilihat di ponsel atau desktop. Silakan buka di ponsel, laptop atau komputer, atau ubah lebar jendela browser.</p>
-    <p class="notice__meta">Ponsel &lt; 768px · desktop ≥ 1025px · lebar sekarang <span data-vw>—</span>px</p>
+    <h1 class="notice__title">Halaman ini butuh<br>JavaScript.</h1>
+    <p class="notice__body">Versi ponsel &amp; tablet terbuka otomatis. Aktifkan JavaScript, atau buka di layar yang lebih lebar.</p>
+    <p class="notice__meta">Ponsel &amp; tablet &lt; 1025px · desktop ≥ 1025px · lebar sekarang <span data-vw>—</span>px</p>
   </div>
 </div>
 

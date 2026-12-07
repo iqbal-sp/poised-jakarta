@@ -671,8 +671,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    their transform (the deal), CSS only styles the ticket and its hover. No flowers anywhere (client's call). */
 .sec--pricing{height:calc(1048px * var(--s));background:#36241E}
 .canvas--pricing{height:1048px;background:#36241E}
-.pr__eyebrow{position:absolute;left:148px;top:104px;font:400 12px/normal var(--sans);font-stretch:115%;letter-spacing:2.4px;
-  text-transform:uppercase;color:#FF9370;white-space:nowrap}
+.pr__eyebrow{position:absolute;left:148px;top:104px;font:400 14px/normal var(--sans);
+  color:#FF9370;white-space:nowrap}   /* sentence case, no tracking (2026-12-08) */
 .pr__title{position:absolute;left:148px;top:137px;width:269px;font:400 60px/1.15 var(--serif);color:#FFB197}
 .pr__line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
 .pr__line > span{display:inline-block;will-change:transform}

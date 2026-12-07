@@ -128,6 +128,7 @@ html:has(body.m){scroll-behavior:smooth}
 .m-cls__main{position:absolute;left:0;top:0;width:276px;height:388px;overflow:hidden;background:#4A050B}
 .m-cls__next{position:absolute;left:292px;bottom:0;width:112px;height:112px;overflow:hidden;background:#4A050B}
 .m-cls__main img,.m-cls__next img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.m-cls__next--2{display:none}                                      /* phone: one card peeks; tablet shows two */
 .m-cls__text{position:relative;z-index:2;margin-top:32px;display:flex;flex-direction:column;gap:10px}
 .m-cls__name{font:400 52px/56px var(--serif);color:#FFE3E5}
 .m-cls__line{max-width:300px;font:400 15px/22px var(--sans);color:#C6868C;min-height:44px}
@@ -299,7 +300,7 @@ html:has(body.m){scroll-behavior:smooth}
    ===================================================================================================== */
 .m-pr{background:#36241E;padding:72px 24px 72px;overflow:hidden;color:#FFB197}
 .m-pr__leaf{position:absolute;left:20px;top:150px;width:690px;max-width:none;opacity:.55;pointer-events:none}
-.m-pr__eyebrow{position:relative;font:400 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#FF9370}
+.m-pr__eyebrow{position:relative;font:400 13px/1 var(--sans);color:#FF9370}   /* sentence case, no tracking */
 .m-pr__title{position:relative;margin-top:14px;font:400 46px/48px var(--serif);color:#FFB197}
 /* one joined rail under both tabs (no gap): each tab's underline runs into the next, the active part lit */
 .m-pr__tabs{position:relative;margin-top:24px;display:flex;gap:0}
@@ -318,6 +319,7 @@ html:has(body.m){scroll-behavior:smooth}
 .m-pr__deck .pr-card[data-pos="2"]{z-index:1;transform:translate(-14px,6px) scale(.78) rotate(5deg);filter:brightness(.93)}
 .m-pr__deck .pr-card.is-out{transform:translate(-120%,10px) scale(.78) rotate(-8deg);opacity:0}
 .m-pr__deck .pr-card__shadow{display:none}
+.m-pr__deck .pr-card:not([data-pos="0"]) .pr-card__stub{visibility:hidden}
 .m-pr__deck .pr-card__paper{filter:drop-shadow(0 18px 22px rgba(20,8,4,.35))}
 .m-dots--pr button{background:rgba(255,177,151,.35)}
 .m-dots--pr button.is-on{background:#FF9370}
@@ -388,7 +390,9 @@ html:has(body.m){scroll-behavior:smooth}
 .m-vs .vs__title{font:400 34px/1 var(--serif);white-space:normal}
 .m-vs .vs__address{font-size:13px}
 .m-vs .vs__panel--routes{padding:14px 20px 16px}
-.cta.cta--glaze.m-vs__open{width:100%;height:52px;padding:0 6px 0 22px}
+/* Open in Maps floats over the map, along the window's bottom edge */
+.cta.cta--glaze.m-vs__open{position:absolute;left:12px;right:auto;bottom:12px;z-index:3;width:auto;height:52px;padding:0 6px 0 22px}
+.m-vs__open .vs__open-inner{width:auto;justify-content:flex-start;gap:12px}   /* hugs its content: label, 12px, the icon */
 /* the map window: the 1392×852 desktop map at .8, scrolls both ways (drag) */
 .m-vs__window{position:relative;height:440px;border-radius:16px;overflow:hidden;background:#F3E4E1;isolation:isolate}
 .m-vs__size{position:absolute;inset:0;overflow:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -396,7 +400,7 @@ html:has(body.m){scroll-behavior:smooth}
 .m-vs__size::after{content:"";display:block;width:1114px;height:682px}      /* 1392×852 at .8: the scrollable size */
 .m .m-vs__map{left:0;top:0;border-radius:0;transform:scale(.8);transform-origin:0 0}
 .m-vs__map .vs__veil{display:none}
-.m-vs__credit{position:absolute;right:10px;bottom:8px;font:400 9px/1 var(--sans);color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
+.m-vs__credit{position:absolute;right:12px;top:10px;font:400 9px/1 var(--sans);color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
 .m-vs__map .vs-card.is-on{opacity:1;visibility:visible;pointer-events:auto!important;transition:opacity .35s ease}
 
 /* =====================================================================================================
@@ -447,6 +451,187 @@ html:has(body.m){scroll-behavior:smooth}
 .m-menu__rule{height:.5px;margin:14px 0;background:rgba(26,26,26,.2)}
 .cta.cta--glaze.m-menu__cta{width:100%;margin-top:auto}
 html.m-lock,html.m-lock body{overflow:hidden}
+
+/* =====================================================================================================
+   TABLET (768–1024px): the same page, widened. 48px side margins (text columns centred at 760 max), larger type,
+   all five hero photos on the arc, five teacher cards, the schedule in two columns, Visit and the footer in columns,
+   the class drawer centred. Hero arc / teacher wheel / map scale are read by m.js from the --* values below.
+   ===================================================================================================== */
+@media (min-width:768px){
+  body.m{--pad:max(48px, calc((100vw - 760px) / 2))}
+  .m-header{padding:32px 40px 0}
+  .m-header .menu{font-size:15px}
+
+  /* hero: five photos (190) on a circle r 760, 16° apart (the outer two half off the edge on a 768 screen) */
+  .m-hero__body{padding:120px 0 96px}
+  .m-hero__arcs{left:calc(50% - 1003px);top:calc(120px - 850px);width:2005px}
+  .m-hero__title{gap:38px;font-size:120px}
+  .m-hero__arc{--arc-r:760;--arc-step:16;height:320px;margin-top:44px}
+  .m-hero__line{left:calc(50% - 760px);top:95px;width:1520px;height:1520px}
+  .m-hero__photo{left:calc(50% - 95px);width:190px;height:190px}
+  .m-hero__tag{margin-top:30px;font-size:20px}
+  .cta.cta--glaze.m-hero__cta{margin-top:18px}
+
+  /* manifesto */
+  .m-man{padding:140px var(--pad)}
+  .m-man__leaf{right:-220px;width:780px}
+  .m-man__count{margin-bottom:32px;font-size:12px}
+  .m-man__wrap{gap:22px}
+  .m-man__lines{gap:22px}
+  .m-man__line{font-size:44px;line-height:50px}
+  .m-man__close{margin-top:80px;max-width:520px}
+  .m-man__eyebrow{font-size:12px}
+  .m-man__body{font-size:17px;line-height:27px}
+
+  /* classes on a tablet: categories on top; the current class's photo large (desktop 522:729, as tall as the screen
+     allows), the next class beside its foot and the one after peeking off the edge, as on desktop; name · line · link
+     and the controls below the photos. "Classes" large behind. */
+  .m-cls{min-height:0;height:auto;padding:96px 0 84px}
+  .m-cls__head{position:relative;left:auto;top:auto;padding:0 48px;font-size:26px;line-height:30px}
+  .m-cls__word{left:auto;right:-40px;top:110px;z-index:3;font-size:15vw}
+  .m-cls__stage{position:relative;left:auto;top:auto;width:auto;height:auto;margin:40px 0 0 48px;
+    display:flex;align-items:flex-end;gap:2.4vw}
+  .m-cls__main{position:relative;flex:none;height:min(78vw, calc(100svh - 160px));width:auto;aspect-ratio:522 / 729}
+  .m-cls__next,.m-cls__next--2{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:none;width:18vw;height:18vw}
+  .m-cls__next--2{display:block}
+  .m-cls__text{position:relative;left:auto;bottom:auto;width:auto;margin:40px 48px 0;gap:12px}
+  .m-cls__name{font-size:64px;line-height:68px}
+  .m-cls__line{max-width:520px;min-height:0;font-size:17px;line-height:26px}
+  .m-cls__link{margin-top:8px}
+  .m-cls__controls{position:relative;left:auto;bottom:auto;margin:36px 48px 0 38px}
+
+  /* teachers: 260×346 active card, neighbours whole, the next two peeking */
+  .m-tea{min-height:0;padding:110px 0 96px}
+  .m-tea__title{padding:0 var(--pad);align-items:center;text-align:center;font-size:64px;line-height:66px}
+  .m-tea__stage{--tea-side:300;--tea-side-y:40;--tea-side-s:.667;--tea-far:540;--tea-far-y:150;--tea-far-s:.55;--tea-far-o:.3;
+    height:420px;margin-top:30px}
+  /* the desktop orbits (Figma 1355:1652: centre 720/1930; track r 1360 through the card centres, ring r 1535 under
+     the crown star, outer r 1690), scaled by 346/292 to the tablet card: the active card's top sits at 316px, so the
+     centre is at 316 + 173 + 1612 = 2101px */
+  .m-tea__orbit{top:2101px}
+  .m-tea__orbit--outer{width:4006px;height:4006px}
+  .m-tea__orbit--ring{width:3638px;height:3638px}
+  .m-tea__orbit--track{width:3224px;height:3224px}
+  .m-tea__card{left:calc(50% - 130px);top:44px;width:260px;height:346px;border-radius:130px 130px 0 0}
+  .m-tea__halo{left:calc(50% - 144px);top:30px;width:288px;height:374px;border-radius:144px 144px 2px 2px}
+  .m-tea__crown{top:1px}                                           /* centred on the ring line */
+  .m-tea__info{margin-top:34px}
+  .m-tea__name{font-size:48px;line-height:52px}
+  .m-tea__classes{font-size:15px}
+  .m-tea__controls{margin:48px var(--pad) 0}
+
+  /* studio */
+  .m-st{min-height:0;padding:230px 0 80px}
+  .m-st__palm{width:820px}
+  .m-st__curtain{width:620px;right:-200px}
+  .m-st__paper{left:calc(50% - 440px);top:90px;width:880px;height:880px}
+  .m-st__text{gap:18px;padding:0 max(120px, calc((100% - 560px) / 2))}
+  .m-st__title{font-size:60px;line-height:62px}
+  .m-st__body{font-size:17px;line-height:26px}
+  .m-st__band{margin-top:64px}
+  .m-st__strip{gap:12px;padding:12px}
+  .m-st__strip li{width:220px;height:290px;scroll-margin-left:12px}
+  .m-st__clip{right:80px;top:-42px;width:26px}
+  .m-st__dots{margin-top:56px}
+
+  /* schedule: two columns of cards */
+  .m .canvas--sched{padding:120px var(--pad) 100px}
+  .m .sched__intro{gap:18px}
+  .m .sched__title{max-width:none;font-size:60px;line-height:62px}
+  .m .sched__sub{max-width:560px;font-size:17px;line-height:26px}
+  .m .sched__days{margin:22px calc(-1 * var(--pad)) -22px;padding:10px var(--pad) 26px;gap:12px}
+  .m .sched__day,.m .sched__day-ind{width:96px;height:104px}
+  .m .sched__day-num{font-size:32px}
+  .m .sched__list{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;column-gap:48px;align-items:start}
+  .m .sched__list > .sched__empty{grid-column:1 / -1}
+  .m .sched__start{font-size:24px}
+  .m .sched__name{font-size:26px;line-height:30px}
+  .m .sched__note{margin-top:28px;font-size:13px}
+
+  /* pricing: whole tickets (400×520) */
+  .m-pr{padding:110px var(--pad) 100px}
+  .m-pr__leaf{left:auto;right:-160px;top:120px;width:980px}
+  .m-pr__eyebrow{font-size:14px}
+  .m-pr__title{font-size:64px;line-height:66px}
+  .m-pr__tabs{margin-top:32px}
+  .m-pr__tab{font-size:15px}
+  .m-pr__deck{height:600px;margin:48px calc(-1 * var(--pad)) 0}
+  .m-pr__deck .pr-card{top:30px}
+  .m-pr__deck .pr-card[data-pos="0"]{transform:none}
+  .m-pr__deck .pr-card[data-pos="1"]{transform:translate(34px,10px) rotate(-6deg)}
+  .m-pr__deck .pr-card[data-pos="2"]{transform:translate(-34px,10px) rotate(6deg)}
+  .m-dots--pr{margin-top:28px}
+  .m-pr__note{max-width:480px;font-size:17px;line-height:26px}
+
+  /* faq */
+  .m-faq{padding:120px var(--pad) 100px}
+  .m-faq__eyebrow{font-size:14px}
+  .m-faq__title{font-size:64px;line-height:66px}
+  .m-faq__sub{font-size:17px}
+  .m-faq__list{margin-top:44px}
+  .m-faq__q{padding:22px 0;gap:16px}
+  .m-faq__text{font-size:26px;line-height:30px}
+  .m-faq__a p{padding:0 0 24px 34px;font-size:16px;line-height:25px}
+  .m-faq__card{max-width:460px;margin:64px auto 0}
+
+  /* you: the wheel at .75 */
+  .m-you{min-height:1000px;padding:120px var(--pad) 0}
+  .m .m-you__emboss{font-size:220px}
+  .m-you__emboss--b{top:440px}
+  .m-you__text{max-width:620px;font-size:34px;line-height:42px}
+  .m-you__self{font-size:90px}
+  .m-you__wheel{left:calc(50% - 420px);bottom:-430px;width:840px;height:840px}
+  .m-you__ring--orbit{width:906px;height:906px}
+  .m-you__ring--hub{width:462px;height:462px}
+  .m-you__scale{transform:scale(.75)}
+  .m .yw__cap{font-size:12px}
+
+  /* visit: title + routes side by side, the map larger and at full scale */
+  .m .m-vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:100px var(--pad)}
+  .m-vs .vs__panel{height:100%}
+  .m-vs__window{grid-column:1 / -1}
+  .cta.cta--glaze.m-vs__open{left:16px;bottom:16px}
+  .m-vs .vs__title{font-size:44px}
+  .m-vs__window{height:560px;border-radius:20px}
+  .m-vs__size{--map-s:1}
+  .m-vs__size::after{width:1392px;height:852px}
+  .m .m-vs__map{transform:none}
+
+  /* footer: Visit · Hours · Connect in a row */
+  .m-ft{padding:0 24px 24px}
+  .m-ft__slab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:40px;padding:64px 56px 0;border-radius:28px}
+  .m-ft__slab > *{grid-column:1 / -1}
+  .m-ft__slab > .m-ft__col{grid-column:auto;margin-top:0}
+  .m-ft__col--visit{grid-row:span 2}                                 /* Visit on the left; Hours over Connect on the right */
+  .m-ft__slab > .m-ft__col--connect{margin-top:32px}
+  .m-ft__tagline{font-size:64px;line-height:66px}
+  .m-ft__actions{margin-top:36px}
+  .m-ft__mark{justify-self:center;font-size:clamp(170px, 25vw, 250px);line-height:.78}
+
+  /* menu */
+  .m-menu{padding:28px 40px 40px}
+  .m-menu__body{margin-top:80px;gap:18px}
+  .m-menu__group{font-size:13px}
+  .m-menu__link{font-size:60px;line-height:64px}
+  .cta.cta--glaze.m-menu__cta{max-width:420px;align-self:center}
+
+  /* class drawer: a centred sheet */
+  .m-sd__sheet{left:50%;right:auto;width:min(640px, calc(100% - 48px));transform:translate(-50%,100%)}
+  .m-sd.is-open .m-sd__sheet{transform:translate(-50%,var(--drag,0px))}
+  .m-sd__photo{height:300px}
+  .m-sd__name{font-size:36px;line-height:40px}
+}
+
+/* tablet on its side (1024×768 and the like): the hero must fit the short screen */
+@media (min-width:768px) and (max-height:820px){
+  .m-hero__body{padding:84px 0 52px}
+  .m-hero__arcs{top:calc(84px - 850px)}
+  .m-hero__title{gap:28px;font-size:92px}
+  .m-hero__arc{--arc-r:640;--arc-step:15;height:260px;margin-top:30px}
+  .m-hero__line{left:calc(50% - 640px);top:75px;width:1280px;height:1280px}
+  .m-hero__photo{left:calc(50% - 75px);width:150px;height:150px}
+  .m-hero__tag{margin-top:20px;font-size:18px}
+}
 
 @media (prefers-reduced-motion:reduce){
   .m-leaf,.m-st__palm,.m .m-you__spin,.m-ft__glow{animation:none}

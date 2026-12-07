@@ -30,8 +30,12 @@
     for (const sh of document.styleSheets) { try { walk(sh); } catch (e) { /* a sheet from another origin */ } }
   })();
 
-  // back to the desktop page if the window grows past phone width (the desktop page sends phones here)
-  matchMedia('(min-width: 768px)').addEventListener('change', e => { if (e.matches) location.replace('./' + location.search + location.hash); });
+  // back to the desktop page if the window grows past tablet width (the desktop page sends phones + tablets here)
+  matchMedia('(min-width: 1025px)').addEventListener('change', e => { if (e.matches) location.replace('./' + location.search + location.hash); });
+
+  // a number from a CSS custom property (m.css sets phone values, the tablet block overrides them)
+  const cssNum = (el, name, fb) => { const v = parseFloat(getComputedStyle(el).getPropertyValue(name)); return isNaN(v) ? fb : v; };
+  const onResize = fn => { let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fn, 120); }); };
 
   /* a horizontal swipe on el → fn(+1 | -1). Taps still click; vertical drags scroll the page. */
   function swipe(el, fn) {
@@ -73,7 +77,10 @@
   /* ---------------- M01 · hero: the photo arc ---------------- */
   {
     const arc = $('[data-h-arc]'), items = $$('[data-h-photo]'), dotsEl = $('[data-h-dots]');
-    const N = items.length, R = 460, STEP = 16;
+    const N = items.length;
+    let R = 460, STEP = 16;                                          // phone: r 460, 16° apart (tablet: --arc-r / --arc-step)
+    const measure = () => { R = cssNum(arc, '--arc-r', 460); STEP = cssNum(arc, '--arc-step', 16); };
+    measure();
     let active = 2;                                                  // "You" in the middle, as on desktop
     const offOf = k => ((k - active) % N + N + Math.floor(N / 2)) % N - Math.floor(N / 2);   // −2 … 2
     const last = items.map(() => 0);
@@ -98,6 +105,7 @@
     }
     const go = k => { active = (k + N) % N; place(); };
     place(true);
+    onResize(() => { measure(); place(true); });
     swipe(arc, d => go(active + d));
     // tap a side photo → turn it to the middle; tap the middle one → that class
     items.forEach((li, k) => li.querySelector('a').addEventListener('click', e => {
@@ -151,14 +159,14 @@
       { name: 'Movements', img: 'assets/classes/card-movements.webp',     line: 'Toning, belly dance, and ballet—movement that brings pure joy.' },
     ];
     const N = CLASSES.length;
-    const main = $('[data-cls-main]'), next = $('[data-cls-thumb]'), name = $('[data-cls-name]'), line = $('[data-cls-line]');
+    const main = $('[data-cls-main]'), next = $('[data-cls-thumb]'), next2 = $('[data-cls-thumb2]'), name = $('[data-cls-name]'), line = $('[data-cls-line]');
     const bar = $('[data-cls-bar]'), tabs = $$('[data-cls-go]');
     CLASSES.forEach(c => { const i = new Image(); i.src = c.img; });   // warm the cache: swaps don't flash
     let i = 0;
     function show(n, dir = 1) {
       i = (n + N) % N;
-      const c = CLASSES[i], nx = CLASSES[(i + 1) % N];
-      const swap = () => { main.src = c.img; next.src = nx.img; name.textContent = c.name; line.textContent = c.line; };
+      const c = CLASSES[i], nx = CLASSES[(i + 1) % N], nx2 = CLASSES[(i + 2) % N];
+      const swap = () => { main.src = c.img; next.src = nx.img; next2.src = nx2.img; name.textContent = c.name; line.textContent = c.line; };
       if (REDUCED || typeof gsap === 'undefined') swap();
       else gsap.timeline()
         .to([main, name, line], { autoAlpha: 0, x: -14 * dir, duration: .22, ease: 'power2.in' })
@@ -176,6 +184,7 @@
     });
     swipe($('[data-cls-stage]'), d => show(i + d, d));
     $('.m-cls__next').addEventListener('click', () => show(i + 1, 1));
+    $('.m-cls__next--2').addEventListener('click', () => show(i + 2, 1));   // tablet: the one after next
     document.addEventListener('m:class', e => { if (e.detail !== i) show(e.detail, 1); });
   }
 
@@ -208,16 +217,23 @@
     let a = 0;
     const last = cards.map(() => 0);
     const offOf = k => { let o = ((k - a) % N + N) % N; if (o > N / 2) o -= N; return o; };
-    // the neighbours sit 14px clear of the halo and peek in at the screen edges (Figma M04)
+    // the neighbours sit 14px clear of the halo and peek in at the screen edges (Figma M04); on a tablet the next
+    // two show as well (--tea-* in m.css)
+    const stage = $('[data-tea-stage]');
+    let P = {};
+    const measure = () => { P = { side: cssNum(stage, '--tea-side', 215), sy: cssNum(stage, '--tea-side-y', 34), ss: cssNum(stage, '--tea-side-s', .667),
+      far: cssNum(stage, '--tea-far', 420), fy: cssNum(stage, '--tea-far-y', 120), fs: cssNum(stage, '--tea-far-s', .6), fo: cssNum(stage, '--tea-far-o', 0) }; };
+    measure();
     const pose = o => o === 0 ? 'translate(0,0)'
-      : Math.abs(o) === 1 ? `translate(${o * 215}px,34px) rotate(${o * 8}deg) scale(.667)`
-      : `translate(${Math.sign(o) * 420}px,120px) rotate(${Math.sign(o) * 16}deg) scale(.6)`;
+      : Math.abs(o) === 1 ? `translate(${o * P.side}px,${P.sy}px) rotate(${o * 8}deg) scale(${P.ss})`
+      : Math.abs(o) === 2 ? `translate(${Math.sign(o) * P.far}px,${P.fy}px) rotate(${Math.sign(o) * 16}deg) scale(${P.fs})`
+      : `translate(${Math.sign(o) * (P.far + 300)}px,${P.fy + 120}px) rotate(${Math.sign(o) * 24}deg) scale(${P.fs})`;
     function place(first) {
       cards.forEach((c, k) => {
         const o = offOf(k), jump = !first && Math.abs(o - last[k]) > 2;
         c.style.transition = first || jump ? 'none' : '';
         c.style.transform = pose(o);
-        c.style.opacity = o === 0 ? 1 : Math.abs(o) === 1 ? .6 : 0;
+        c.style.opacity = o === 0 ? 1 : Math.abs(o) === 1 ? .6 : Math.abs(o) === 2 ? P.fo : 0;
         c.classList.toggle('is-active', o === 0); c.classList.toggle('is-side', Math.abs(o) === 1);
         last[k] = o;
       });
@@ -227,6 +243,7 @@
     }
     const go = n => { a = (n + N) % N; place(); };
     place(true);
+    onResize(() => { measure(); place(true); });
     $('[data-tea-prev]').addEventListener('click', () => go(a - 1));
     $('[data-tea-next]').addEventListener('click', () => go(a + 1));
     swipe($('[data-tea-stage]'), d => go(a + d));
@@ -443,7 +460,8 @@
 
   /* ---------------- M10 · visit: the map window, pins, routes ---------------- */
   {
-    const win = $('.m-vs__size'), S = .8;
+    const win = $('.m-vs__size');
+    const S = cssNum(win, '--map-s', .8);                           // the map's scale in the window (phone .8, tablet 1)
     // open on the walk from the MRT to the tower (map point 790 / 372)
     const centre = () => { win.scrollLeft = 790 * S - win.clientWidth / 2; win.scrollTop = 372 * S - win.clientHeight / 2; };
     centre();

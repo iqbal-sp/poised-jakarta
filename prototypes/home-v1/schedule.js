@@ -262,8 +262,8 @@
     }, .5)
     .to(intro.slice(2), { autoAlpha: 1, y: 0, duration: .6 }, .95);
 
-  // desktop (index.html) and phones (m.html); the 768–1024px tablet notice hides the section
-  gsap.matchMedia().add('(min-width: 1025px), (max-width: 767px)', () => {
+  // desktop (index.html) and phones + tablets (m.html) alike
+  gsap.matchMedia().add('all', () => {
     ScrollTrigger.create({ trigger: sec, start: 'top 70%', once: true, onEnter: () => arrive.play() });
   });
 })();

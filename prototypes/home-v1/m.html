@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Poised — Home</title>
 <!--
-  Poised — Home, MOBILE (phones, < 768px). Figma: section "MOBILE · 390 — Home" (1432:1821), frames M01–M12, 390 wide.
+  Poised — Home, MOBILE + TABLET (< 1025px). Figma: section "MOBILE · 390 — Home" (1432:1821), frames M01–M12, 390 wide;
+  tablets (768–1024px) use the same page with the wider layout at the end of m.css.
   The desktop page (index.html) sends phones here; this page sends wider screens back. Shared with desktop: the assets,
   style.css (glazed pills, tickets, map pins, schedule rows) and schedule.js (released weeks + sessions).
   Mobile-only layout and motion: m.css + m.js. Fonts: Svetze + Acumin Variable Concept only (web fonts, assets/fonts/).
 -->
 <script>
-  // wider than a phone → the desktop page (it shows the tablet notice between 768 and 1024px)
-  if (matchMedia('(min-width: 768px)').matches) location.replace('./' + location.search + location.hash);
+  // wider than a tablet → the desktop page
+  if (matchMedia('(min-width: 1025px)').matches) location.replace('./' + location.search + location.hash);
 </script>
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1207-arrows">
-<link rel="stylesheet" href="m.css?v=17">
+<link rel="stylesheet" href="style.css?v=1208-eyebrow">
+<link rel="stylesheet" href="m.css?v=28">
 </head>
 <body class="m">
 
@@ -98,6 +99,7 @@
   <div class="m-cls__stage" data-cls-stage>
     <div class="m-cls__main"><img data-cls-main src="assets/classes/card-barre.webp?v=2" alt="" draggable="false"></div>
     <div class="m-cls__next" aria-hidden="true"><img data-cls-thumb src="assets/classes/card-pilates.webp?v=2" alt="" draggable="false"></div>
+    <div class="m-cls__next m-cls__next--2" aria-hidden="true"><img data-cls-thumb2 src="assets/classes/card-yoga.webp?v=2" alt="" draggable="false"></div>
   </div>
   <div class="m-cls__text" aria-live="polite">
     <h2 class="m-cls__name" data-cls-name>Barre</h2>
@@ -313,13 +315,6 @@
       <p class="vs__how-line" data-vs-how="car"><span class="vs__how-dot vs__how-dot--car" aria-hidden="true"></span>By car via Jl. Senopati · ASHTA District 8</p>
     </div>
   </div>
-  <a class="cta cta--glaze vs__open m-vs__open" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">
-    <span class="cta__sheen" aria-hidden="true"></span>
-    <span class="cta__inner vs__open-inner">
-      <span class="cta__label"><span class="roll" data-text="Open in Maps">Open in Maps</span></span>
-      <span class="vs__open-arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
-    </span>
-  </a>
   <div class="m-vs__window" data-vs-window aria-label="Map — drag to look around">
     <div class="m-vs__size">
       <div class="vs__map m-vs__map" data-vs-map>
@@ -397,6 +392,13 @@
       </div>
     </div>
     <p class="m-vs__credit">Imagery © Esri, Maxar, Earthstar Geographics</p>
+    <a class="cta cta--glaze vs__open m-vs__open" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">
+      <span class="cta__sheen" aria-hidden="true"></span>
+      <span class="cta__inner vs__open-inner">
+        <span class="cta__label"><span class="roll" data-text="Open in Maps">Open in Maps</span></span>
+        <span class="vs__open-arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
+      </span>
+    </a>
   </div>
 </section>
 
@@ -416,17 +418,17 @@
       <a class="m-ft__link" href="https://wa.me/628138854545" target="_blank" rel="noopener">Chat on WhatsApp <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
     </div>
     <span class="m-ft__rule" aria-hidden="true"></span>
-    <div class="m-ft__col">
+    <div class="m-ft__col m-ft__col--visit">
       <p class="m-ft__label">Visit</p>
       <address class="m-ft__text">Treasury Tower, District 8 Lot 28<br>Jl. Tulodong Atas 2 No. 28, SCBD<br>Senayan, Jakarta Selatan</address>
       <a class="m-ft__link m-ft__link--more" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">Open in Maps <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
     </div>
-    <div class="m-ft__col">
+    <div class="m-ft__col m-ft__col--hours">
       <p class="m-ft__label">Hours</p>
       <p class="m-ft__text">Opening December 2026</p>
       <p class="m-ft__text m-ft__text--dim">Opening hours — TBD</p>
     </div>
-    <div class="m-ft__col">
+    <div class="m-ft__col m-ft__col--connect">
       <p class="m-ft__label">Connect</p>
       <a class="m-ft__row" href="https://wa.me/628138854545" target="_blank" rel="noopener"><span class="m-ft__key">WhatsApp</span>+62 813 8854 545</a>
       <a class="m-ft__row" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span class="m-ft__key">Instagram</span>@poisedjakarta</a>
@@ -493,7 +495,7 @@
 
 <script src="vendor/gsap.min.js?v=1207-opt"></script>
 <script src="vendor/ScrollTrigger.min.js?v=1207-opt"></script>
-<script src="schedule.js?v=1207-arrows"></script>
-<script src="m.js?v=8"></script>
+<script src="schedule.js?v=1207-tablet"></script>
+<script src="m.js?v=10"></script>
 </body>
 </html>
