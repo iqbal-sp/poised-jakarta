@@ -381,9 +381,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- CH5 · INSPIRING TEACHERS (Figma 1232:2700) ----------
    One screen, fitted like the hero: main.js sets --c5s = min(vw/1440, vh/960) and the canvas size (--c5w × --c5h);
    the 1440×960 composition is centred in it. Cards / tags are placed on the arc by teachers.js (transforms only). */
-/* "B · Rose (blurred bg)" (Figma 1355:1652), simplified: a plain wine background */
-.sec--ch5{height:100vh;background:#742128;z-index:2}   /* above Classes: it rises over it */
-.canvas--ch5{width:var(--c5w,1440px);height:var(--c5h,960px);transform:scale(var(--c5s,1));background:#742128}
+/* "B · Rose (blurred bg)" (Figma 1355:1652): #61070F with the Texturelabs "Atmosphere 207" haze in soft light.
+   The haze is live WebGL (.ch5__atmo, teachers-atmo.js); the baked image under it is the fallback. */
+.sec--ch5{height:100vh;background:#61070F;z-index:2}   /* above Classes: it rises over it */
+.canvas--ch5{width:var(--c5w,1440px);height:var(--c5h,960px);transform:scale(var(--c5s,1));
+  background:#61070F url(assets/teachers/atmosphere-bg.jpg?v=1) 50% 50%/cover no-repeat}
+.ch5__atmo{position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.ch5__atmo.is-on{opacity:1}
 .ch5__stage{position:absolute;left:50%;top:50%;width:1440px;height:960px;margin:-480px 0 0 -720px;will-change:transform}
 /* the hand-off to Studio: a dim layer and the glowing edge of the rising dome (both driven by teachers.js) */
 .ch5__head{will-change:transform,opacity}
@@ -446,11 +450,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__arrow:hover::before,.ch5__arrow:focus-visible::before{transform:scale(1)}
 .ch5__arrow:active::before{transform:scale(.86)}
 .ch5__arrow:focus-visible{outline:1px solid #FDEEF2;outline-offset:4px}
-.ch5__glyph{position:relative;display:block;overflow:hidden;width:16px;height:19px;font:400 16px/19px "Figtree",var(--sans);text-align:center}
-.ch5__glyph > span{position:relative;display:block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
-.ch5__glyph > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;top:0;width:100%}
-.ch5__arrow--next .ch5__glyph > span::after{left:-100%}
-.ch5__arrow--prev .ch5__glyph > span::after{left:100%}
+/* drawn arrow: a round-capped stroke (shaft + open head), two copies side by side for the hover pass-through */
+.ch5__glyph{position:relative;display:block;overflow:hidden;width:20px;height:20px}
+.ch5__glyph > span{position:relative;display:block;width:100%;height:100%;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.ch5__glyph svg{position:absolute;top:0;left:0;width:100%;height:100%;fill:none;stroke:#FDEEF2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ch5__arrow--next .ch5__glyph svg + svg{left:-100%}
+.ch5__arrow--prev .ch5__glyph svg + svg{left:100%}
 .ch5__arrow--next:hover .ch5__glyph > span,.ch5__arrow--next:focus-visible .ch5__glyph > span{transform:translateX(100%)}
 .ch5__arrow--prev:hover .ch5__glyph > span,.ch5__arrow--prev:focus-visible .ch5__glyph > span{transform:translateX(-100%)}
 .ch5__progress{position:absolute;left:0;top:59px;width:240px;height:1px;background:rgba(253,238,242,.22)}
