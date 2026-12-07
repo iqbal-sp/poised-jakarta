@@ -17,7 +17,7 @@
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=1207-arrows">
-<link rel="stylesheet" href="m.css?v=13">
+<link rel="stylesheet" href="m.css?v=17">
 </head>
 <body class="m">
 
@@ -441,6 +441,35 @@
   </div>
 </footer>
 
+<!-- ============ Class drawer (Schedule › View detail) ============
+     A sheet from the bottom with the whole class: photo, date + time, name, description (client docs), teacher /
+     duration / category, availability, the waitlist when full, and the booking button. Filled by m.js. -->
+<div class="m-sd" role="dialog" aria-modal="true" aria-labelledby="m-sd-name" hidden data-sd>
+  <div class="m-sd__scrim" data-sd-close></div>
+  <div class="m-sd__sheet" data-sd-sheet>
+    <div class="m-sd__grab" data-sd-grab aria-hidden="true"><i></i></div>
+    <button class="m-sd__close" type="button" aria-label="Close" data-sd-close><i></i><i></i></button>
+    <div class="m-sd__scroll">
+      <div class="m-sd__photo"><img src="assets/ch4/poised-barre.webp" alt="" data-sd-img></div>
+      <p class="m-sd__when" data-sd-when></p>
+      <h3 class="m-sd__name" id="m-sd-name" data-sd-name></h3>
+      <p class="m-sd__desc" data-sd-desc></p>
+      <dl class="m-sd__facts">
+        <div><dt>Teacher</dt><dd data-sd-teacher></dd></div>
+        <div><dt>Duration</dt><dd data-sd-dur></dd></div>
+        <div><dt>Category</dt><dd data-sd-cat></dd></div>
+      </dl>
+      <div class="m-sd__spots">
+        <p class="m-sd__label">Availability</p>
+        <span class="sched__meter" aria-hidden="true" data-sd-meter></span>
+        <p class="m-sd__spots-text" data-sd-spots></p>
+      </div>
+      <div class="m-sd__wait" data-sd-wait></div>
+    </div>
+    <div class="m-sd__foot" data-sd-foot></div>
+  </div>
+</div>
+
 <!-- ============ M12 · MENU (full screen, frosted glass) ============ -->
 <div class="m-menu" id="m-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-m-menu>
   <button class="menu-close m-menu__close" type="button" data-m-menu-close>
@@ -465,6 +494,6 @@
 <script src="vendor/gsap.min.js?v=1207-opt"></script>
 <script src="vendor/ScrollTrigger.min.js?v=1207-opt"></script>
 <script src="schedule.js?v=1207-arrows"></script>
-<script src="m.js?v=4"></script>
+<script src="m.js?v=8"></script>
 </body>
 </html>

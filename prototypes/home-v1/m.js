@@ -6,6 +6,30 @@
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pad = n => String(n).padStart(2, '0');
 
+  /* no hover effects on the phone (they also stick after a tap): every :hover selector in the stylesheets is dropped
+     here — rules that only hover are removed, shared rules (":hover, :focus-visible") keep their other selectors.
+     style.css stays untouched for desktop; scroll-driven motion (manifesto, schedule arrival) is JS and keeps running. */
+  (function noHover() {
+    const split = sel => {                                       // a selector list split at top-level commas only
+      const out = []; let depth = 0, cur = '';
+      for (const ch of sel) {
+        if (ch === '(') depth++; else if (ch === ')') depth--;
+        if (ch === ',' && !depth) { out.push(cur); cur = ''; } else cur += ch;
+      }
+      return out.concat(cur).map(x => x.trim()).filter(Boolean);
+    };
+    const walk = list => {
+      for (let i = list.cssRules.length - 1; i >= 0; i--) {
+        const r = list.cssRules[i];
+        if (r.cssRules && !r.selectorText) { walk(r); continue; }   // @media, @supports …
+        if (!r.selectorText || !r.selectorText.includes(':hover')) continue;
+        const keep = split(r.selectorText).filter(x => !x.includes(':hover'));
+        if (keep.length) r.selectorText = keep.join(', '); else list.deleteRule(i);
+      }
+    };
+    for (const sh of document.styleSheets) { try { walk(sh); } catch (e) { /* a sheet from another origin */ } }
+  })();
+
   // back to the desktop page if the window grows past phone width (the desktop page sends phones here)
   matchMedia('(min-width: 768px)').addEventListener('change', e => { if (e.matches) location.replace('./' + location.search + location.hash); });
 
@@ -90,7 +114,13 @@
       const m = document.createElement('span'); m.className = 'm-man__mark'; m.innerHTML = '<img src="assets/marker-off.svg" alt="">';
       rail.append(m); return m;
     });
-    const layout = () => marks.forEach((m, i) => { m.style.top = (lines[i].offsetTop + 11) + 'px'; });
+    // each marker sits on the middle of its line's first row; the rail runs from the first marker to the last
+    const mid = i => lines[i].offsetTop + parseFloat(getComputedStyle(lines[i]).lineHeight) / 2;
+    const layout = () => {
+      marks.forEach((m, i) => { m.style.top = mid(i) + 'px'; });
+      rail.style.setProperty('--rail-top', mid(0) + 'px');
+      rail.style.setProperty('--rail-end', (rail.offsetHeight - mid(lines.length - 1)) + 'px');
+    };
     let lit = -1;
     const update = () => {
       const edge = innerHeight * .62;
@@ -103,7 +133,7 @@
         m.classList.toggle('is-active', i === n);
         m.firstChild.src = i === n ? 'assets/marker-active.svg' : i < n ? 'assets/marker-on.svg' : 'assets/marker-off.svg';
       });
-      fill.style.transform = `scaleY(${n < 0 ? 0 : Math.min(1, (lines[n].offsetTop + 1) / (fill.offsetHeight || 1)).toFixed(4)})`;
+      fill.style.transform = `scaleY(${n < 0 ? 0 : Math.min(1, (mid(n) - mid(0)) / (fill.offsetHeight || 1)).toFixed(4)})`;
       count.textContent = pad(Math.max(1, n + 1));
     };
     layout();
@@ -219,6 +249,118 @@
     };
     strip.addEventListener('scroll', sync, { passive: true });
     sync();
+  }
+
+  /* ---------------- M06 · schedule: "View detail" → the class drawer ----------------
+     schedule.js (shared with desktop) renders the sessions; here each one gets a "View detail" button, and the drawer
+     is filled from that session (time, teacher · duration, category, spots, waitlist, booking link) plus the class
+     description + photo below. Descriptions: "Poised Classes and Teachers.docx", condensed (as the old Classes section). */
+  {
+    const EXPRESS = 'Short on time? 45-minute lunchtime classes, Monday through Friday, to help you move, reset and get back to your day energized.';
+    const C = (img, desc) => ({ img: `assets/ch4/${img}`, desc });
+    const INFO = {
+      'Poised Barre': C('poised-barre.webp', 'A low-impact blend of ballet, Pilates, yoga and strength training that builds posture, balance and flexibility — open to all fitness levels.'),
+      'Poised Barre Resistance': C('poised-barre-resistance.jpg', 'A barre class with resistance bands woven into the practice to bring an extra challenge to your legs, hips and core.'),
+      'Poised Barre on the Ball': C('poised-barre-on-the-ball.jpg', 'A barre class that uses a small Pilates ball to bring a playful challenge to your workout, from the legs and hips to the core.'),
+      'Poised the Upper Edit': C('poised-the-upper-edit.jpg', 'A barre or barreless class focusing on strengthening the upper body, with movements adapted to different fitness levels.'),
+      'Poised the Lower Edit': C('poised-the-lower-edit.jpg', 'A barre or barreless class focusing on strengthening the lower body — legs and hips — adapted to different fitness levels.'),
+      'Poised Barre Unwind': C('poised-barre-unwind.jpg', 'A softer barre session of graceful movement and gentle stretches — move, lengthen and release without the intensity of a barre burn.'),
+      'Barreless': C('barreless.jpg', 'Barre precision on the centre floor, using light weights and slow, deliberate tension to build core stability, mobility and alignment.'),
+      'Barre-belles': C('barre-belles.jpg', 'Barre mechanics meet heavier dumbbells and kettlebells, building functional strength, power and lasting joint resilience.'),
+      'Poised Mat Pilates': C('poised-mat-pilates.jpg', 'A floor-based practice using your body weight, with controlled, joint-friendly movements for core strength, flexibility and balance.'),
+      'Poised Reformer Pilates': C('poised-reformer-pilates.webp', 'Full-body strength, stability and flexibility on Merrithew reformers — private or small-group sessions of up to three people.'),
+      'Hatha Yoga': C('hatha-yoga.jpg', 'A slower-paced practice that holds each posture for several slow breaths, focusing on alignment and a calm body and mind.'),
+      'Vinyasa Flow': C('vinyasa-flow.jpg', 'A dynamic, flowing style that links postures together with rhythmic breathing, moving smoothly from one pose to the next.'),
+      'Gentle Flow Yoga': C('gentle-flow.jpg', 'A gentle, graceful flow of yoga poses focused on flexibility and body awareness, bringing a little balance to busy days in Jakarta.'),
+      'Mindful Vinyasa Flow': C('mindful-vinyasa.webp', 'An accessible, alignment-focused vinyasa with detailed cues and hands-on support, meeting you exactly where you are.'),
+      'Sunday Vinyasa Flow': C('sunday-vinyasa-flow.jpg', 'A gently paced class blending movement, breath and energy with a refreshing playlist, leaving you feeling refreshed.'),
+      'Yoga After Hours': C('yoga-after-hours.jpg', 'An evening practice moving from energizing vinyasa into calming yin — build warmth and strength, then unwind at the end of the day.'),
+      'Yin Yoga': C('yin-yoga.jpg', 'Description coming soon.'),
+      'Toning by Poised': C('toning-by-poised.jpg', 'A Poised signature full-body conditioning class combining bodyweight strength, dynamic cardio and rhythmic, functional movement.'),
+      'Raks Sharki': C('raks-sharki.webp', 'Traditional Middle Eastern dance as feminine fitness, isolating the hips, pelvis, chest and arms for core stability and rhythm.'),
+      'Ballet Fitness': C('ballet-fitness.jpg', 'A low-impact class combining classical ballet foundations with strength and flexibility. No prior dance experience needed.'),
+      'Express Barre the Upper Edit': C('poised-the-upper-edit.jpg', EXPRESS),
+      'Express Barre the Lower Edit': C('poised-the-lower-edit.jpg', EXPRESS),
+      'Express Barre on the Ball': C('poised-barre-on-the-ball.jpg', EXPRESS),
+      'Express Gentle Flow Yoga': C('gentle-flow.jpg', EXPRESS),
+    };
+    const CAT_IMG = { Barre: 'assets/classes/card-barre.webp?v=2', Pilates: 'assets/classes/card-pilates.webp?v=2', Yoga: 'assets/classes/card-yoga.webp?v=2',
+      Movements: 'assets/classes/card-movements.webp', Express: 'assets/classes/card-barre.webp?v=2' };
+    const info = name => INFO[name] || INFO[name.replace(/^Poised /, '')] || INFO['Poised ' + name] || null;
+
+    const list = $('[data-sc-list]'), dw = $('[data-sd]'), sheet = $('[data-sd-sheet]');
+    const f = k => $(`[data-sd-${k}]`, dw);
+    let opener = null;
+
+    function fill(ses) {
+      const t = sel => (ses.querySelector(sel) || {}).textContent || '';
+      const name = t('.sched__name'), start = t('.sched__start'), end = t('.sched__end').replace(/^to\s*/, '');
+      const [teacher = '', dur = ''] = t('.sched__meta').split(' · ');
+      const cat = t('.sched__chip');
+      const day = ($('.sched__day[aria-selected="true"]') || { getAttribute: () => '' }).getAttribute('aria-label').replace(/\s*\(today\)/, '');
+      const ci = info(name);
+      f('img').src = ci ? ci.img : (CAT_IMG[cat] || CAT_IMG.Barre);
+      f('when').textContent = `${day} · ${start} – ${end}`;
+      f('name').textContent = name;
+      f('desc').textContent = ci ? ci.desc : '';
+      f('teacher').textContent = teacher; f('dur').textContent = dur; f('cat').textContent = cat;
+      f('meter').innerHTML = (ses.querySelector('.sched__meter') || { innerHTML: '' }).innerHTML;
+      const sp = ses.querySelector('.sched__spots-text');
+      f('spots').textContent = sp ? sp.textContent : '';
+      f('spots').classList.toggle('is-low', !!sp && sp.classList.contains('is-low'));
+      f('wait').innerHTML = (ses.querySelector('.sched__detail') || { innerHTML: '' }).innerHTML;
+      const act = ses.querySelector('.sched__book, .sched__btn');
+      f('foot').innerHTML = '';
+      if (act) {                                                     // the drawer has room: the full "Book via WhatsApp"
+        const c = act.cloneNode(true);
+        if (c.classList.contains('sched__book')) label(c, 'Book via WhatsApp');
+        f('foot').append(c);
+      }
+    }
+    function open(ses, btn) {
+      fill(ses); opener = btn;
+      dw.hidden = false; dw.style.removeProperty('--drag');
+      document.documentElement.classList.add('m-lock'); header.classList.add('is-hidden');
+      $('.m-sd__scroll', dw).scrollTop = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => dw.classList.add('is-open')));
+      $('.m-sd__close', dw).focus({ preventScroll: true });
+    }
+    function close() {
+      if (dw.hidden) return;
+      dw.classList.remove('is-open', 'is-dragging'); dw.style.removeProperty('--drag');
+      document.documentElement.classList.remove('m-lock'); header.classList.remove('is-hidden');
+      setTimeout(() => { if (!dw.classList.contains('is-open')) dw.hidden = true; }, REDUCED ? 0 : 450);
+      if (opener) opener.focus({ preventScroll: true });
+    }
+    $$('[data-sd-close]', dw).forEach(b => b.addEventListener('click', close));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dw.hidden) close(); });
+    // drag the handle down to close
+    const grab = $('[data-sd-grab]', dw);
+    let y0 = null;
+    grab.addEventListener('pointerdown', e => { y0 = e.clientY; dw.classList.add('is-dragging'); grab.setPointerCapture(e.pointerId); });
+    grab.addEventListener('pointermove', e => { if (y0 != null) dw.style.setProperty('--drag', Math.max(0, e.clientY - y0) + 'px'); });
+    const drop = e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; dw.classList.remove('is-dragging');
+      if (dy > 80) close(); else dw.style.removeProperty('--drag'); };
+    grab.addEventListener('pointerup', drop); grab.addEventListener('pointercancel', drop);
+
+    // a glazed pill's label (the .roll keeps its hover copy in data-text)
+    const label = (btn, text) => { const r = btn.querySelector('.roll'); if (r) { r.textContent = text; r.dataset.text = text; } };
+    // every session (re-rendered on each day change) gets its "View detail" button, first in the action row,
+    // and the card's booking pill is shortened to "Book now" (it still opens WhatsApp)
+    const enhance = () => $$('.sched__session', list).forEach(ses => {
+      const act = ses.querySelector('.sched__action');
+      if (!act || act.querySelector('.m-sd-open')) return;
+      const bk = act.querySelector('.sched__book');
+      if (bk) { label(bk, 'Book now'); bk.setAttribute('aria-label', 'Book now via WhatsApp'); }
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'm-sd-open';
+      b.setAttribute('aria-label', `View detail — ${(ses.querySelector('.sched__name') || {}).textContent || 'class'}`);
+      b.textContent = 'View detail';
+      b.addEventListener('click', () => open(ses, b));
+      act.prepend(b);
+    });
+    enhance();
+    new MutationObserver(enhance).observe(list, { childList: true });
   }
 
   /* ---------------- M07 · pricing: the ticket deck ---------------- */

@@ -97,13 +97,16 @@ html:has(body.m){scroll-behavior:smooth}
 .m-man__leaf{position:absolute;right:-180px;top:-60px;width:520px;max-width:none;opacity:.55;pointer-events:none;mix-blend-mode:multiply;
   -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
 .m-man__count{position:relative;font:500 11px/1 var(--mono);letter-spacing:.08em;color:#554F4C;margin-bottom:24px}
-.m-man__wrap{position:relative;display:flex;gap:20px}
-.m-man__rail{position:relative;flex:none;width:12px}
-.m-man__rail::before{content:"";position:absolute;left:5.5px;top:10px;bottom:24px;width:1px;background:rgba(24,23,22,.15)}
-.m-man__fill{position:absolute;left:5.5px;top:10px;bottom:24px;width:1px;background:#770E17;transform-origin:50% 0;transform:scaleY(0);
-  transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.m-man__mark{position:absolute;left:0;width:12px;height:12px;display:grid;place-items:center}
-.m-man__mark img{width:12px;height:12px}
+.m-man__wrap{position:relative;display:flex;gap:14px}
+/* rail, fill and markers share one centre line (x = 9px); the rail runs from the first marker to the last
+   (--rail-top / --rail-end set by m.js from where the lines sit) */
+.m-man__rail{position:relative;flex:none;width:18px}
+.m-man__rail::before,.m-man__fill{content:"";position:absolute;left:50%;width:1px;margin-left:-.5px;
+  top:var(--rail-top,17px);bottom:var(--rail-end,24px)}
+.m-man__rail::before{background:rgba(24,23,22,.15)}
+.m-man__fill{background:#770E17;transform-origin:50% 0;transform:scaleY(0);transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.m-man__mark{position:absolute;left:50%;display:block;line-height:0;transform:translate(-50%,-50%)}
+.m-man__mark img{display:block;width:12px;height:12px}
 .m-man__mark.is-active img{width:18px;height:18px}
 .m-man__lines{display:flex;flex-direction:column;gap:16px}
 .m-man__line{font:400 30px/35px var(--serif);color:#D5D4D4;transition:color .6s ease}
@@ -216,44 +219,79 @@ html:has(body.m){scroll-behavior:smooth}
 .m .sched__day-num{font-size:28px}
 .m .sched__day-name{font-size:11px;letter-spacing:.14em}
 .m .sched__day--week{margin-left:12px}
-.m .sched__day:hover{transform:none}
 .m .sched__list{margin-top:24px}
-/* a session, laid out for reading on a phone (its own layout, not the desktop row):
-     12:10  to 12:55 ……………………………… EXPRESS
+/* a session on the phone: only what's needed to choose a class —
+     12:10  to 12:55                          4 of 11 spots left
      Express Barre the Upper Edit
-     Windy · 45 min
-     ●●●●●●●○○○○                     ( Book via WhatsApp )
-     4 of 11 spots left
-   The class name leads; time, category and spots stay quiet; one compact pill per card. */
+     (   View detail   )  (  Book via WhatsApp  )
+   Teacher, duration, category, the description and the waitlist live in the class drawer (View detail). */
 .m .sched__session{border-bottom:.5px solid #E9DFDC}
 .m .sched__session::before{display:none}                /* no hover wash on touch: it stayed on after a tap */
-.m .sched__row{display:grid;grid-template-columns:1fr auto;grid-template-areas:"time cat" "class class" "spots action";
-  align-items:center;column-gap:16px;padding:22px 0 20px}
+.m .sched__session.is-full{padding-bottom:0}
+.m .sched__row{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"time spots" "class class" "action action";
+  align-items:baseline;column-gap:12px;padding:22px 0}
 .m .sched__time{grid-area:time;width:auto;flex-direction:row;align-items:baseline;gap:7px}
 .m .sched__start{font:400 22px/1 var(--serif)}
 .m .sched__end{font-size:12px;line-height:1}
-.m .sched__cat{grid-area:cat;width:auto;justify-self:end}
-.m .sched__chip{padding:0;border:0;font:400 12px/1 var(--sans);font-stretch:100%;letter-spacing:0;text-transform:none;color:#8E5A60}
-.m .sched__class{grid-area:class;margin-top:12px;gap:5px;white-space:normal}
+.m .sched__cat,.m .sched__meta,.m .sched__row .sched__meter,.m .sched__detail{display:none}
+.m .sched__class{grid-area:class;margin-top:10px;white-space:normal}
 .m .sched__name{font:400 23px/27px var(--serif)}
-.m .sched__session:hover .sched__name{transform:none}
-.m .sched__meta{font-size:13px;line-height:1.3}
-.m .sched__spots{grid-area:spots;width:auto;margin-top:18px;flex-direction:column;align-items:flex-start;gap:8px}
-.m .sched__meter{gap:3px}
-.m .sched__meter i{width:6px;height:6px}
+.m .sched__spots{grid-area:spots;width:auto;justify-self:end}
 .m .sched__spots-text{font-size:12px;line-height:1}
-.m .sched__action{grid-area:action;width:auto;margin-top:18px;align-self:end}
-.m .cta.cta--glaze.sched__book{height:38px;padding:0 16px;font-size:13px;
+.m .sched__action{grid-area:action;width:auto;margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m .sched__action > *{width:100%;justify-content:center}
+.m .cta.cta--glaze.sched__book{width:100%;height:42px;padding:0 10px;font-size:13px;
   box-shadow:0 6px 12px -8px rgba(59,41,28,.5),inset 0 -3px 6px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.32)}
-.m .sched__btn{height:38px;padding:0 14px;font-size:13px}
-.m .sched__session.is-full{padding-bottom:20px}
-.m .sched__detail{padding-left:0}
-.m .sched__panel{padding:16px;gap:10px;background:#FDEEF2}
-.m .sched__waitlist{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.m .sched__wl-label{width:100%;font-size:11px;letter-spacing:.12em}
-.m .sched__wl-name{font-size:12px}
-.m .sched__next{flex-direction:column;align-items:flex-start;gap:10px;white-space:normal;font-size:13px;line-height:19px}
-.m .sched__link{font-size:13px}
+.m .sched__btn,.m-sd-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 10px;
+  border:.5px solid rgba(24,23,22,.4);border-radius:999px;font:400 13px/1 var(--sans);color:#181716;background:none}
+.m-sd-open:active,.m .sched__btn:active{transform:scale(.97)}
+.m .sched__btn .sched__arrow{display:none}                /* Join waitlist: text only on the phone */
+
+/* ---------- class drawer (View detail): a sheet from the bottom with the whole class ---------- */
+.m-sd{position:fixed;inset:0;z-index:70}
+.m-sd[hidden]{display:none}
+.m-sd__scrim{position:absolute;inset:0;background:rgba(38,20,12,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  opacity:0;transition:opacity .35s ease}
+.m-sd__sheet{position:absolute;left:0;right:0;bottom:0;max-height:90vh;max-height:90svh;display:flex;flex-direction:column;
+  background:#FFFDFB;border-radius:24px 24px 0 0;box-shadow:0 -18px 40px -20px rgba(40,10,10,.4);
+  transform:translateY(100%);transition:transform .5s cubic-bezier(.22,1,.36,1);will-change:transform}
+.m-sd.is-open .m-sd__scrim{opacity:1}
+.m-sd.is-open .m-sd__sheet{transform:translateY(var(--drag,0px))}
+.m-sd.is-dragging .m-sd__sheet{transition:none}
+.m-sd__grab{flex:none;height:26px;display:grid;place-items:center;touch-action:none}
+.m-sd__grab i{width:40px;height:4px;border-radius:4px;background:rgba(24,23,22,.18)}
+.m-sd__close{position:absolute;right:14px;top:12px;z-index:2;width:36px;height:36px;border-radius:50%;background:rgba(255,253,251,.92);
+  box-shadow:0 2px 8px rgba(40,10,10,.12)}
+.m-sd__close i{position:absolute;left:50%;top:50%;width:13px;height:1.2px;margin:-.6px 0 0 -6.5px;background:#181716;transform:rotate(45deg)}
+.m-sd__close i + i{transform:rotate(-45deg)}
+.m-sd__scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 24px}
+.m-sd__photo{height:210px;border-radius:14px;overflow:hidden;background:#F3E7E2}
+.m-sd__photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.m-sd__when{margin-top:20px;font:400 13px/1.3 var(--sans);color:#742128}
+.m-sd__name{margin-top:8px;font:400 30px/34px var(--serif);color:#1A1A1A}
+.m-sd__desc{margin-top:12px;font:400 15px/23px var(--sans);color:#5E4E50}
+.m-sd__facts{margin-top:22px;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:.5px solid #E9DFDC;border-bottom:.5px solid #E9DFDC}
+.m-sd__facts div{padding:14px 0}
+.m-sd__facts div + div{padding-left:14px;border-left:.5px solid #E9DFDC}
+.m-sd__facts dt{font:400 11px/1 var(--sans);color:#8B817C}
+.m-sd__facts dd{margin-top:6px;font:400 14px/1.25 var(--sans);color:#1A1A1A}
+.m-sd__spots{margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.m-sd__label{font:400 11px/1 var(--sans);color:#8B817C}
+.m-sd__spots .sched__meter{display:flex}
+.m-sd__spots .sched__meter i{width:8px;height:8px}
+.m-sd__spots-text{font:400 14px/1 var(--sans);color:#6B6B6B}
+.m-sd__spots-text.is-low{color:#770E17}
+.m-sd__wait{margin-top:20px}
+.m-sd__wait:empty{display:none}
+.m-sd__wait .sched__panel{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:8px;background:#FDEEF2}
+.m-sd__wait .sched__waitlist{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.m-sd__wait .sched__wl-label{width:100%;font-size:11px;letter-spacing:.12em}
+.m-sd__wait .sched__wl-name{font-size:12px}
+.m-sd__wait .sched__next{flex-direction:column;align-items:flex-start;gap:10px;white-space:normal;font-size:13px;line-height:19px}
+.m-sd__foot{flex:none;padding:14px 24px calc(16px + env(safe-area-inset-bottom));border-top:.5px solid #EFE6E2;background:#FFFDFB}
+.m-sd__foot > *{width:100%;justify-content:center}
+.m-sd__foot .cta.cta--glaze.sched__book{width:100%;height:50px;font-size:15px}
+.m-sd__foot .sched__btn{width:100%;height:50px;font-size:15px}
 .m .sched__note{margin-top:20px;font-size:12px;line-height:18px}
 
 /* =====================================================================================================
@@ -412,7 +450,7 @@ html.m-lock,html.m-lock body{overflow:hidden}
 
 @media (prefers-reduced-motion:reduce){
   .m-leaf,.m-st__palm,.m .m-you__spin,.m-ft__glow{animation:none}
-  .m-hero__photo,.m-tea__card,.m-pr__deck .pr-card{transition:none}
+  .m-hero__photo,.m-tea__card,.m-pr__deck .pr-card,.m-sd__sheet,.m-sd__scrim{transition:none}
   .m-dots .is-on,.m-st__dots button.is-on{animation:none}
   html:has(body.m){scroll-behavior:auto}
 }
