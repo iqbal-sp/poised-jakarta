@@ -15,7 +15,7 @@
 <!-- Cormorant Garamond (Schedule heading) + Figtree (small labels / CTAs) aren't local fonts → Google Fonts -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
-<link rel="stylesheet" href="style.css?v=1206y">
+<link rel="stylesheet" href="style.css?v=1207p">
 </head>
 <body>
 
@@ -379,19 +379,27 @@
   </div>
 </section>
 
-<!-- ============ CH8 · PRICING (postcards) ============
-     Figma: "Ch8 · Pricing — postcards (your layout)" (1304:1269), 1440×1048, scaled to the viewport width. Scrolls in normally.
-     Three postcards per tab (Class Packs / Memberships). They are dealt like a tarot spread: from a deck off the
-     bottom-left corner, each sweeps along a curved path into place (pricing.js). Switching tab gathers them back to
-     the deck and deals the other set. Prices / validity are DUMMY (as in Figma) until the studio's packages arrive. -->
+<!-- ============ CH8 · PRICING (tickets) ============
+     Figma: "Ch8 · Pricing — A2 · Tickets on grey" (1413:1843), 1440×1048, scaled to the viewport width. Scrolls in normally.
+     Three cinema tickets per tab (Class Packs / Memberships) on an espresso ground (#36241E), peach type. No flowers (the client's call).
+     Arrival: the middle ticket appears first, then the other two are dealt out from under it like poker cards and
+     spread to the left and right (pricing.js). Switching tab gathers them back under the middle one and deals the
+     other set. Prices / validity are DUMMY (as in Figma) until the studio's packages arrive. -->
 <section class="sec sec--pricing" id="pricing" aria-label="Pricing">
   <div class="canvas canvas--pricing">
+    <!-- sunlight through the palms: a warm patch on the ground with the leaves cut out (under the tickets);
+         the same leaves fall on the tickets as a soft espresso shadow (leaf--pr-shade, over them). Both move as one. -->
+    <div class="leaf leaf--pr leaf--pr-light" data-leaf data-leaf-strength=".5" data-leaf-period="6.8" aria-hidden="true">
+      <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
+        <img src="assets/pricing/leaf-light.png?v=2" alt="">
+      </div></div></div>
+    </div>
     <p class="pr__eyebrow" data-pr-in>Packages &amp; memberships</p>
     <h2 class="pr__title">
       <span class="pr__line"><span data-pr-line>Find your</span></span>
       <span class="pr__line"><span data-pr-line>rhythm</span></span>
     </h2>
-    <img class="pr__star" src="assets/pricing/star-16.svg" alt="" aria-hidden="true" style="left:462px;top:142px;width:16px;height:16px" data-pr-star>
+    <img class="pr__star" src="assets/pricing/star-16.svg?v=3" alt="" aria-hidden="true" style="left:462px;top:142px;width:16px;height:16px" data-pr-star>
 
     <div class="pr__tabs" role="tablist" aria-label="Packages" data-pr-tabs data-pr-in>
       <span class="pr__tab-ind" data-pr-ind aria-hidden="true"></span>
@@ -402,6 +410,8 @@
     <div class="pr__deck" role="tabpanel" aria-live="polite" data-pr-deck>
       <article class="pr-card" data-pr-card data-rot="-11" style="left:165.08px;top:450.14px">
         <div class="pr-card__paper" data-cursor-hover>
+          <img class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
+          <img class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 01</span></div>
           <h3 class="pr-card__name" data-f="name">Single class</h3>
           <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
@@ -409,22 +419,19 @@
           <i class="pr-card__rule" aria-hidden="true"></i>
           <ul class="pr-card__list" data-f="items"><li>1 group class</li><li>Any category</li><li>Book via WhatsApp</li></ul>
           <span class="pr-card__spacer"></span>
-          <a class="cta cta--solid pr-card__cta" href="#" data-magnetic data-cursor="blend">
-            <span class="cta__fill" aria-hidden="true"></span>
-            <span class="cta__inner" data-magnetic-inner>
-              <img class="cta__dot cta__dot--l" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
-              <span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span>
-              <img class="cta__dot cta__dot--r" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
-            </span>
-          </a>
-          <img class="pr-card__stamp" src="assets/pricing/stamp.png" alt="" aria-hidden="true" style="left:299.57px;top:377.82px" data-pr-stamp>
-          <div class="pr-card__postmark" aria-hidden="true" style="left:244.86px;top:419.43px" data-pr-postmark>
-            <img src="assets/pricing/postmark.png" alt=""><span class="pm pm--1">Poised</span><span class="pm pm--2">Jakarta</span><span class="pm pm--3" data-pr-date>01 · 12 · 26</span>
+          <div class="pr-card__stub">
+            <a class="cta cta--glaze pr-card__cta" href="#" data-cursor="blend">
+              <span class="cta__sheen" aria-hidden="true"></span>
+              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span></span>
+            </a>
+            <img class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true">
           </div>
         </div>
       </article>
-      <article class="pr-card" data-pr-card data-rot="0" style="left:486px;top:278px">
+      <article class="pr-card pr-card--mid" data-pr-card data-rot="0" style="left:486px;top:278px">
         <div class="pr-card__paper" data-cursor-hover>
+          <img class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
+          <img class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 02</span></div>
           <h3 class="pr-card__name" data-f="name">5-class pack</h3>
           <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
@@ -432,22 +439,19 @@
           <i class="pr-card__rule" aria-hidden="true"></i>
           <ul class="pr-card__list" data-f="items"><li>5 group classes</li><li>Any category</li><li>Book via WhatsApp</li></ul>
           <span class="pr-card__spacer"></span>
-          <a class="cta cta--solid pr-card__cta" href="#" data-magnetic data-cursor="blend">
-            <span class="cta__fill" aria-hidden="true"></span>
-            <span class="cta__inner" data-magnetic-inner>
-              <img class="cta__dot cta__dot--l" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
-              <span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span>
-              <img class="cta__dot cta__dot--r" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
-            </span>
-          </a>
-          <img class="pr-card__stamp" src="assets/pricing/stamp.png" alt="" aria-hidden="true" style="left:299.57px;top:72.82px" data-pr-stamp>
-          <div class="pr-card__postmark" aria-hidden="true" style="left:244.86px;top:123.43px" data-pr-postmark>
-            <img src="assets/pricing/postmark.png" alt=""><span class="pm pm--1">Poised</span><span class="pm pm--2">Jakarta</span><span class="pm pm--3" data-pr-date>01 · 12 · 26</span>
+          <div class="pr-card__stub">
+            <a class="cta cta--glaze pr-card__cta" href="#" data-cursor="blend">
+              <span class="cta__sheen" aria-hidden="true"></span>
+              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span></span>
+            </a>
+            <img class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true">
           </div>
         </div>
       </article>
       <article class="pr-card" data-pr-card data-rot="12" style="left:867.24px;top:176.3px">
         <div class="pr-card__paper" data-cursor-hover>
+          <img class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
+          <img class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 03</span></div>
           <h3 class="pr-card__name" data-f="name">10-class pack</h3>
           <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
@@ -455,17 +459,12 @@
           <i class="pr-card__rule" aria-hidden="true"></i>
           <ul class="pr-card__list" data-f="items"><li>10 group classes</li><li>Any category</li><li>Book via WhatsApp</li></ul>
           <span class="pr-card__spacer"></span>
-          <a class="cta cta--solid pr-card__cta" href="#" data-magnetic data-cursor="blend">
-            <span class="cta__fill" aria-hidden="true"></span>
-            <span class="cta__inner" data-magnetic-inner>
-              <img class="cta__dot cta__dot--l" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
-              <span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span>
-              <img class="cta__dot cta__dot--r" src="assets/pricing/cta-dot.svg" alt="" aria-hidden="true">
-            </span>
-          </a>
-          <img class="pr-card__stamp" src="assets/pricing/stamp.png" alt="" aria-hidden="true" style="left:299.57px;top:230.82px" data-pr-stamp>
-          <div class="pr-card__postmark" aria-hidden="true" style="left:244.86px;top:279.43px" data-pr-postmark>
-            <img src="assets/pricing/postmark.png" alt=""><span class="pm pm--1">Poised</span><span class="pm pm--2">Jakarta</span><span class="pm pm--3" data-pr-date>01 · 12 · 26</span>
+          <div class="pr-card__stub">
+            <a class="cta cta--glaze pr-card__cta" href="#" data-cursor="blend">
+              <span class="cta__sheen" aria-hidden="true"></span>
+              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span></span>
+            </a>
+            <img class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true">
           </div>
         </div>
       </article>
@@ -473,14 +472,12 @@
 
     <div class="pr__note" data-pr-in><p>Class packs for busy weeks, memberships for when movement becomes a habit, and private sessions made just for you.</p></div>
 
-    <div class="leaf leaf--pricing" data-leaf data-leaf-strength=".5" aria-hidden="true">
+    <div class="leaf leaf--pr leaf--pr-shade" data-leaf data-leaf-strength=".5" data-leaf-period="6.8" aria-hidden="true">
       <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
-        <img src="assets/pricing/leaf-pricing.png" alt="">
+        <img src="assets/pricing/leaf-shade.png?v=2" alt="">
       </div></div></div>
     </div>
-    <img class="pr__rose" src="assets/pricing/rose.png" alt="" aria-hidden="true" style="left:640px;top:821.98px;width:128px;height:166.03px" data-rot="118" data-pr-rose>
-    <img class="pr__rose" src="assets/pricing/rose.png" alt="" aria-hidden="true" style="left:1228.93px;top:88.14px;width:96px;height:124.52px" data-rot="-118" data-pr-rose>
-    <img class="pr__star" src="assets/pricing/star-12.svg" alt="" aria-hidden="true" style="left:1229px;top:854px;width:12px;height:12px" data-pr-star>
+    <img class="pr__star" src="assets/pricing/star-12.svg?v=3" alt="" aria-hidden="true" style="left:1229px;top:854px;width:12px;height:12px" data-pr-star>
   </div>
 </section>
 
@@ -818,7 +815,7 @@
 <script src="vendor/SplitText.min.js?v=3.15.1"></script>
 <script src="vendor/lenis.min.js?v=1.3.29"></script>
 <script src="cursor.js?v=1206d"></script>
-<script src="main.js?v=1206v"></script>
+<script src="main.js?v=1207p"></script>
 <script src="sand.js?v=1203e"></script>
 <script src="classes.js?v=1206u"></script>
 <script src="classes-mesh.js?v=1206d"></script>
@@ -826,7 +823,7 @@
 <script src="teachers.js?v=1206r"></script>
 <script src="studio.js?v=1206w"></script>
 <script src="schedule.js?v=1206za"></script>
-<script src="pricing.js?v=1203e"></script>
+<script src="pricing.js?v=1207p"></script>
 <script src="faq.js?v=1203e"></script>
 <script src="you.js?v=1203e"></script>
 <script src="visit.js?v=1203e"></script>

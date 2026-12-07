@@ -1,15 +1,14 @@
-/* Poised — Ch8 · Pricing, postcards (Figma "Ch8 · Pricing — postcards (your layout)", 1304:1269)
-   Two tabs (Class Packs / Memberships), three postcards each.
+/* Poised — Ch8 · Pricing, tickets on grey (Figma "Ch8 · Pricing — A2 · Tickets on grey", 1413:1843)
+   Two tabs (Class Packs / Memberships), three cinema tickets each. No flowers (the client's call).
 
-   Motion — a tarot spread
-   - arriving: eyebrow, title (out of its masks), tabs and the note come in; then the three postcards are dealt from
-     a deck just off the bottom-left corner: each sweeps along a curved path (MotionPath) up and across into its
-     place, turning from the dealer's angle to its own — all three together as one spread, on one smooth curve.
-     As the spread settles the stamps and postmarks are pressed on. The roses and stars drift in last.
-   - switching tab: the postcards are gathered back into the deck (last one first), their faces change, and the new
-     set is dealt the same way. The dark tab marker glides to the chosen tab.
-   - hover: the postcard is picked up — it lifts toward you, comes to the front, its shadow deepens and the stamp
-     tilts. The roses sway gently and the stars twinkle.
+   Motion — a poker deal from the middle
+   - arriving: eyebrow, title (out of its masks), tabs and the note come in. The middle ticket rises into place first,
+     on its own. Then the other two are dealt out from under it like poker cards: each slips out from beneath the
+     middle one, flicks along a short arc to the left / right, spins to its own angle and settles (a touch of
+     overshoot on the turn only). The stars drift in last.
+   - switching tab: the two side tickets slide back under the middle one, the middle one drops away, the faces
+     change, and the new set is dealt the same way. The oxblood tab marker glides to the chosen tab.
+   - hover: the ticket is picked up — it lifts toward you, comes to the front and its shadow widens.
 
    DATA: prices and validity are DUMMY (as in Figma) until the studio's packages arrive. The Memberships set mirrors
    the Class Packs layout with placeholder names. */
@@ -37,16 +36,14 @@
   const cards = $$('[data-pr-card]').map(el => {
     const left = parseFloat(el.style.left), top = parseFloat(el.style.top);
     return { el, rot: parseFloat(el.dataset.rot) || 0, cx: left + 200, cy: top + 260,
-      f: Object.fromEntries([...el.querySelectorAll('[data-f]')].map(n => [n.dataset.f, n])),
-      press: [el.querySelector('[data-pr-stamp]'), el.querySelector('[data-pr-postmark]')] };
+      f: Object.fromEntries([...el.querySelectorAll('[data-f]')].map(n => [n.dataset.f, n])) };
   });
+  const mid = cards.find(c => c.el.classList.contains('pr-card--mid')) || cards[1];
+  const sides = cards.filter(c => c !== mid);          // left first, then right — the dealer's order
+  const onTop = sides[sides.length - 1].el;            // the right ticket ends over the middle one's edge
   const tabs = $$('[data-pr-tab]'), ind = sec.querySelector('[data-pr-ind]');
-  const roses = $$('[data-pr-rose]'), stars = $$('[data-pr-star]');
+  const stars = $$('[data-pr-star]');
   const intro = $$('[data-pr-in]'), lines = $$('[data-pr-line]');
-
-  // postmarks carry today's date
-  const d = new Date(), two = n => String(n).padStart(2, '0');
-  $$('[data-pr-date]').forEach(n => { n.textContent = `${two(d.getDate())} · ${two(d.getMonth() + 1)} · ${two(d.getFullYear() % 100)}`; });
 
   function fill(set) {
     SETS[set].forEach((c, i) => {
@@ -58,41 +55,47 @@
   }
 
   /* ---------------- the deal ---------------- */
-  const DECK = { x: -260, y: 1260 };   // just off the bottom-left corner (design px)
-  const HAND = -38;                    // the angle cards leave the deck at
-  const startOf = c => ({ x: DECK.x - c.cx, y: DECK.y - c.cy });
-  const midOf = c => { const s = startOf(c); return { x: s.x * .42, y: s.y * .42 - 230 }; };   // arc up and across
-  const atDeck = () => cards.forEach(c => gsap.set(c.el, { ...startOf(c), rotation: HAND, scale: .9, autoAlpha: 0 }));
-  const atRest = () => cards.forEach(c => gsap.set(c.el, { x: 0, y: 0, rotation: c.rot, scale: 1, autoAlpha: 1 }));
+  // a side ticket waits squared up exactly under the middle one (its notches line up with the middle's, so nothing shows)
+  const stackOf = c => ({ x: mid.cx - c.cx, y: mid.cy - c.cy });
+  const arcOf = c => { const s = stackOf(c); return { x: s.x * .45, y: s.y * .45 - 46 }; };   // a short hop on the way out
+  const MID_IN = { y: 70, scale: .94, rotation: -4 };
+  const hidden = () => {
+    gsap.set(mid.el, { x: 0, ...MID_IN, autoAlpha: 0 });
+    sides.forEach(c => gsap.set(c.el, { ...stackOf(c), rotation: 0, scale: 1, autoAlpha: 0 }));
+  };
+  const atRest = () => { cards.forEach(c => gsap.set(c.el, { x: 0, y: 0, rotation: c.rot, scale: 1, autoAlpha: 1 })); gsap.set(onTop, { zIndex: 3 }); };
 
-  // all three travel together as one spread: a tiny offset so they fan out rather than queue, one smooth curve
-  // for position, turn and scale alike (no overshoot), and the stamps press on together as the spread settles
-  const DEAL = { dur: 1.4, gap: .06, ease: 'power2.inOut' };
+  const DEAL = { mid: 1, at: .55, gap: .1, fly: 1.05, turn: 1.25 };
   function deal() {
     const tl = gsap.timeline();
-    cards.forEach((c, i) => {
-      const at = i * DEAL.gap;
-      tl.set(c.el, { ...startOf(c), rotation: HAND, scale: .9, autoAlpha: 1 }, at)
+    // 1 · the middle ticket rises into place on its own
+    tl.fromTo(mid.el, { x: 0, ...MID_IN, autoAlpha: 0 },
+      { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: DEAL.mid, ease: 'power3.out' }, 0);
+    // 2 · the other two are dealt out from under it: a quick flick that glides to a stop, the spin settles last
+    sides.forEach((c, i) => {
+      const at = DEAL.at + i * DEAL.gap;
+      tl.set(c.el, { ...stackOf(c), rotation: 0, scale: 1, autoAlpha: 1 }, at)
         .to(c.el, hasPath
-          ? { motionPath: { path: [midOf(c), { x: 0, y: 0 }], curviness: 1.3 }, duration: DEAL.dur, ease: DEAL.ease }
-          : { x: 0, y: 0, duration: DEAL.dur, ease: DEAL.ease }, at)
-        .to(c.el, { rotation: c.rot, scale: 1, duration: DEAL.dur, ease: DEAL.ease }, at);
+          ? { motionPath: { path: [arcOf(c), { x: 0, y: 0 }], curviness: 1.2 }, duration: DEAL.fly, ease: 'power4.out' }
+          : { x: 0, y: 0, duration: DEAL.fly, ease: 'power4.out' }, at)
+        .to(c.el, { rotation: c.rot, duration: DEAL.turn, ease: 'back.out(1.6)' }, at)
+        // lifted off the table while it flies, then laid down
+        .to(c.el, { scale: 1.04, duration: DEAL.fly * .35, ease: 'power2.out' }, at)
+        .to(c.el, { scale: 1, duration: DEAL.fly * .6, ease: 'power2.inOut' }, at + DEAL.fly * .35);
+      // the right ticket rests over the middle one's edge (as in Figma): it comes out from under it and is laid down
+      // on top, at the top of its lift, when only a sliver of the two still overlaps
+      if (c.el === onTop) tl.set(c.el, { zIndex: 3 }, at + DEAL.fly * .45);
     });
-    tl.fromTo(cards.flatMap(c => c.press), { '--press': 1.3, autoAlpha: 0 },
-      { '--press': 1, autoAlpha: 1, duration: .5, ease: 'power3.out', stagger: .04 }, DEAL.dur - .25);
     return tl;
   }
   function gather() {
     const tl = gsap.timeline();
-    tl.to(cards.flatMap(c => c.press), { autoAlpha: 0, duration: .2 }, 0);
-    [...cards].reverse().forEach((c, i) => {
-      const at = i * .04;
-      tl.to(c.el, hasPath
-          ? { motionPath: { path: [midOf(c), startOf(c)], curviness: 1.3 }, duration: .7, ease: 'power2.in' }
-          : { ...startOf(c), duration: .7, ease: 'power2.in' }, at)
-        .to(c.el, { rotation: HAND, scale: .9, duration: .7, ease: 'power2.in' }, at)
-        .set(c.el, { autoAlpha: 0 }, at + .7);
+    tl.set(onTop, { zIndex: '' }, 0);
+    [...sides].reverse().forEach((c, i) => {
+      tl.to(c.el, { ...stackOf(c), rotation: 0, duration: .55, ease: 'power2.in' }, i * .06);
     });
+    tl.to(mid.el, { ...MID_IN, y: 40, autoAlpha: 0, duration: .35, ease: 'power2.in' }, .5)
+      .set(sides.map(c => c.el), { autoAlpha: 0 }, .85);
     return tl;
   }
 
@@ -120,27 +123,23 @@
     tabs[i].focus(); select(tabs[i].dataset.prTab);
   });
 
-  roses.forEach(r => gsap.set(r, { rotation: parseFloat(r.dataset.rot) || 0 }));
   fill('packs');
   document.fonts.ready.then(() => moveInd(tabs[0], true));
   if (REDUCED) { atRest(); return; }
 
   /* ---------------- ambient ---------------- */
-  roses.forEach((r, i) => gsap.to(r, { rotation: `+=${i ? -3 : 3}`, duration: 5 + i * 1.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2.5 }));
   stars.forEach((s, i) => gsap.fromTo(s, { scale: .7, opacity: .5 }, { scale: 1.15, opacity: 1, duration: 2.2 + i * .8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .6 }));
 
   /* ---------------- arrival ---------------- */
   gsap.set(lines, { yPercent: 110 });
   gsap.set(intro, { autoAlpha: 0, y: 14 });
-  gsap.set(roses, { autoAlpha: 0, scale: .85 });
-  atDeck();
+  hidden();
 
   const arrive = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
     .to(intro[0], { autoAlpha: 1, y: 0, duration: .6 }, 0)
     .to(lines, { yPercent: 0, duration: 1, stagger: .12 }, .05)
     .to(intro.slice(1), { autoAlpha: 1, y: 0, duration: .7 }, .3)
-    .add(deal(), .35)
-    .to(roses, { autoAlpha: 1, scale: 1, duration: 1.2, ease: 'power2.out', stagger: .15 }, 1.2);
+    .add(deal(), .35);
 
   gsap.matchMedia().add('(min-width: 1025px)', () => {
     ScrollTrigger.create({

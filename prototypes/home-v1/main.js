@@ -89,7 +89,7 @@ const leaves = gsap.utils.toArray('[data-leaf]').map((el, i) => {
   if (!REDUCED) {
     const breathe = gsap.fromTo(sway,
       { rotation: -0.45, x: -4, y: -2 },
-      { rotation: 0.45, x: 4, y: 3, duration: 5.5 + i * 1.3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      { rotation: 0.45, x: 4, y: 3, duration: parseFloat(el.dataset.leafPeriod) || 5.5 + i * 1.3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     // only while its section is on screen
     new IntersectionObserver(([e]) => e.isIntersecting ? breathe.resume() : breathe.pause()).observe(el.closest('.sec') || el);
   }

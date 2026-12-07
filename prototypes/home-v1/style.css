@@ -628,69 +628,73 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sched__empty{padding:40px 0;font:400 16px/1.5 var(--sans);color:#8B817C}
 .sched__note{font:400 13px/normal var(--sans);color:#8B817C}
 
-/* ---------- CH8 · PRICING — postcards (Figma 1304:1269) ----------
+/* ---------- CH8 · PRICING — tickets on espresso (Figma 1413:1843) ----------
    1440×1048 design px, scaled to the viewport width (--s). Cards are placed at their Figma spots; pricing.js owns
-   their transform (the deal), CSS only styles the paper and its hover. */
-.sec--pricing{height:calc(1048px * var(--s));background:#FDF8FA}
-.canvas--pricing{height:1048px;background:#FDF8FA}
-.pr__eyebrow{position:absolute;left:148px;top:104px;font:500 14px/normal "Figtree",var(--sans);color:#A77482;white-space:nowrap}
-.pr__title{position:absolute;left:148px;top:137px;width:269px;font:400 60px/1.15 var(--serif);color:#1A1A1A}
+   their transform (the deal), CSS only styles the ticket and its hover. No flowers anywhere (client's call). */
+.sec--pricing{height:calc(1048px * var(--s));background:#36241E}
+.canvas--pricing{height:1048px;background:#36241E}
+.pr__eyebrow{position:absolute;left:148px;top:104px;font:400 12px/normal var(--sans);font-stretch:115%;letter-spacing:2.4px;
+  text-transform:uppercase;color:#FF9370;white-space:nowrap}
+.pr__title{position:absolute;left:148px;top:137px;width:269px;font:400 60px/1.15 var(--serif);color:#FFB197}
 .pr__line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
 .pr__line > span{display:inline-block;will-change:transform}
 .pr__star{position:absolute;max-width:none;pointer-events:none;z-index:7;will-change:transform,opacity}
 
-/* tabs: a faint vertical track, the dark segment glides to the chosen tab */
+/* tabs: a faint vertical track, the coral segment glides to the chosen tab */
 .pr__tabs{position:absolute;left:148px;top:303px;width:133px;display:flex;flex-direction:column}
 .pr__tab{position:relative;display:flex;align-items:center;height:48px;padding-left:33px;text-align:left;
-  font:400 14px/normal var(--sans);color:rgba(26,26,26,.5);white-space:nowrap;transition:color .4s ease}
-.pr__tab::before{content:"";position:absolute;left:0;top:0;width:1px;height:100%;background:rgba(126,82,96,.3)}
-.pr__tab[aria-selected="true"]{color:#1A1A1A;font-weight:500}
-.pr__tab:hover{color:#1A1A1A}
-.pr__tab:focus-visible{outline:1px solid #7E5260;outline-offset:4px}
-.pr__tab-ind{position:absolute;left:0;top:0;width:1px;height:48px;background:#7E5260;z-index:1;will-change:transform}
+  font:400 14px/normal var(--sans);color:rgba(255,177,151,.6);white-space:nowrap;transition:color .4s ease}
+.pr__tab::before{content:"";position:absolute;left:0;top:0;width:1px;height:100%;background:#5E504B}
+.pr__tab[aria-selected="true"]{color:#FFB197;font-weight:500}
+.pr__tab:hover{color:#FFB197}
+.pr__tab:focus-visible{outline:1px solid #FF9370;outline-offset:4px}
+.pr__tab-ind{position:absolute;left:0;top:0;width:1px;height:48px;background:#FF9370;z-index:1;will-change:transform}
 
-/* postcards: 400×520 paper, 3px radius, soft warm shadow; the deal moves .pr-card, the hover lifts the paper */
+/* tickets: 400×520 paper with notched sides at the tear line (ticket.svg, Figma component 1413:1820) and a soft,
+   layered shadow that follows the notches — Figma's 6 thin drop-shadows baked into ticket-shadow.png (half scale,
+   150px padding), so no CSS filter is ever re-rendered. The deal moves .pr-card; the hover
+   lifts the paper. The middle ticket sits on top: the other two are dealt out from under it. */
 .pr__deck{position:absolute;inset:0;pointer-events:none}
-.pr-card{position:absolute;width:400px;height:520px;pointer-events:auto;will-change:transform}
+.pr-card{position:absolute;width:400px;height:520px;pointer-events:auto;will-change:transform;z-index:1}
+.pr-card--mid{z-index:2}
 .pr-card:hover{z-index:5}
-.pr-card__paper{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:40px 36px 36px;
-  border-radius:3px;background:#fff;box-shadow:0 22px 30px rgba(107,61,66,.08);
-  transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s cubic-bezier(.16,1,.3,1)}
-.pr-card:hover .pr-card__paper{transform:translateY(-12px) scale(1.015);box-shadow:0 34px 48px rgba(107,61,66,.14)}
+.pr-card__paper{position:absolute;inset:0;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:16px;
+  padding:40px 36px 36px;will-change:transform;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.pr-card__ticket{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:-1;pointer-events:none}
+.pr-card__shadow{position:absolute;left:-150px;top:-150px;width:700px;height:820px;max-width:none;z-index:-2;pointer-events:none}
+/* hover: picked up — lifts toward you; a second, wider shadow fades in under it (opacity only, no filter animation) */
+.pr-card__paper::before{content:"";position:absolute;left:6%;right:6%;top:10%;bottom:-2%;z-index:-3;border-radius:24px;pointer-events:none;
+  box-shadow:0 40px 70px rgba(20,12,9,.3);opacity:0;will-change:opacity;transition:opacity .7s cubic-bezier(.16,1,.3,1)}
+.pr-card:hover .pr-card__paper{transform:translateY(-12px) scale(1.015)}
+.pr-card:hover .pr-card__paper::before{opacity:1}
 .pr-card__top{width:100%;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
-.pr-card__kind{font:500 13px/normal var(--sans);color:#A77482}
-.pr-card__no{font:italic 400 17px/normal var(--sans);color:#8E7C7C}
-.pr-card__name{font:400 34px/normal var(--serif);color:#2A2023;white-space:nowrap}
+.pr-card__kind{font:500 13px/normal var(--sans);color:#742128}
+.pr-card__no{font:italic 400 17px/normal var(--sans);color:#8B817C}
+.pr-card__name{font:400 34px/normal var(--serif);color:#1A1A1A;white-space:nowrap}
 .pr-card__price{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
-.pr-card__cur{font:500 13px/normal var(--sans);color:#5E4E50}
-.pr-card__amt{font:400 40px/1 var(--serif);color:#2A2023}
-.pr-card__valid{font:400 14px/normal var(--sans);color:#8E7C7C;white-space:nowrap}
-.pr-card__rule{display:block;width:100%;height:1px;background:#DBCCC9;box-shadow:0 -.5px .5px rgba(107,69,74,.06),0 1px 0 #fff}
+.pr-card__cur{font:500 13px/normal var(--sans);color:#5C5250}
+.pr-card__amt{font:400 40px/1 var(--serif);color:#1A1A1A}
+.pr-card__valid{font:400 14px/normal var(--sans);color:#8B817C;white-space:nowrap}
+.pr-card__rule{display:block;width:100%;height:1px;background:#E6DCDA;box-shadow:0 -.5px .5px rgba(107,69,74,.06),0 1px 0 #fff}
 .pr-card__list{list-style:none;display:flex;flex-direction:column;gap:10px}
-.pr-card__list li{display:flex;align-items:center;gap:10px;font:400 15px/normal var(--sans);color:#5E4E50;white-space:nowrap}
-.pr-card__list li::before{content:"";width:5px;height:5px;border-radius:50%;background:#A77482;flex:none}
+.pr-card__list li{display:flex;align-items:center;gap:10px;font:400 15px/normal var(--sans);color:#5C5250;white-space:nowrap}
+.pr-card__list li::before{content:"";width:5px;height:5px;border-radius:50%;background:#742128;flex:none}
 .pr-card__spacer{flex:1 1 0;min-height:1px}
-.pr-card__cta{flex:none}
-/* stamp + postmark: the stamp tilts a touch on hover, as if the card were picked up */
-.pr-card__stamp{position:absolute;width:66px;height:91px;max-width:none;transform:rotate(-2deg) scale(var(--press,1));pointer-events:none;
-  filter:drop-shadow(1px 4px 4px rgba(89,56,56,.1)) drop-shadow(0 1px .75px rgba(89,56,56,.18));transition:transform .7s cubic-bezier(.16,1,.3,1)}
-.pr-card:hover .pr-card__stamp{transform:rotate(-6deg) translateY(-2px) scale(var(--press,1))}
-.pr-card__postmark{position:absolute;width:140px;height:64px;transform:rotate(8deg) scale(var(--press,1));pointer-events:none}
-.pr-card__postmark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:none}
-.pm{position:absolute;color:rgba(142,94,107,.82);white-space:nowrap;line-height:normal}
-.pm--1{left:20.58px;top:15.5px;font:500 6px/normal "Figtree",var(--sans);letter-spacing:.72px}
-.pm--2{left:15.58px;top:24.5px;font:italic 400 12px/normal "Cormorant Garamond",var(--serif)}
-.pm--3{left:16.58px;top:40.5px;font:500 5.5px/normal "Figtree",var(--sans);letter-spacing:.33px}
+/* stub (below the tear line): the glazed WhatsApp pill + a barcode */
+.pr-card__stub{width:100%;display:flex;align-items:center;justify-content:space-between}
+.cta.cta--glaze.pr-card__cta{width:auto;height:42px;padding:0 22px;font-size:14px}
+.pr-card__barcode{width:69px;height:30px;max-width:none}
 
-.pr__note{position:absolute;left:832px;top:853px;width:358px;padding:10px 0 10px 32px;border-left:.5px solid rgba(126,82,96,.3)}
-.pr__note p{font:400 16px/1.5 var(--sans);color:#6B6B6B}
+.pr__note{position:absolute;left:832px;top:853px;width:358px;padding:10px 0 10px 32px;border-left:.5px solid rgba(255,177,151,.25)}
+.pr__note p{font:400 16px/1.5 var(--sans);color:#FFB197}
 
-/* leaf shadow over the cards (soft, multiply 60%) + two roses */
-.leaf--pricing{left:520px;top:-120px;width:1150px;height:676px;opacity:.6;z-index:6;mix-blend-mode:normal}
-/* leaf-pricing.png = the leaf × the #FDF8FA ground (multiply baked) with the feather baked in, and it fades out before the
-   section's top edge — the box starts 120px above the section, so the straight cut there read as a seam under Schedule */
-.pr__rose{position:absolute;max-width:none;z-index:7;pointer-events:none;will-change:transform;
-  filter:drop-shadow(0 8px 14px rgba(102,56,64,.16))}
+/* sunlight through the palms (baked from leaf-shadow.png): leaf-light.png = a warm #FFB197 patch with the palms cut out,
+   under the tickets; leaf-shade.png = the same palms as an espresso shadow, over the tickets. Plain alpha: no blend
+   modes and no CSS mask — every edge fade is baked into the PNGs (nothing above the section's top edge, which sits
+   120px into the box), so nothing is re-rendered while they drift. One breathing period (data-leaf-period) for both. */
+.leaf--pr{left:520px;top:-120px;width:1150px;height:676px;mix-blend-mode:normal}
+.leaf--pr-light{opacity:.45;z-index:0}
+.leaf--pr-shade{opacity:.55;z-index:6}
 
 /* ---------- CH9 · FAQ — Before your first class (Figma 1316:1278) ----------
    1440 wide, auto height (faq.js sets --fq-h from the content as answers open/close), scaled to the viewport width (--s).
@@ -968,7 +972,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.cls__head button,.cls__img,.cls__card::after,.cls__link-label::after,.cls__arrow,.cls__arrow img,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span,.studio__cta,.studio__cta-arrow > span,.studio__print,.studio__photo img,.sched__day,.sched__name,.sched__btn,.sched__btn-icon img,.sched__arrow > span,.sched__link::after,.pr__tab,.pr-card__paper,.pr-card__stamp,.faq__card,.faq__stamp,.faq__text,.faq__no,.faq__toggle,.faq__toggle-fill,.faq__toggle i,.faq__wa-arrow > span,.you__img,.you__shade,.you__cap,.you__type-a,.you__type-b,.you__type-c,.vs-pin__badge,.vs__chip,.vs__chip img,.vs__studio,.vs__studio-photo img,.vs-card__photo img,.vs__route,.vs__open-arrow > span,.vs-pop__close{transition:none}
+  .marker,.marker img,.roll,.menu__icon,.cta__fill,.cta__dot,.menu-link > *,.menu-link__num,.menu-close__icon,.cls__head button,.cls__img,.cls__card::after,.cls__link-label::after,.cls__arrow,.cls__arrow img,.ch5__card img,.ch5__arrow,.ch5__arrow::before,.ch5__glyph > span,.studio__cta,.studio__cta-arrow > span,.studio__print,.studio__photo img,.sched__day,.sched__name,.sched__btn,.sched__btn-icon img,.sched__arrow > span,.sched__link::after,.pr__tab,.pr-card__paper,.faq__card,.faq__stamp,.faq__text,.faq__no,.faq__toggle,.faq__toggle-fill,.faq__toggle i,.faq__wa-arrow > span,.you__img,.you__shade,.you__cap,.you__type-a,.you__type-b,.you__type-c,.vs-pin__badge,.vs__chip,.vs__chip img,.vs__studio,.vs__studio-photo img,.vs-card__photo img,.vs__route,.vs__open-arrow > span,.vs-pop__close{transition:none}
   .vs-pin__dot i{animation:none}
   .sched__link:hover::after,.sched__link:focus-visible::after{animation:none}
   .liquid__glow{animation:none}
