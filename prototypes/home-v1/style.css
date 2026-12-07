@@ -16,6 +16,7 @@
 html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{display:block}
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden}   /* holds filter defs only — must not take a line box above the hero */
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
@@ -1088,3 +1089,48 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .liquid__glow{animation:none}
   .cls__link-icon img{animation:none!important}
 }
+
+/* ---------- Hero · Arc wall (Figma "Hero · Wheel — wall & palm shadow" 1463:2385) ----------
+   .ha-wall = full-screen plaster (real px, under the scaled canvas). Everything else in design px:
+   the sunlight FX fills the whole canvas (anchored to its corners), the 1440×847 stage is centred. */
+.sec--hero[data-hero="arc"]{background:#FEF6EB}
+.ha-wall{position:absolute;inset:0;will-change:transform;background:#FEF6EB url(assets/hero-arc/wall.webp) 50% 50%/cover;transform-origin:50% 50%}
+/* Warm sun glow (Figma: radial at 1224, 67.76 · radii 1152 × 847) — anchored to the top-right, static (a moving full-screen blend layer costs every frame) */
+.ha-glow{position:absolute;inset:-80px;mix-blend-mode:multiply;
+  background:radial-gradient(1152px 847px at calc(100% - 296px) calc(67.76px + 80px),
+    rgba(254,246,235,.42) 0%, rgba(254,246,235,.16) 45%, rgba(254,246,235,0) 100%)}
+.ha-falloff{position:absolute;inset:0;mix-blend-mode:multiply;
+  background:linear-gradient(210.46deg, rgba(199,168,133,0) 0%, rgba(199,168,133,.05) 60%, rgba(178,148,112,.22) 100%)}
+/* two feathered palm shadows (Figma: leaf 1100×647 at .7, multiply, radial feather). The feather and the .7 are
+   baked into the images (assets/hero-arc/leaf-*.webp): a CSS mask around a moving layer forces a repaint every frame. */
+.ha-leaf{height:647px}
+.ha-leaf--right{top:-30px;right:-184px;width:621px}
+.ha-leaf--left{top:-90px;left:-130px;width:1100px}
+
+/* real leaves on the wind (hero-leaves.js): full-screen WebGL layer on top of the whole hero; each leaf fades itself in */
+.ha-leaves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:50% 50%}
+.ha-stage{will-change:transform}   /* scaled on scroll (main.js 2a): keep it on the compositor */
+.ha-stage > svg{position:absolute;overflow:visible;pointer-events:none}
+.ha-arcs{left:-712px;top:-1081px;width:2864px;height:3067px}      /* hairline arcs + 3 stars (Group 14); the 1px emboss is an offset copy, not an SVG filter */
+.ha-arc{left:-35px;top:513px;width:1510px;height:1510px}          /* the arc the photos sit on (Ellipse 13) */
+.ha-star{transform-box:fill-box;transform-origin:50% 50%}
+/* --lsi (arrival) + --lso (scroll-out) open the tracking, in em */
+.ha-title{position:absolute;left:411px;top:133px;width:618px;display:flex;flex-direction:column;align-items:center;gap:44px;
+  font:400 140px/1 var(--serif);color:#000;pointer-events:none}
+.ha-title span{display:block;white-space:nowrap;text-box:trim-both cap alphabetic;letter-spacing:calc((var(--lsi, 0) + var(--lso, 0)) * 1em)}
+.ha-photos{list-style:none}
+/* 139px photo + 1.5px outside stroke = 142 (graded + inner shadow baked in the Figma export) */
+.ha-photo{position:absolute;left:var(--x);top:var(--y);width:142px;height:142px;will-change:transform}
+.ha-photo:nth-child(3){z-index:3}
+.ha-photo:nth-child(2),.ha-photo:nth-child(4){z-index:2}
+.ha-photo__link{display:block;width:100%;height:100%;border-radius:50%}
+.ha-photo__link:focus-visible{outline:1px solid #770E17;outline-offset:6px}
+.ha-photo__orb,.ha-photo__lift{position:absolute;inset:0;display:block;border-radius:50%}
+.ha-photo__lift img{width:100%;height:100%}
+/* a soft band of light that crosses the photo on hover (inside the 139px disc, not over the stroke) */
+.ha-photo__sheen{position:absolute;inset:1.5px;border-radius:50%;overflow:hidden;pointer-events:none}
+.ha-photo__sheen::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:60%;transform:translateX(var(--sx,-160%)) skewX(-18deg);
+  background:linear-gradient(90deg,rgba(255,250,242,0) 0%,rgba(255,250,242,.28) 50%,rgba(255,250,242,0) 100%)}
+.ha-foot{position:absolute;left:0;right:0;top:676px;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none}
+.ha-foot > *{pointer-events:auto}
+.ha-tag{font:400 20px/1.5 var(--sans);font-stretch:100%;color:#34090C;white-space:nowrap}

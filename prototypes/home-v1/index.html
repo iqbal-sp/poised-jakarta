@@ -15,7 +15,11 @@
 <!-- Cormorant Garamond (Schedule heading) + Figtree (small labels / CTAs) + Pinyon Script (Ch10 embossed words) aren't local fonts → Google Fonts -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
-<link rel="stylesheet" href="style.css?v=1207-studio1">
+<!-- hero leaves (three.js): fetched early so they are ready by the time the photos land -->
+<link rel="modulepreload" href="hero-leaves.js?v=1207g">
+<link rel="modulepreload" href="vendor/three.module.js">
+<link rel="modulepreload" href="vendor/three.core.js">
+<link rel="stylesheet" href="style.css?v=1207-arc10">
 </head>
 <body>
 
@@ -49,6 +53,104 @@
 </header>
 
 <!-- ============ HERO ============ -->
+<!-- Hero = exactly one screen. Figma: "Hero · Wheel — wall & palm shadow" (1463:2385), 1440×847.
+     · wall layer (full screen, real px): sand-finish plaster in #FEF6EB (docs/references/hero-wall/make_wall.py)
+     · canvas (design px, scaled by --hs): the sunlight FX (warm glow, fall-off, two feathered palm shadows that follow
+       the mouse — main.js 1), and the centred 1440×847 stage: hairline arcs with stars, the photo arc, the five
+       class photos (graded in Figma, exported 3×), POISED / JAKARTA, tagline + the glazed CTA. Motion: hero-arc.js.
+     The previous hero (Rotunda linen, three.js) is kept: open the page with ?hero=rotunda (template below),
+     git tag hero-rotunda-2026-12-07. -->
+<section class="sec sec--hero" aria-label="Poised" data-hero="arc">
+  <div class="ha-wall" data-hero-layer aria-hidden="true"></div>
+
+  <div class="canvas canvas--hero">
+    <div class="sunfx" aria-hidden="true">
+      <div class="ha-glow"></div>
+      <div class="ha-falloff"></div>
+      <div class="leaf ha-leaf ha-leaf--right" data-leaf data-leaf-strength=".8">
+        <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway"><img src="assets/hero-arc/leaf-right.webp" alt=""></div></div></div>
+      </div>
+      <div class="leaf ha-leaf ha-leaf--left" data-leaf data-leaf-strength=".6" data-leaf-period="7.2">
+        <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway"><img src="assets/hero-arc/leaf-left.webp" alt=""></div></div></div>
+      </div>
+    </div>
+
+    <div class="stage stage--front ha-stage">
+      <!-- hairline arcs + 3 stars (Figma Group 14, inline so they can be drawn in; see assets/hero-arc/arcs-flat.svg) -->
+      <svg class="ha-arcs" data-ox="-712" data-oy="-1081" width="2864" height="3067" aria-hidden="true" focusable="false" viewBox="0 0 2864 3067" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g>
+      <circle pathLength="1" cx="753.5" cy="2299.5" r="753.25" stroke-width="0.5" stroke="#EFE7DF"/>
+      <circle pathLength="1" cx="753.5" cy="2300.5" r="753.25" stroke-width="0.5" stroke="#EAE1D6"/>
+      </g>
+      <g>
+      <circle pathLength="1" cx="2110.5" cy="2312.5" r="753.25" stroke-width="0.5" stroke="#EFE7DF"/>
+      <circle pathLength="1" cx="2110.5" cy="2313.5" r="753.25" stroke-width="0.5" stroke="#EAE1D6"/>
+      </g>
+      <g>
+      <circle pathLength="1" cx="1405.5" cy="2089" r="753.25" stroke-width="0.5" stroke="#EFE7DF"/>
+      <circle pathLength="1" cx="1405.5" cy="2089.5" r="753.25" stroke-width="0.5" stroke="#EAE1D6"/>
+      </g>
+      <circle pathLength="1" cx="1508" cy="753" r="752.75" stroke-width="0.5" stroke="#EAE1D6"/>
+      <path class="ha-star" d="M1121.36 1389.64L1118.16 1394.69L1124 1396L1118.16 1397.31L1121.36 1402.36L1116.31 1399.16L1115 1405L1113.69 1399.16L1108.64 1402.36L1111.84 1397.31L1106 1396L1111.84 1394.69L1108.64 1389.64L1113.69 1392.84L1115 1387L1116.31 1392.84L1121.36 1389.64Z" fill="#D3B8B8"/>
+      <path class="ha-star" d="M1963.36 1569.64L1960.16 1574.69L1966 1576L1960.16 1577.31L1963.36 1582.36L1958.31 1579.16L1957 1585L1955.69 1579.16L1950.64 1582.36L1953.84 1577.31L1948 1576L1953.84 1574.69L1950.64 1569.64L1955.69 1572.84L1957 1567L1958.31 1572.84L1963.36 1569.64Z" fill="#D3B8B8"/>
+      <path class="ha-star" d="M879.36 1550.64L876.16 1555.69L882 1557L876.16 1558.31L879.36 1563.36L874.31 1560.16L873 1566L871.69 1560.16L866.64 1563.36L869.84 1558.31L864 1557L869.84 1555.69L866.64 1550.64L871.69 1553.84L873 1548L874.31 1553.84L879.36 1550.64Z" fill="#D3B8B8"/>
+      </svg>
+      <!-- the arc the photos sit on (Figma Ellipse 13): centre (720, 1268) · r 755 in stage px -->
+      <svg class="ha-arc" data-ox="-35" data-oy="513" width="1510" height="1510" viewBox="0 0 1510 1510" fill="none" aria-hidden="true" focusable="false"><circle pathLength="1" cx="755" cy="755" r="754.5" stroke="#DECBAF"/></svg>
+
+      <h1 class="ha-title"><span>POISED</span><span>JAKARTA</span></h1>
+
+      <!-- 5 photos on the arc. Layers: li = mouse parallax · orb = travel along the arc (arrival, making room, scroll-out)
+           · lift = hover lift. Click: to Classes (and its tab). -->
+      <ul class="ha-photos" role="list">
+        <li class="ha-photo" style="--x:112.5px;--y:665.5px" data-depth=".7">
+          <a class="ha-photo__link" href="#classes" data-class-index="2" data-cursor="label" data-cursor-label="Yoga" aria-label="Yoga">
+            <span class="ha-photo__orb"><span class="ha-photo__lift"><img src="assets/hero-arc/yoga.webp" alt="Yoga, tree pose"><span class="ha-photo__sheen" aria-hidden="true"></span></span></span>
+          </a>
+        </li>
+        <li class="ha-photo" style="--x:333.5px;--y:511.5px" data-depth="1">
+          <a class="ha-photo__link" href="#classes" data-class-index="3" data-cursor="label" data-cursor-label="Movements" aria-label="Movements">
+            <span class="ha-photo__orb"><span class="ha-photo__lift"><img src="assets/hero-arc/movements.webp" alt="Movements, an arabesque at the barre"><span class="ha-photo__sheen" aria-hidden="true"></span></span></span>
+          </a>
+        </li>
+        <li class="ha-photo" style="--x:648.5px;--y:441.5px" data-depth="1.2">
+          <a class="ha-photo__link" href="#classes" data-cursor="label" data-cursor-label="You" aria-label="You">
+            <span class="ha-photo__orb"><span class="ha-photo__lift"><img src="assets/hero-arc/you.webp" alt="Two members at the barre"><span class="ha-photo__sheen" aria-hidden="true"></span></span></span>
+          </a>
+        </li>
+        <li class="ha-photo" style="--x:961.5px;--y:511.5px" data-depth="1">
+          <a class="ha-photo__link" href="#classes" data-class-index="0" data-cursor="label" data-cursor-label="Barre" aria-label="Barre">
+            <span class="ha-photo__orb"><span class="ha-photo__lift"><img src="assets/hero-arc/barre.webp" alt="Barre at the studio window"><span class="ha-photo__sheen" aria-hidden="true"></span></span></span>
+          </a>
+        </li>
+        <li class="ha-photo" style="--x:1178.5px;--y:665.5px" data-depth=".7">
+          <a class="ha-photo__link" href="#classes" data-class-index="1" data-cursor="label" data-cursor-label="Pilates" aria-label="Pilates">
+            <span class="ha-photo__orb"><span class="ha-photo__lift"><img src="assets/hero-arc/pilates.webp" alt="Pilates on the reformer"><span class="ha-photo__sheen" aria-hidden="true"></span></span></span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="ha-foot">
+        <p class="ha-tag">Movement with intention</p>
+        <!-- the site's oxblood glaze pill; sheen follows the cursor (main.js 1d) -->
+        <a class="cta cta--glaze" href="#" data-cursor="blend">
+          <span class="cta__sheen" aria-hidden="true"></span>
+          <span class="cta__inner">
+            <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-veil" data-veil aria-hidden="true"></div>
+  </div>
+
+  <!-- real leaves on a soft breeze (three.js, hero-leaves.js): the top layer, falling from the two palms -->
+  <canvas class="ha-leaves" data-leaves data-hero-layer aria-hidden="true"></canvas>
+</section>
+
+<!-- Previous hero, kept for going back: index.html?hero=rotunda swaps it in (and loads hero-museum.js). -->
+<template id="hero-rotunda">
 <!-- Hero = exactly one screen. Figma: "Hero · Rotunda linen — B" (1368:1371).
      · museum layer (full screen, real px): the rotunda + linen banners + maple shadow, drawn by hero-museum.js (three.js).
        The <img> is the poster / no-WebGL fallback; the canvas fades in over it once the first frame is drawn.
@@ -84,6 +186,14 @@
     <div class="hero-veil" data-veil aria-hidden="true"></div>
   </div>
 </section>
+</template>
+<script>
+  if (new URLSearchParams(location.search).get('hero') === 'rotunda') {
+    const cur = document.querySelector('.sec--hero');
+    cur.replaceWith(document.getElementById('hero-rotunda').content.cloneNode(true));
+    document.documentElement.classList.add('hero-rotunda');
+  }
+</script>
 
 <!-- ============ MANIFESTO ============ -->
 <section class="sec sec--manifesto" id="manifesto" aria-label="Manifesto">
@@ -910,6 +1020,18 @@
 <script src="you.js?v=1207-wheel3"></script>
 <script src="visit.js?v=1207pop"></script>
 <script src="footer.js?v=1207-ft1"></script>
-<script type="module" src="hero-museum.js?v=1205s"></script>
+<script>
+  // previous hero (Rotunda linen) only when asked for with ?hero=rotunda; otherwise the arc hero
+  if (document.documentElement.classList.contains('hero-rotunda')) {
+    const m = document.createElement('script'); m.type = 'module'; m.src = 'hero-museum.js?v=1205s'; document.body.appendChild(m);
+  }
+</script>
+<script src="hero-arc.js?v=1207k"></script>
+<script>
+  // leaves on the wind (three.js) — only for the arc hero, and not for reduced motion
+  if (!document.documentElement.classList.contains('hero-rotunda') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const m = document.createElement('script'); m.type = 'module'; m.src = 'hero-leaves.js?v=1207g'; document.body.appendChild(m);
+  }
+</script>
 </body>
 </html>
