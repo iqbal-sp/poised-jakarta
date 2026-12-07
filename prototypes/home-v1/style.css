@@ -462,10 +462,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__line--2{left:231px;top:240px}
 .ch5__line > span{display:inline-block;will-change:transform}
 
-/* ---------- CH6 · THE STUDIO (Figma 1254:1265) ----------
-   1440×922 design px, scaled to the viewport width (--s) like the manifesto. White ground, feathered leaf shadow. */
+/* ---------- CH6 · THE STUDIO (Figma 1421:1824 "scrapbook · BG A") ----------
+   1440×1100 design px, scaled to the viewport width (--s) like the manifesto. A sunlit limewash wall, a palm shadow and a
+   sheer linen curtain (all Figma AI), a torn oxblood paper with the copy and a tilted print strip held by a paperclip. */
 /* rises over Teachers (pulled up one screen into Teachers' hold) inside a growing circular dome — teachers.js */
-.sec--studio{height:calc(922px * var(--s));background:transparent;margin-top:-100vh;z-index:5;isolation:isolate}
+.sec--studio{height:calc(1100px * var(--s));background:transparent;margin-top:-100vh;z-index:5;isolation:isolate}
 /* the dome: a box whose top corners are quarter circles of half the width (= the top of a circle tangent to the section's
    top edge). teachers.js scales it up from its top centre while the inner layer scales down by the same amount, so the
    content stays put and only the curve grows — all on the compositor, nothing is repainted while it rises */
@@ -478,54 +479,50 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .studio__rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;will-change:opacity;
   box-shadow:inset 0 0 26px rgba(255,236,232,.75),inset 0 0 3px rgba(255,255,255,.7)}
 .studio__dome.is-open > .studio__rim{display:none}
-.canvas--studio{height:922px;background:#FFFFFF}   /* "thin twine" (Figma 1355:1606): a plain white ground */
-.leaf--studio{left:480px;top:-130px;width:1150px;height:676px;opacity:.28;mix-blend-mode:normal}   /* multiply + feather baked into leaf-studio.png */
+.canvas--studio{height:1100px;overflow:clip;background:#EFE3D2 url(assets/studio/wall.jpg) 50% 50%/cover}
+/* palm shadow 980² at (-110,-120), multiplied (.leaf) at 85%; the shared leaf system drifts it with the cursor */
+.leaf--studio{left:-110px;top:-120px;width:980px;height:980px;opacity:.85}
+/* linen curtain 820×1290 at (898.8,-40), screened in at 50% (a sheer glow on the wall). The outer box takes the arrival,
+   the inner one the breeze: it hangs from the top, so it pivots there and the hem travels most */
+.studio__curtain{position:absolute;left:898.8px;top:-40px;width:820px;height:1290px;mix-blend-mode:screen;opacity:.5;
+  pointer-events:none;will-change:transform,opacity}
+.studio__curtain-sway{position:absolute;inset:0;transform-origin:50% 0;will-change:transform}
+.studio__curtain img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(.75px)}
+.studio__curtain img.is-windy{filter:url(#st-wind) blur(.75px)}   /* only while a gust passes (studio.js) */
+.studio__wind-def{position:absolute;width:0;height:0;overflow:hidden}
+/* the torn oxblood paper 1020², centred at (717.5, 553.6), turned 0.8° (Figma +0.8° = CCW), multiplied onto the wall */
+.studio__paper{position:absolute;left:207.5px;top:43.6px;width:1020px;height:1020px;transform:rotate(-.8deg);mix-blend-mode:multiply;pointer-events:none}
+.studio__paper img{display:block;width:100%;height:100%}
 
-.studio__title{position:absolute;left:120px;top:150px;width:400px;font:400 60px/1.15 var(--serif);color:#1A1A1A}
+.studio__title{position:absolute;left:504px;top:178px;width:432px;font:400 60px/1.25 var(--serif);color:#FFE3E5;text-align:center}
 .studio__line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .studio__line > span{display:inline-block;will-change:transform}
-.studio__body{position:absolute;left:840px;top:156px;width:400px;font:400 16px/1.5 var(--sans);color:#6B6B6B}
-/* outline pill: border firms up, label rolls, arrow passes through, magnetic (main.js) */
-.studio__cta-wrap{position:absolute;left:840px;top:304px}
-.studio__cta{display:flex;padding:11px 20px;border:.5px solid rgba(24,23,22,.4);border-radius:999px;color:#181716;
-  font:600 13px/normal "Figtree",var(--sans);letter-spacing:.52px;white-space:nowrap;transition:border-color .45s ease,background-color .45s ease;will-change:transform}
-.studio__cta-inner{display:flex;align-items:center;gap:8px;will-change:transform}
-.studio__cta-label{display:block;overflow:hidden;line-height:1.2}
-.studio__cta-arrow{position:relative;display:block;overflow:hidden;width:14px;font:400 14px/1.2 "Figtree",var(--sans);text-align:center}
-.studio__cta-arrow > span{position:relative;display:block;transition:transform .55s cubic-bezier(.65,0,.15,1)}
-.studio__cta-arrow > span::after{content:attr(data-g);content:attr(data-g) / "";position:absolute;top:0;left:-100%;width:100%}
-.studio__cta:hover,.studio__cta:focus-visible{border-color:#181716;background-color:rgba(24,23,22,.03)}
-.studio__cta:hover .roll,.studio__cta:focus-visible .roll{transform:translateY(-100%)}
-.studio__cta:hover .studio__cta-arrow > span,.studio__cta:focus-visible .studio__cta-arrow > span{transform:translateX(100%)}
-.studio__cta:focus-visible{outline:1px solid #181716;outline-offset:4px}
+.studio__body{position:absolute;left:486px;top:332px;width:468px;font:400 16px/1.45 var(--sans);color:#C6868C;text-align:center}
 
-/* thin twine: 1600×686 at (-80,113), multiplied into the ground */
-.studio__rope{position:absolute;left:-80px;top:113px;width:1600px;height:686px;mix-blend-mode:multiply;pointer-events:none;will-change:clip-path}
-.studio__rope img{width:100%;height:100%;object-fit:cover}
-
-/* a print + its clothespin: the item holds the resting tilt (around its centre, as in Figma);
-   inside it, .studio__swing swings around the pin (126px, 2px: where the pin bites the twine) */
-.studio__item{position:absolute;width:252px;height:316px;margin:0;will-change:transform}
-.studio__swing{position:absolute;inset:0;transform-origin:126px 2px;will-change:transform}
-.studio__print{position:absolute;inset:0;border-radius:2px;overflow:hidden;transform-origin:50% 0;
-  background:#FBF8F1 url(assets/studio/paper.jpg) 0 0/cover;
-  box-shadow:4px 22px 40px -4px rgba(18,11,14,.1);
-  transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s cubic-bezier(.16,1,.3,1)}
-.studio__print::before{content:"";position:absolute;inset:0;background:rgba(255,254,250,.5)}
-.studio__photo{position:absolute;left:12px;top:12px;width:228px;height:252px;overflow:hidden;border:.5px solid rgba(0,0,0,.06)}
+/* the board = the strip's box (1166×388) centred at (720,669); studio.js slides it in. Inside, the tilt holds the
+   resting 3° and the clip rides with the strip */
+.studio__board{position:absolute;left:137px;top:475px;width:1166px;height:388px;will-change:transform}
+.studio__tilt{position:absolute;inset:0;transform:rotate(-3deg)}
+.studio__strip{position:absolute;inset:0;padding:14px;background:#FFF;box-shadow:15px 28px 40px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.08)}
+.studio__window{width:1138px;height:360px;overflow:hidden}
+.studio__track{display:flex;gap:14px;margin:0;padding:0;list-style:none;will-change:transform}
+.studio__photo{position:relative;flex:none;width:274px;height:360px;overflow:hidden;background:#D9D9D9}
+/* the photos are shown clean (Figma 1424:2488): no grain, tint or inner shadow; hover only eases them in a touch */
 .studio__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.16,1,.3,1)}
-.studio__photo::after{content:"";position:absolute;inset:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.28)}
-.studio__photo i{position:absolute;inset:0;pointer-events:none}
-.studio__glow{mix-blend-mode:multiply;background:radial-gradient(162.86px 180px at 193.8px 25.2px,rgba(255,204,140,.35),rgba(255,230,200,0));}
-.studio__grain{background:url(assets/noise.png) 0 0/256px 256px;mix-blend-mode:overlay;opacity:.05}
-.studio__sheen{background:linear-gradient(132.14deg,rgba(255,255,255,.22) 14.286%,rgba(255,255,255,.04) 39.286%,rgba(255,255,255,0) 57.143%,rgba(255,255,255,.06) 85.714%)}
-.studio__caption{position:absolute;left:14px;top:272px;font:italic 400 16px/normal var(--sans);color:#181716;white-space:nowrap}
-.studio__pin{position:absolute;left:116px;top:-41px;width:20px;height:86px;max-width:none;pointer-events:none;
-  filter:drop-shadow(3px 10px 6px rgba(61,46,31,.14)) drop-shadow(1px 2px 1.5px rgba(61,46,31,.28))}
-/* hover: the paper lifts toward you a touch (from the pin), its shadow deepens and the photo zooms gently */
-.studio__item:hover .studio__print{transform:scale(1.035);
-  box-shadow:6px 34px 54px -6px rgba(18,11,14,.16),0 8px 14px rgba(18,11,14,.05)}
-.studio__item:hover .studio__photo img{transform:scale(1.06)}
+.studio__photo:hover img{transform:scale(1.05)}
+/* paperclip 24.9×83.6 (Figma: 24.66° clockwise on the page = 27.66° inside the -3° tilt), biting the strip's top edge */
+.studio__clip-at{position:absolute;left:1009px;top:-46px;width:24.9px;height:83.6px;transform:rotate(27.66deg);pointer-events:none}
+.studio__clip{display:block;width:100%;height:100%;max-width:none;transform-origin:50% 30%;filter:drop-shadow(2px 3px 1.5px rgba(26,2,4,.3))}
+
+/* pager: 32 / 24 / 24 × 4, gap 4, centred at y 900. Buttons get a taller hit area than the bar they draw */
+.studio__dots{position:absolute;left:720px;top:890px;translate:-50% 0;display:flex;gap:4px}
+.studio__dot{position:relative;width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.studio__dot::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:100px;background:#3E0005;transition:background-color .4s}
+.studio__dot.is-on{width:32px}
+.studio__dot.is-on::before{background:#FFF}
+.studio__dot:hover::before{background:rgba(255,227,229,.55)}
+.studio__dot.is-on:hover::before{background:#FFF}
+.studio__dot:focus-visible{outline:1px solid #FFE3E5;outline-offset:2px;border-radius:2px}
 
 /* ---------- CH7 · SCHEDULE (restyled 2026-12-06 to the live style; layout from Figma 1355:1460) ----------
    1440 wide, auto height (schedule.js sets --sc-h from the content), scaled to the viewport width (--s).
@@ -657,16 +654,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pr__deck{position:absolute;inset:0;pointer-events:none}
 .pr-card{position:absolute;width:400px;height:520px;pointer-events:auto;will-change:transform;z-index:1}
 .pr-card--mid{z-index:2}
-.pr-card:hover{z-index:5}
 .pr-card__paper{position:absolute;inset:0;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:16px;
-  padding:40px 36px 36px;will-change:transform;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+  padding:40px 36px 36px;will-change:transform}
 .pr-card__ticket{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:-1;pointer-events:none}
 .pr-card__shadow{position:absolute;left:-150px;top:-150px;width:700px;height:820px;max-width:none;z-index:-2;pointer-events:none}
-/* hover: picked up — lifts toward you; a second, wider shadow fades in under it (opacity only, no filter animation) */
-.pr-card__paper::before{content:"";position:absolute;left:6%;right:6%;top:10%;bottom:-2%;z-index:-3;border-radius:24px;pointer-events:none;
-  box-shadow:0 40px 70px rgba(20,12,9,.3);opacity:0;will-change:opacity;transition:opacity .7s cubic-bezier(.16,1,.3,1)}
-.pr-card:hover .pr-card__paper{transform:translateY(-12px) scale(1.015)}
-.pr-card:hover .pr-card__paper::before{opacity:1}
+/* hover (pricing.js): the ticket is picked up — it lifts and turns a little toward level, tilts toward the cursor and a
+   soft light follows the cursor across the paper. Its baked shadow just comes along: no extra hover shadow (the client
+   found it odd). It comes to the front at once and only drops back once it has settled. */
+/* the light: clipped to the ticket's own shape (notches included), soft-lit onto the paper */
+.pr-card__sheen{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;mix-blend-mode:soft-light;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,20%),rgba(255,255,255,.9),rgba(255,255,255,0) 70%);
+  -webkit-mask:url(assets/pricing/ticket.svg?v=2) 0 0/100% 100% no-repeat;mask:url(assets/pricing/ticket.svg?v=2) 0 0/100% 100% no-repeat;
+  transition:opacity .8s cubic-bezier(.16,1,.3,1)}
+.pr-card__paper.is-up .pr-card__sheen{opacity:1}
 .pr-card__top{width:100%;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
 .pr-card__kind{font:500 13px/normal var(--sans);color:#742128}
 .pr-card__no{font:italic 400 17px/normal var(--sans);color:#8B817C}

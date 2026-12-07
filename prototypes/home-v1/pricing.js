@@ -8,7 +8,11 @@
      overshoot on the turn only). The stars drift in last.
    - switching tab: the two side tickets slide back under the middle one, the middle one drops away, the faces
      change, and the new set is dealt the same way. The oxblood tab marker glides to the chosen tab.
-   - hover: the ticket is picked up — it lifts toward you, comes to the front and its shadow widens.
+   - hover: the ticket is picked up — it comes to the front, lifts and turns a little toward level, tilts gently toward
+     the cursor and a soft light follows the cursor across the paper; its own shadow simply comes along (no extra
+     hover shadow — the client found it odd). On
+     leave it is laid back down and only drops behind the others once it has settled (no z-order pop). Hover waits
+     while the tickets are being dealt.
 
    DATA: prices and validity are DUMMY (as in Figma) until the studio's packages arrive. The Memberships set mirrors
    the Class Packs layout with placeholder names. */
@@ -110,6 +114,7 @@
     if (REDUCED) { current = set; fill(set); return; }
     if (busy) { pending = set; return; }                         // finish the current deal first, then follow
     current = set;
+    lowerAll();                                                  // a picked-up ticket is put down before the gather
     busy = gsap.timeline({ onComplete: () => { busy = null; if (pending && pending !== current) { const p = pending; pending = null; select(p); } else pending = null; } })
       .add(gather())
       .add(() => fill(set))
@@ -122,6 +127,51 @@
     const i = (tabs.findIndex(t => t.dataset.prTab === current) + (e.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length;
     tabs[i].focus(); select(tabs[i].dataset.prTab);
   });
+
+  /* ---------------- hover: pick a ticket up ---------------- */
+  const LIFT = { y: -16, scale: 1.03, level: .35, tilt: 5 };
+  cards.forEach(c => {
+    const paper = c.el.querySelector('.pr-card__paper');
+    const sheen = c.el.querySelector('.pr-card__sheen');
+    let up = false, drop = null, r = null, restZ = '';
+    gsap.set(paper, { transformPerspective: 1100 });
+    const tiltX = gsap.quickTo(paper, 'rotationX', { duration: .7, ease: 'power3.out' });
+    const tiltY = gsap.quickTo(paper, 'rotationY', { duration: .7, ease: 'power3.out' });
+    c.lift = () => {
+      if (up || busy || gsap.isTweening(c.el) || gsap.getProperty(c.el, 'opacity') < 1) return;
+      up = true;
+      if (drop) drop.kill(); else restZ = c.el.style.zIndex;   // its place in the stack (the right ticket rests at 3)
+      drop = null;
+      c.el.style.zIndex = 5;
+      paper.classList.add('is-up');
+      r = c.el.getBoundingClientRect();
+      if (REDUCED) return;
+      gsap.to(paper, { y: LIFT.y, scale: LIFT.scale, rotation: -c.rot * LIFT.level, duration: .75, ease: 'power3.out', overwrite: 'auto' });
+    };
+    c.lower = instant => {
+      if (!up) return;
+      up = false;
+      paper.classList.remove('is-up');
+      const d = instant || REDUCED ? 0 : .85;
+      if (!REDUCED) { tiltX(0); tiltY(0); }
+      gsap.to(paper, { y: 0, scale: 1, rotation: 0, duration: d, ease: 'power3.out', overwrite: 'auto' });
+      // stay in front until it is (almost) back down, then slip back into the stack
+      drop = gsap.delayedCall(d * .6, () => { c.el.style.zIndex = restZ; drop = null; });
+    };
+    c.el.addEventListener('pointerenter', c.lift);
+    c.el.addEventListener('pointerleave', () => c.lower());
+    c.el.addEventListener('pointermove', e => {
+      if (!up) { c.lift(); if (!up) return; }                 // the deal may have just finished under a resting cursor
+      if (!r) r = c.el.getBoundingClientRect();
+      const nx = gsap.utils.clamp(-1, 1, ((e.clientX - r.left) / r.width) * 2 - 1);
+      const ny = gsap.utils.clamp(-1, 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+      sheen.style.setProperty('--mx', `${((nx + 1) * 50).toFixed(1)}%`);
+      sheen.style.setProperty('--my', `${((ny + 1) * 50).toFixed(1)}%`);
+      if (REDUCED) return;
+      tiltY(nx * LIFT.tilt); tiltX(-ny * LIFT.tilt);
+    }, { passive: true });
+  });
+  const lowerAll = () => cards.forEach(c => c.lower && c.lower(true));
 
   fill('packs');
   document.fonts.ready.then(() => moveInd(tabs[0], true));

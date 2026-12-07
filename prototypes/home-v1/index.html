@@ -269,80 +269,60 @@
 
 
 <!-- ============ CH6 · THE STUDIO ============
-     Figma: "Ch6 · Studio — thin twine" (1355:1606), 1440×922, scaled to the viewport width like the manifesto. Plain white
-     ground, no eyebrow above the title.
-     Five polaroid prints hang from a rope on clothespins. Each print swings on its pin: the cursor brushing past
-     gives it a push (a damped pendulum, studio.js); hovering one straightens it, lifts the paper and warms the photo. -->
+     Figma: "Ch6 · Studio — scrapbook · BG A · Sunlit limewash + palm shadow" (1421:1824), 1440×1100, scaled to the
+     viewport width like the manifesto. A sunlit limewash wall with a palm shadow (follows the cursor: the shared leaf
+     system in main.js) and a sheer linen curtain on the right (drifts in when the section arrives, then a soft breeze
+     every so often — studio.js). On it, a torn piece of oxblood paper carries the title and copy; a white print strip of
+     the rooms lies across it at a tilt, held by a paperclip, and slides one photo at a time (the three dots). -->
 <section class="sec sec--studio" id="studio" aria-label="The studio">
   <!-- the dome Studio rises in (teachers.js scales it; the inner layer counter-scales, so only the round edge grows) -->
   <div class="studio__dome" data-studio-dome><div class="studio__dome-in" data-studio-dome-in>
   <div class="canvas canvas--studio">
-    <div class="leaf leaf--studio" data-leaf data-leaf-strength=".6" aria-hidden="true">
+    <div class="leaf leaf--studio" data-leaf data-leaf-strength="1.3" data-leaf-period="6.5" aria-hidden="true">
       <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
-        <img src="assets/studio/leaf-studio.png" alt="">
+        <img src="assets/studio/palm.jpg" alt="">
       </div></div></div>
     </div>
+    <div class="studio__curtain" data-st-curtain aria-hidden="true">
+      <div class="studio__curtain-sway" data-st-curtain-sway><img src="assets/studio/curtain.jpg" alt="" data-st-curtain-img></div>
+      <!-- the breeze ripple: soft, tall noise pushes the folds sideways; studio.js swells its strength during a gust -->
+      <svg class="studio__wind-def" width="0" height="0" focusable="false">
+        <filter id="st-wind" x="-8%" y="-4%" width="116%" height="108%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".0055 .0013" numOctaves="2" seed="7"/>
+          <feDisplacementMap data-st-wind in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="A"/>
+        </filter>
+      </svg>
+    </div>
+
+    <div class="studio__paper" data-st-paper aria-hidden="true"><img src="assets/studio/paper-torn.jpg" alt=""></div>
 
     <h2 class="studio__title">
       <span class="studio__line"><span data-st-line>A space to</span></span>
       <span class="studio__line"><span data-st-line>come home to</span></span>
     </h2>
     <p class="studio__body" data-st-intro>Our approach is to create space for our Poised healthy community to find strength, mobility, good posture, body awareness, but ultimately peace and good feeling within yourself, rather than treat it as punishment in modern exercise culture.</p>
-    <div class="studio__cta-wrap" data-st-intro>
-      <a class="studio__cta" href="#" data-magnetic data-cursor="blend">
-        <span class="studio__cta-inner" data-magnetic-inner>
-          <span class="studio__cta-label"><span class="roll" data-text="Step inside the studio">Step inside the studio</span></span>
-          <span class="studio__cta-arrow" aria-hidden="true"><span data-g="→">→</span></span>
-        </span>
-      </a>
-    </div>
 
-    <div class="studio__rope" data-st-rope aria-hidden="true"><img src="assets/studio/twine.jpg" alt=""></div>
-      <figure class="studio__item" data-st-item data-rot="-4" data-cursor-hover style="left:131.02px;top:437.83px">
-        <div class="studio__swing" data-st-swing>
-          <div class="studio__print" data-st-print>
-            <div class="studio__photo"><img src="assets/studio/changing-room.jpg" alt="Changing room" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
-            <span class="studio__caption" aria-hidden="true">Changing room</span>
-          </div>
-          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
+    <!-- the strip: 1166×388, centred at (720, 669), tilted 3° (Figma +3° = counter-clockwise); 4 prints show at a time -->
+    <div class="studio__board" data-st-board><div class="studio__tilt">
+      <div class="studio__strip">
+        <div class="studio__window">
+          <ul class="studio__track" data-st-track>
+            <li class="studio__photo" data-cursor-hover><img src="assets/studio/changing-room.jpg" alt="Changing room" draggable="false" loading="lazy"></li>
+            <li class="studio__photo" data-cursor-hover><img src="assets/studio/barre-room.jpg" alt="Barre room" draggable="false" loading="lazy"></li>
+            <li class="studio__photo" data-cursor-hover><img src="assets/studio/reformer-room.jpg" alt="Reformer room" draggable="false" loading="lazy"></li>
+            <li class="studio__photo" data-cursor-hover><img src="assets/studio/the-studio.jpg" alt="The studio" draggable="false" loading="lazy"></li>
+            <li class="studio__photo" data-cursor-hover><img src="assets/studio/little-details.jpg" alt="Little details" draggable="false" loading="lazy"></li>
+          </ul>
         </div>
-      </figure>
-      <figure class="studio__item" data-st-item data-rot="2" data-cursor-hover style="left:351.49px;top:468.78px">
-        <div class="studio__swing" data-st-swing>
-          <div class="studio__print" data-st-print>
-            <div class="studio__photo"><img src="assets/studio/barre-room.jpg" alt="Barre room" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
-            <span class="studio__caption" aria-hidden="true">Barre room</span>
-          </div>
-          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
-        </div>
-      </figure>
-      <figure class="studio__item" data-st-item data-rot="-1.5" data-cursor-hover style="left:598.13px;top:480.35px">
-        <div class="studio__swing" data-st-swing>
-          <div class="studio__print" data-st-print>
-            <div class="studio__photo"><img src="assets/studio/reformer-room.jpg" alt="Reformer room" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
-            <span class="studio__caption" aria-hidden="true">Reformer room</span>
-          </div>
-          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
-        </div>
-      </figure>
-      <figure class="studio__item" data-st-item data-rot="3" data-cursor-hover style="left:822.73px;top:469.35px">
-        <div class="studio__swing" data-st-swing>
-          <div class="studio__print" data-st-print>
-            <div class="studio__photo"><img src="assets/studio/the-studio.jpg" alt="The studio" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
-            <span class="studio__caption" aria-hidden="true">The studio</span>
-          </div>
-          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
-        </div>
-      </figure>
-      <figure class="studio__item" data-st-item data-rot="-3" data-cursor-hover style="left:1076.27px;top:440.21px">
-        <div class="studio__swing" data-st-swing>
-          <div class="studio__print" data-st-print>
-            <div class="studio__photo"><img src="assets/studio/little-details.jpg" alt="Little details" draggable="false" loading="lazy"><i class="studio__glow"></i><i class="studio__grain"></i><i class="studio__sheen"></i></div>
-            <span class="studio__caption" aria-hidden="true">Little details</span>
-          </div>
-          <img class="studio__pin" src="assets/studio/clothespin.png" alt="" aria-hidden="true" draggable="false">
-        </div>
-      </figure>
+      </div>
+      <span class="studio__clip-at" aria-hidden="true"><img class="studio__clip" src="assets/studio/paperclip.png" alt="" draggable="false" data-st-clip></span>
+    </div></div>
+
+    <div class="studio__dots" role="tablist" aria-label="Studio photos" data-st-dots>
+      <button class="studio__dot is-on" type="button" role="tab" aria-selected="true" aria-label="Photos 1 to 4"></button>
+      <button class="studio__dot" type="button" role="tab" aria-selected="false" aria-label="Photos 2 to 5"></button>
+      <button class="studio__dot" type="button" role="tab" aria-selected="false" aria-label="Photos 3 to 5, then 1"></button>
+    </div>
   </div>
   </div><div class="studio__rim" data-studio-rim aria-hidden="true"></div></div>
 </section>
@@ -412,6 +392,7 @@
         <div class="pr-card__paper" data-cursor-hover>
           <img class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
           <img class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
+          <i class="pr-card__sheen" aria-hidden="true"></i>
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 01</span></div>
           <h3 class="pr-card__name" data-f="name">Single class</h3>
           <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
@@ -432,6 +413,7 @@
         <div class="pr-card__paper" data-cursor-hover>
           <img class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
           <img class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
+          <i class="pr-card__sheen" aria-hidden="true"></i>
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 02</span></div>
           <h3 class="pr-card__name" data-f="name">5-class pack</h3>
           <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
@@ -452,6 +434,7 @@
         <div class="pr-card__paper" data-cursor-hover>
           <img class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
           <img class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
+          <i class="pr-card__sheen" aria-hidden="true"></i>
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 03</span></div>
           <h3 class="pr-card__name" data-f="name">10-class pack</h3>
           <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
@@ -821,9 +804,9 @@
 <script src="classes-mesh.js?v=1206d"></script>
 <script src="classes-ink.js?v=1206o"></script>
 <script src="teachers.js?v=1206r"></script>
-<script src="studio.js?v=1206w"></script>
+<script src="studio.js?v=1207b"></script>
 <script src="schedule.js?v=1206za"></script>
-<script src="pricing.js?v=1207p"></script>
+<script src="pricing.js?v=1207r"></script>
 <script src="faq.js?v=1203e"></script>
 <script src="you.js?v=1203e"></script>
 <script src="visit.js?v=1203e"></script>
