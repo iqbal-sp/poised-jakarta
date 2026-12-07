@@ -63,8 +63,8 @@ function init() {
 
   // the 5 class photos, repeated round the ring so it loops endlessly (slot u = −2 … 2 at rest = Figma B order)
   // the five pillars (as in Ch3 "Five ways to move"), each with a matching photo — placeholders, to be swapped
-  const PHOTOS = ['assets/ch4/poised-barre.jpg', 'assets/ch4/poised-reformer-pilates.jpg', 'assets/ch4/mindful-vinyasa.jpg',
-                  'assets/ch4/raks-sharki.jpg', 'assets/ch3/card-you.jpg'];
+  const PHOTOS = ['assets/ch4/poised-barre.webp', 'assets/ch4/poised-reformer-pilates.webp', 'assets/ch4/mindful-vinyasa.webp',
+                  'assets/ch4/raks-sharki.webp', 'assets/ch3/card-you.webp'];
   const photoIdx = i => ((i + 2) % PHOTOS.length + PHOTOS.length) % PHOTOS.length;
   const photoOf = i => PHOTOS[photoIdx(i)];
   // pillar names (Ch3) — printed on the cloth on hover

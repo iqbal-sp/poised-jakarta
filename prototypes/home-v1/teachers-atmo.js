@@ -13,7 +13,7 @@
 
    Cheap by design: the haze is drawn at ~half the screen resolution, the trail at 1/8; it runs only while the section
    is on screen and is dithered so the dark reds never band. Reduced motion → one still frame. No WebGL → the baked
-   image stays (assets/teachers/atmosphere-bg.jpg, the .canvas--ch5 background). */
+   image stays (assets/teachers/atmosphere-bg.webp, the .canvas--ch5 background). */
 (() => {
   const cv = document.querySelector('[data-ch5-atmo]');
   if (!cv || typeof gsap === 'undefined') return;

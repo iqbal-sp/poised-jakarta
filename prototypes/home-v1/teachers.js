@@ -41,8 +41,8 @@
   // preferred the original colours). A teacher without a photo falls back to the placeholder.
   const PHOTOS = { Windy: 'windy', Miyane: 'miyane', Natalia: 'natalia', Tari: 'tari', Nu: 'nu',
     Anne: 'anne', Stephanie: 'stephanie', Nadiah: 'nadiah', Uul: 'uul', Karina: 'karina' };
-  const PLACEHOLDER = 'assets/teachers/teacher-placeholder-toned.jpg';
-  const photoOf = name => PHOTOS[name] ? `assets/teachers/${PHOTOS[name]}.jpg?v=4` : PLACEHOLDER;
+  const PLACEHOLDER = 'assets/teachers/teacher-placeholder-toned.webp';
+  const photoOf = name => PHOTOS[name] ? `assets/teachers/${PHOTOS[name]}.webp?v=4` : PLACEHOLDER;
   const N = TEACHERS.length;
 
   /* ---------------- geometry (design px) ---------------- */
@@ -378,12 +378,15 @@
       });
       if (LENIS) {
         // wheel / trackpad: let the scroll glide up to the wall and settle there (never past it) until it opens
+        // (chains with the pause on Classes, which classes.js set up first)
+        const prevVS = LENIS.options.virtualScroll;
         LENIS.options.virtualScroll = data => {
-          if (data.deltaY <= 0 || ready()) return true;
-          const room = wall() - LENIS.targetScroll;
-          if (room > .5) { data.deltaY = Math.min(data.deltaY, room); return true; }
-          if (data.event.cancelable) data.event.preventDefault();
-          return false;
+          if (data.deltaY > 0 && !ready()) {
+            const room = wall() - LENIS.targetScroll;
+            if (room > .5) data.deltaY = Math.min(data.deltaY, room);
+            else { if (data.event.cancelable) data.event.preventDefault(); return false; }
+          }
+          return prevVS ? prevVS(data) : true;
         };
       }
       // jumping by the menu / an anchor isn't browsing past the teachers: let it through

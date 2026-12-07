@@ -178,7 +178,9 @@
   if (REDUCED) { atRest(); return; }
 
   /* ---------------- ambient ---------------- */
-  stars.forEach((s, i) => gsap.fromTo(s, { scale: .7, opacity: .5 }, { scale: 1.15, opacity: 1, duration: 2.2 + i * .8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .6 }));
+  const twinkle = stars.map((s, i) => gsap.fromTo(s, { scale: .7, opacity: .5 }, { scale: 1.15, opacity: 1, duration: 2.2 + i * .8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * .6 }));
+  // only while Pricing is on screen
+  new IntersectionObserver(([e]) => twinkle.forEach(t => e.isIntersecting ? t.resume() : t.pause())).observe(sec);
 
   /* ---------------- arrival ---------------- */
   gsap.set(lines, { yPercent: 110 });

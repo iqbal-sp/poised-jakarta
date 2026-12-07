@@ -179,7 +179,7 @@ void main(){
   let visible = false, running = false;
   function resize() {
     const r = cv.getBoundingClientRect();                  // on-screen size of the (scaled) design canvas
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);   // 1.5× is plenty for grains this fine; 2× doubled the GPU work
     const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h);

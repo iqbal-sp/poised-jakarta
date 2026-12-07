@@ -319,17 +319,20 @@ new Image().src = 'assets/marker-active.svg'; // preload
 
 /* ---- breathing: sunlight + aura ---- */
 if (!REDUCED) {
-  gsap.fromTo(sunline.querySelector('img'),
-    { scaleX: .96, scaleY: .9, opacity: .75 },
-    { scaleX: 1.04, scaleY: 1.1, opacity: 1, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  // one breath = 4s in + 4s out — slow enough to breathe along with
-  gsap.fromTo(auraBreath, { scale: .86, opacity: .6 },
-    { scale: 1.12, opacity: 1, duration: 4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  // the three colours drift around each other so the glow never looks static
-  auraBreath.querySelectorAll('.aura__blob').forEach((b, i) => {
-    gsap.to(b, { x: [26, -22, 18][i], y: [-10, 12, 8][i], rotation: [8, -10, 6][i],
-      duration: [7, 9, 11][i], ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  });
+  const ambient = [
+    gsap.fromTo(sunline.querySelector('img'),
+      { scaleX: .96, scaleY: .9, opacity: .75 },
+      { scaleX: 1.04, scaleY: 1.1, opacity: 1, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
+    // one breath = 4s in + 4s out — slow enough to breathe along with
+    gsap.fromTo(auraBreath, { scale: .86, opacity: .6 },
+      { scale: 1.12, opacity: 1, duration: 4, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
+    // the three colours drift around each other so the glow never looks static
+    ...[...auraBreath.querySelectorAll('.aura__blob')].map((b, i) =>
+      gsap.to(b, { x: [26, -22, 18][i], y: [-10, 12, 8][i], rotation: [8, -10, 6][i],
+        duration: [7, 9, 11][i], ease: 'sine.inOut', yoyo: true, repeat: -1 })),
+  ];
+  // only while the manifesto is on screen (big blurred layers: no reason to keep them moving out of sight)
+  new IntersectionObserver(([e]) => ambient.forEach(t => e.isIntersecting ? t.resume() : t.pause())).observe(sec);
 }
 // the aura stays centred behind the stanza (line 3 is the middle line)
 gsap.set(aura, { x: 720, y: FIRST_Y + 2 * LINE_GAP, opacity: .45 });

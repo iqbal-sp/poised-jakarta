@@ -44,7 +44,7 @@ function start() {
   const map = loader.load('assets/hero-arc/leaves-atlas.webp?v=1');
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
-  const normalMap = loader.load('assets/hero-arc/leaves-normal.jpg?v=1');
+  const normalMap = loader.load('assets/hero-arc/leaves-normal.webp?v=1');
   const shadeMap = loader.load('assets/hero-arc/leaves-shadow.webp?v=1');   // the atlas' alpha, blurred (256²)
   // each leaf's box in the 1024² atlas (px, top-left origin), tip up
   const BOXES = [[0, 20, 149, 523], [168, 20, 346, 402], [369, 31, 495, 487], [509, 0, 683, 372],

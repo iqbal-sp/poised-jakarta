@@ -23,10 +23,10 @@
 
   // photos + copy from Figma "Visit · Pin hover states" (1351:5051); originals from Wikimedia Commons, full size
   const PLACES = {
-    tower: { img: 'assets/visit/tower-full.jpg?v=2', title: 'Poised · Treasury Tower', sub: 'Your studio is here' },
-    mrt: { img: 'assets/visit/mrt-full.jpg?v=2', title: 'MRT Istora Mandiri', sub: 'Start here · ≈ 11 min walk' },
-    ashta: { img: 'assets/visit/ashta-full.jpg?v=2', title: 'ASHTA District 8', sub: 'By car via Jl. Senopati' },
-    studio: { img: 'assets/visit/studio-full.jpg?v=2', title: 'Poised Jakarta', sub: 'Treasury Tower · District 8, SCBD' },
+    tower: { img: 'assets/visit/tower-full.webp?v=2', title: 'Poised · Treasury Tower', sub: 'Your studio is here' },
+    mrt: { img: 'assets/visit/mrt-full.webp?v=2', title: 'MRT Istora Mandiri', sub: 'Start here · ≈ 11 min walk' },
+    ashta: { img: 'assets/visit/ashta-full.webp?v=2', title: 'ASHTA District 8', sub: 'By car via Jl. Senopati' },
+    studio: { img: 'assets/visit/studio-full.webp?v=2', title: 'Poised Jakarta', sub: 'Treasury Tower · District 8, SCBD' },
   };
 
   const map = $('[data-vs-map]'), layers = $$('[data-vs-layer]');
@@ -43,7 +43,12 @@
   const segInd = $('[data-vs-seg-ind]'), hows = $$('[data-vs-how]');
 
   // ambient ripple only while on screen
-  new IntersectionObserver(([e]) => sec.classList.toggle('is-live', e.isIntersecting)).observe(sec);
+  let onScreen = false;
+  new IntersectionObserver(([e]) => {
+    onScreen = e.isIntersecting;
+    sec.classList.toggle('is-live', onScreen);
+    if (travel) onScreen ? travel.resume() : travel.pause();     // the route traveller only moves while the map is seen
+  }).observe(sec);
 
   /* ---------------- routes ---------------- */
   let active = 'mrt', travel = null;
@@ -59,6 +64,7 @@
         duration: k === 'mrt' ? 5.5 : 4.8, ease: 'none' }, 0)
       .to(traveller, { opacity: 0, duration: .35 }, '>-0.35');
     traveller.style.background = k === 'mrt' ? '#770E17' : '#4A2A22';
+    if (!onScreen) travel.pause();
   }
   function choose(k, redraw = true) {
     active = k;

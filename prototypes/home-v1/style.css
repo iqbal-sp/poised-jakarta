@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* grain: rgba(0,0,0,.05) + 128px noise tile, overlay 35% */
 .noise{position:absolute;pointer-events:none;background:rgba(0,0,0,.05)}
 .noise--full{inset:0}
-.noise::after{content:"";position:absolute;inset:0;background:url(assets/noise.png) 0 0/128px 128px;mix-blend-mode:overlay;opacity:.35}
+.noise::after{content:"";position:absolute;inset:0;background:url(assets/noise.webp) 0 0/128px 128px;mix-blend-mode:overlay;opacity:.35}
 
 /* ---------- HERO (exactly one screen) ----------
    main.js sets --hs = min(vw/1440, vh/847) and the canvas size in design px (--hw × --hh),
@@ -404,7 +404,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    The haze is live WebGL (.ch5__atmo, teachers-atmo.js); the baked image under it is the fallback. */
 .sec--ch5{height:100vh;background:#61070F;z-index:2}   /* above Classes: it rises over it */
 .canvas--ch5{width:var(--c5w,1440px);height:var(--c5h,960px);transform:scale(var(--c5s,1));
-  background:#61070F url(assets/teachers/atmosphere-bg.jpg?v=1) 50% 50%/cover no-repeat}
+  background:#61070F url(assets/teachers/atmosphere-bg.webp?v=1) 50% 50%/cover no-repeat}
 .ch5__atmo{position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
 .ch5__atmo.is-on{opacity:1}
 .ch5__stage{position:absolute;left:50%;top:50%;width:1440px;height:960px;margin:-480px 0 0 -720px;will-change:transform}
@@ -503,7 +503,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .studio__rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;will-change:opacity;
   box-shadow:inset 0 0 26px rgba(255,236,232,.75),inset 0 0 3px rgba(255,255,255,.7)}
 .studio__dome.is-open > .studio__rim{display:none}
-.canvas--studio{height:1100px;overflow:clip;background:#EFE3D2 url(assets/studio/wall.jpg) 50% 50%/cover}
+.canvas--studio{height:1100px;overflow:clip;background:#EFE3D2 url(assets/studio/wall.webp) 50% 50%/cover}
 /* palm shadow 980² at (-110,-120), multiplied (.leaf) at 85%; the shared leaf system drifts it with the cursor */
 .leaf--studio{left:-110px;top:-120px;width:980px;height:980px;opacity:.85}
 /* linen curtain 820×1290 at (898.8,-40), screened in at 50% (a sheer glow on the wall). The outer box takes the arrival,

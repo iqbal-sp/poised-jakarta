@@ -98,7 +98,7 @@ void main(){
   function resize() {
     W = stage.offsetWidth || 1440; H = stage.offsetHeight || 786;
     const k = (stage.getBoundingClientRect().width / W) || 1;              // screen px per design px
-    const scale = k * Math.min(window.devicePixelRatio || 1, 2);           // device px per design px
+    const scale = k * Math.min(window.devicePixelRatio || 1, 1.5);   // device px per design px (capped: the groove is soft, 2× only cost GPU time)
     canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uRes, canvas.width, canvas.height);

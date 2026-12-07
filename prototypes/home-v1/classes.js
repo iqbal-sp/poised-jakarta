@@ -25,7 +25,8 @@
      travel; the progress bar, header and depth layers follow. Arrows, the header words, the small cards, drag/swipe
      on the photos, ← → keys and a click anywhere else in the section (left half = previous, right half = next; the
      cursor shows a chevron pointing that way) all drive it; clicks during a change are queued.
-   - cursor: "View detail" over any photo. */
+   - cursor: "View detail" over any photo.
+   - pause: when it fills the screen the page rests on it for a moment before scrolling on (see the end). */
 (() => {
   const sec = document.querySelector('.sec--cls');
   if (!sec || typeof gsap === 'undefined') return;
@@ -37,10 +38,10 @@
 
   /* ---------------- data ---------------- */
   const CLASSES = [
-    { name: 'Barre',     img: 'assets/classes/card-barre.jpg?v=2',     line: 'Ballet feels, gentle on the body, and super strong.' },
-    { name: 'Pilates',   img: 'assets/classes/card-pilates.jpg?v=2',   line: 'Focus on control, core, and breath—whether on the mat or reformer.' },
-    { name: 'Yoga',      img: 'assets/classes/card-yoga.jpg?v=2',      line: 'From laid-back Hatha to a chill evening flow into yin.' },
-    { name: 'Movements', img: 'assets/classes/card-movements.jpg', line: 'Toning, belly dance, and ballet—movement that brings pure joy.' },
+    { name: 'Barre',     img: 'assets/classes/card-barre.webp?v=2',     line: 'Ballet feels, gentle on the body, and super strong.' },
+    { name: 'Pilates',   img: 'assets/classes/card-pilates.webp?v=2',   line: 'Focus on control, core, and breath—whether on the mat or reformer.' },
+    { name: 'Yoga',      img: 'assets/classes/card-yoga.webp?v=2',      line: 'From laid-back Hatha to a chill evening flow into yin.' },
+    { name: 'Movements', img: 'assets/classes/card-movements.webp', line: 'Toning, belly dance, and ballet—movement that brings pure joy.' },
   ];
   const N = CLASSES.length;
 
@@ -312,5 +313,48 @@
       // plays once: by the time someone scrolls back the slider may have moved on, so it never runs in reverse
       ScrollTrigger.create({ trigger: sec, start: 'top 45%', once: true, onEnter: () => enter.play() });
     });
+  });
+
+  /* ---------------- a pause on the classes ----------------
+     The most important screen: when Classes has risen to fill the screen, the page glides to a soft stop there and
+     stays until the reader has been with it for DWELL seconds — long enough for the name, line and photos to play in.
+     Scrolling back up is always free; the slider works as usual during the pause. Then the page scrolls on normally.
+     Same soft wall as Teachers' (teachers.js); the two chain through Lenis' virtualScroll. A jump by the menu / an
+     anchor, or being already below on load, skips it. (No scroll weight here any more: weight + a pause felt sluggish.) */
+  gsap.matchMedia().add('(min-width: 1025px)', () => {
+    if (!LENIS) return;
+    const DWELL = 2;
+    let since = 0, open = false, easing = false;
+    const top = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom top', invalidateOnRefresh: true,
+      onRefresh: self => { if (!since && self.scroll() > self.start + 2) open = true; },   // (re)loaded further down
+      onUpdate: () => guard() });
+    const wall = () => top.start;
+    const ready = () => open || (since && performance.now() - since >= DWELL * 1000 && (open = true));
+    // the clock starts when Classes has landed (its top at the top of the screen), so the rest is a real pause
+    ScrollTrigger.create({ trigger: sec, start: 'top 1%', onEnter: () => { if (!since) since = performance.now(); } });
+    ScrollTrigger.create({ trigger: sec, start: 'top bottom', onLeaveBack: () => { since = 0; open = false; } });   // back up past it: pause again next time
+
+    // wheel / trackpad: glide up to the wall and settle there (never past it) until it opens
+    const prev = LENIS.options.virtualScroll;
+    LENIS.options.virtualScroll = data => {
+      if (data.deltaY > 0 && !ready()) {
+        const room = wall() - LENIS.targetScroll;
+        if (room > .5) data.deltaY = Math.min(data.deltaY, room);
+        else { if (data.event.cancelable) data.event.preventDefault(); return false; }
+      }
+      return prev ? prev(data) : true;
+    };
+    const onAnchor = e => { if (e.target.closest('a[href^="#"]')) open = true; };
+    document.addEventListener('click', onAnchor, true);
+    // keyboard / scrollbar drags skip the wheel path: ease them back to the wall
+    function guard() {
+      if (easing || ready()) return;
+      const y = LENIS.scroll;
+      if (y <= wall() + 2) return;
+      if (y >= top.end - 2) { open = true; return; }               // jumped well past Classes: don't drag them back
+      easing = true;
+      LENIS.scrollTo(wall(), { duration: .8, force: true, onComplete: () => { easing = false; } });
+    }
+    return () => { LENIS.options.virtualScroll = prev; document.removeEventListener('click', onAnchor, true); };
   });
 })();
