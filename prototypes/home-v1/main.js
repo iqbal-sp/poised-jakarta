@@ -13,6 +13,7 @@ const lenis = (REDUCED || typeof Lenis === 'undefined') ? null : new Lenis({   /
   lerp: 0.06,            // how fast the page catches up with the wheel — low = softer, more "gliding" (was 0.085)
   wheelMultiplier: 0.9,  // a touch slower per notch: the manifesto is meant to be read, not skimmed
 });
+window.poisedLenis = lenis;                                 // shared with footer.js (in-page links)
 if (lenis) {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(time => lenis.raf(time * 1000));

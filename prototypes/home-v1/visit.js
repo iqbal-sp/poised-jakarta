@@ -1,9 +1,9 @@
-/* Poised — Ch11 · See you on the mat, Visit (Figma 1343:1300)
-   An isometric map of SCBD with the studio (Treasury Tower), the MRT walk and the car route.
+/* Poised — Ch11 · See you on the mat, Visit (Figma 1448:9699 "Satellite C · Spotlight")
+   A graded satellite photo of SCBD with the studio (Treasury Tower), the MRT walk and the car route (OSM routing).
 
    Motion
    - arriving: the map opens out from a smaller rounded window while the "camera" settles (slight zoom-out); the
-     Treasury Tower rises out of the ground; the active route draws itself from its start to the tower, then the other;
+     active route draws itself from its start to the tower, then the other;
      the pins drop in on their stems (the studio first) and the label slides out; the left cards and the studio card
      come up. A small light then keeps travelling along the active route to the tower.
    - pins: hovering (or focusing) a pin lifts it and its photo card opens out of it (Treasury Tower, MRT Istora
@@ -21,19 +21,16 @@
   const hasPath = typeof MotionPathPlugin !== 'undefined';
   if (hasPath) gsap.registerPlugin(MotionPathPlugin);
 
-  // photos + copy from Figma "Visit · Pin hover states" (1351:5051); the Wikimedia photos carry their credit
+  // photos + copy from Figma "Visit · Pin hover states" (1351:5051); originals from Wikimedia Commons, full size
   const PLACES = {
-    tower: { img: 'assets/visit/tower-full.jpg', title: 'Poised · Treasury Tower', sub: 'Your studio is here',
-      credit: 'Photo: BimTja · CC BY 4.0 (Wikimedia Commons)' },
-    mrt: { img: 'assets/visit/mrt-full.jpg', title: 'MRT Istora Mandiri', sub: 'Start here · ≈ 11 min walk',
-      credit: 'Photo: RasyaAbhirama13 · CC BY-SA 4.0 (Wikimedia Commons)' },
-    ashta: { img: 'assets/visit/ashta-full.jpg', title: 'ASHTA District 8', sub: 'By car via Jl. Senopati',
-      credit: 'Photo: Whatsup236 · CC BY-SA 4.0 (Wikimedia Commons)' },
-    studio: { img: 'assets/visit/studio-full.jpg', title: 'Poised Jakarta', sub: 'Treasury Tower · District 8, SCBD', credit: '' },
+    tower: { img: 'assets/visit/tower-full.jpg?v=2', title: 'Poised · Treasury Tower', sub: 'Your studio is here' },
+    mrt: { img: 'assets/visit/mrt-full.jpg?v=2', title: 'MRT Istora Mandiri', sub: 'Start here · ≈ 11 min walk' },
+    ashta: { img: 'assets/visit/ashta-full.jpg?v=2', title: 'ASHTA District 8', sub: 'By car via Jl. Senopati' },
+    studio: { img: 'assets/visit/studio-full.jpg?v=2', title: 'Poised Jakarta', sub: 'Treasury Tower · District 8, SCBD' },
   };
 
   const map = $('[data-vs-map]'), layers = $$('[data-vs-layer]');
-  const tower = $('[data-vs-tower]'), traveller = $('[data-vs-traveller]');
+  const traveller = $('[data-vs-traveller]');
   const routes = Object.fromEntries(['mrt', 'car'].map(k => [k, {
     g: $(`[data-vs-route="${k}"]`), draw: $(`[data-vs-draw="${k}"]`), path: $(`[data-vs-path="${k}"]`),
     chip: $(`[data-vs-chip="${k}"]`),
@@ -59,9 +56,9 @@
     travel = gsap.timeline({ repeat: -1, repeatDelay: .8, delay: .4 })
       .to(traveller, { opacity: 1, duration: .3 }, 0)
       .to(traveller, { motionPath: { path: routes[k].path, align: routes[k].path, alignOrigin: [.5, .5] },
-        duration: k === 'mrt' ? 5.5 : 3.6, ease: 'none' }, 0)
+        duration: k === 'mrt' ? 5.5 : 4.8, ease: 'none' }, 0)
       .to(traveller, { opacity: 0, duration: .35 }, '>-0.35');
-    traveller.style.background = k === 'mrt' ? '#D9727E' : '#6E3F52';
+    traveller.style.background = k === 'mrt' ? '#770E17' : '#4A2A22';
   }
   function choose(k, redraw = true) {
     active = k;
@@ -110,14 +107,13 @@
   const pop = document.querySelector('[data-vs-pop]');
   const panel = pop.querySelector('[data-vs-panel]'), scrim = pop.querySelector('.vs-pop__scrim');
   const pImg = pop.querySelector('[data-vs-pop-img]'), pTitle = pop.querySelector('[data-vs-pop-title]'), pSub = pop.querySelector('[data-vs-pop-sub]');
-  const pCredit = pop.querySelector('[data-vs-pop-credit]');
   const LENIS = typeof lenis !== 'undefined' ? lenis : null;
   let from = null, opener = null, isOpen = false;
   async function openPop(key, srcEl) {
     const d = PLACES[key];
     if (!d || isOpen) return;
     isOpen = true; opener = srcEl;
-    pImg.src = d.img; pTitle.textContent = d.title; pSub.textContent = d.sub; pCredit.textContent = d.credit;
+    pImg.src = d.img; pTitle.textContent = d.title; pSub.textContent = d.sub;
     pins.forEach(p => p.badge.blur());
     pop.hidden = false;
     LENIS && LENIS.stop();
@@ -166,7 +162,6 @@
   const badges = pins.map(p => p.badge), stems = pins.map(p => p.stem), dots = pins.map(p => p.dot);
   gsap.set(map, { clipPath: 'inset(7% 9% 7% 9% round 40px)' });
   gsap.set(layers, { scale: 1.1, transformOrigin: '42% 50%' });
-  gsap.set(tower, { scaleY: 0 });
   Object.values(routes).forEach(r => gsap.set(r.draw, { attr: { 'stroke-dashoffset': 1 } }));
   gsap.set(badges, { autoAlpha: 0, y: -26 });
   gsap.set(stems, { scaleY: 0 });
@@ -178,7 +173,6 @@
     .to(map, { clipPath: 'inset(0% 0% 0% 0% round 28px)', duration: 1.5, ease: 'expo.out' }, 0)
     .to(layers, { scale: 1, duration: 2.2, ease: 'expo.out' }, 0)
     .to(ins, { autoAlpha: 1, y: 0, duration: .9, stagger: .09 }, .3)
-    .to(tower, { scaleY: 1, duration: 1.1, ease: 'back.out(1.6)' }, .55)
     .add(drawRoute('mrt', 1.6), .9)
     .add(drawRoute('car', 1.2), 1.15)
     .to(dots, { scale: 1, duration: .5, ease: 'back.out(2)', stagger: .12 }, 1.1)

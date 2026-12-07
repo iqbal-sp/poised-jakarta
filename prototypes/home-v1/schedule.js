@@ -28,30 +28,31 @@
      The studio posts each week at the weekend before it. Add every release here (newest last); an older release can
      stay: days that are over drop out on their own. The section rolls: it lists every day from today to the end of
      the newest release, so over the release weekend people see this Saturday/Sunday AND the week ahead.
-     day = [date, [[start, end, class, teacher, category, sample: capacity, booked, waitlist], …]] */
+     day = [date, [[start, end, class, teacher, category, sample: capacity, booked, waitlist], …]]
+     Capacity is 11 per class (the studio's limit, 2026-12-07); the booked numbers are sample. */
   const RELEASES = [
     { week: '10 – 13 Dec 2026 (opening week)', days: [
       ['2026-12-10', [   // Thursday
-        ['12:10', '12:55', 'Express Barre the Upper Edit', 'Windy', 'Express', 5, 3],
-        ['17:00', '18:00', 'Poised Mat Pilates', 'Amanda', 'Pilates', 5, 2],
-        ['18:15', '19:15', 'Poised Barreless', 'Miyane', 'Barre', 5, 4],
-        ['19:30', '20:30', 'Poised Barre-belles', 'Miyane', 'Barre', 5, 1],
+        ['12:10', '12:55', 'Express Barre the Upper Edit', 'Windy', 'Express', 11, 7],
+        ['17:00', '18:00', 'Poised Mat Pilates', 'Amanda', 'Pilates', 11, 4],
+        ['18:15', '19:15', 'Poised Barreless', 'Miyane', 'Barre', 11, 9],
+        ['19:30', '20:30', 'Poised Barre-belles', 'Miyane', 'Barre', 11, 2],
       ]],
       ['2026-12-11', [   // Friday
-        ['12:10', '12:55', 'Express Gentle Flow Yoga', 'Nu', 'Express', 5, 2],
-        ['17:00', '18:00', 'Toning by Poised', 'Nadiah', 'Movements', 5, 3],
-        ['18:15', '19:15', 'Toning by Poised', 'Nadiah', 'Movements', 5, 5, ['Rina A.', 'Sarah K.']],
-        ['19:30', '20:30', 'Poised Barre Unwind', 'Windy', 'Barre', 5, 2],
+        ['12:10', '12:55', 'Express Gentle Flow Yoga', 'Nu', 'Express', 11, 3],
+        ['17:00', '18:00', 'Toning by Poised', 'Nadiah', 'Movements', 11, 6],
+        ['18:15', '19:15', 'Toning by Poised', 'Nadiah', 'Movements', 11, 11, ['Rina A.', 'Sarah K.']],
+        ['19:30', '20:30', 'Poised Barre Unwind', 'Windy', 'Barre', 11, 5],
       ]],
       ['2026-12-12', [   // Saturday
-        ['08:00', '09:15', 'Gentle Flow Yoga', 'Nu', 'Yoga', 5, 1],
-        ['09:30', '10:30', 'Poised Mat Pilates', 'Amanda', 'Pilates', 5, 4],
-        ['11:00', '12:00', 'Toning by Poised', 'Nadiah', 'Movements', 5, 2],
+        ['08:00', '09:15', 'Gentle Flow Yoga', 'Nu', 'Yoga', 11, 2],
+        ['09:30', '10:30', 'Poised Mat Pilates', 'Amanda', 'Pilates', 11, 10],
+        ['11:00', '12:00', 'Toning by Poised', 'Nadiah', 'Movements', 11, 4],
       ]],
       ['2026-12-13', [   // Sunday
-        ['08:00', '09:15', 'Sunday Vinyasa Flow', 'Stephanie', 'Yoga', 5, 3],
-        ['09:30', '10:45', 'Mindful Vinyasa Flow', 'Tari', 'Yoga', 5, 2],
-        ['11:00', '12:00', 'Poised Barre Resistance', 'Windy', 'Barre', 5, 1],
+        ['08:00', '09:15', 'Sunday Vinyasa Flow', 'Stephanie', 'Yoga', 11, 6],
+        ['09:30', '10:45', 'Mindful Vinyasa Flow', 'Tari', 'Yoga', 11, 8],
+        ['11:00', '12:00', 'Poised Barre Resistance', 'Windy', 'Barre', 11, 3],
       ]],
     ] },
   ];
