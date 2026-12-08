@@ -1,0 +1,14 @@
+// Redirect worker: poisedmovements.com + www → poisedjakarta.com (Windy's Cloudflare account).
+// A separate, tiny Worker so it only runs for poisedmovements.com traffic, never for the main site.
+// Deploy:  npx wrangler deploy -c cloudflare/redirect/wrangler.jsonc
+{
+  "name": "poisedmovements-redirect",
+  "account_id": "24ab972fc427a97f581f391293821339",
+  "compatibility_date": "2026-12-03",
+  "main": "./index.js",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "poisedmovements.com", "custom_domain": true },
+    { "pattern": "www.poisedmovements.com", "custom_domain": true }
+  ]
+}
