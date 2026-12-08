@@ -1,0 +1,57 @@
+/* Poised — Contact, PHONE + TABLET (m-contact.html, < 1025px). Loaded after style.css, m.css (header, menu, Visit
+   map, footer — as on m.html) and contact.css (the message card's fields, topic pills and send button, shared with
+   desktop). Phones: 24px side margin, one column. Tablets (768px+): the m.css --pad margins and larger type. */
+
+.m-ct{background:#fff;padding:24px 24px 64px}
+.m-ct__logo{display:inline-block;font:400 22px/28px var(--serif);letter-spacing:.14em;color:#1A1A1A}
+.m-ct__crumbs{margin-top:56px;font-size:13px}
+.m-ct__crumbs a{color:#8B817C}
+.m-ct__title{margin-top:16px;font:400 52px/1.02 var(--serif);color:#1A1A1A;letter-spacing:-.01em}
+.m-ct__sub{margin-top:16px;font:400 16px/1.5 var(--sans);color:#6B6B6B}
+
+.m-ct__body{margin-top:40px;display:flex;flex-direction:column;gap:40px}
+
+/* the ways to reach us: hairline rows; label above the value, the text link below (one column on a phone) */
+.m-ct__list{list-style:none;border-top:1px solid #E6DCDA}
+.m-ct__list li{border-bottom:.5px solid #EEE6E4}
+.m-ct__row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px 0}
+.m-ct__label{font:400 13px/1.2 var(--sans);color:#8B817C}
+.m-ct__main{font:400 26px/1.15 var(--serif);color:#1A1A1A}
+.m-ct__note{font:400 14px/1.5 var(--sans);color:#6B6B6B}
+.m-ct__note--dim{color:#8B817C}
+.m-ct__link{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding-bottom:4px;border-bottom:1px solid currentColor;
+  font:500 14px/1.2 var(--sans);color:#742128}
+a.m-ct__row:active .m-ct__main{opacity:.6}
+a.m-ct__row:focus-visible{outline:1px solid #742128;outline-offset:4px}
+
+/* the message card: the desktop card, tighter */
+.m-ct__form{flex:none;gap:28px;padding:28px 20px 24px;border-radius:16px}
+.m-ct__form .ct__form-title{font-size:32px}
+.m-ct__form .ct__input{font-size:17px}
+.m-ct__form .ct__seg{gap:8px}
+.m-ct__form .ct__chip{height:40px;padding:0 16px}
+.m-ct__form .ct__seg-ind{height:40px}
+.cta.cta--glaze.m-ct__submit{align-self:stretch;width:100%;height:56px;padding:0 6px 0 24px;margin-top:4px}
+.m-ct__submit .ct__submit-inner{width:100%;justify-content:space-between}
+
+/* ---------- tablets ---------- */
+@media (min-width:768px){
+  .m-ct{padding:36px var(--pad) 100px}
+  .m-ct__logo{font-size:26px}
+  .m-ct__crumbs{margin-top:88px}
+  .m-ct__title{font-size:80px}
+  .m-ct__sub{max-width:520px;font-size:18px}
+  .m-ct__body{margin-top:56px;gap:56px}
+  /* rows: label column on the left, value in the middle, the link on the right (as desktop) */
+  .m-ct__row{display:grid;grid-template-columns:128px 1fr auto;column-gap:16px;row-gap:8px;align-items:start;padding:28px 0}
+  .m-ct__label{grid-column:1;grid-row:1 / span 2;padding-top:8px}
+  .m-ct__main{grid-column:2;grid-row:1}
+  .m-ct__note{grid-column:2;grid-row:2}
+  .m-ct__link{grid-column:3;grid-row:1;margin-top:6px}
+  .m-ct__form{gap:36px;padding:44px 40px 40px;border-radius:20px}
+  .m-ct__form .ct__form-title{font-size:40px}
+  .cta.cta--glaze.m-ct__submit{align-self:flex-start;width:auto;padding:0 8px 0 26px}
+  .m-ct__submit .ct__submit-inner{width:auto;gap:20px}
+}
+
+@media (prefers-reduced-motion:reduce){ .m-ct .ct__fline,.m-ct .ct__chip{transition:none} }

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact — Poised Jakarta</title>
+<meta name="description" content="Get in touch with Poised Jakarta: WhatsApp, Instagram and how to find the studio at Treasury Tower, District 8, SCBD.">
+<!--
+  Poised — Contact, PHONE + TABLET (< 1025px): the desktop Contact page (contact.html) in one column, with the same
+  header, menu, Visit map and footer as m.html. contact.html sends phones + tablets here; this page sends wider
+  screens back. Layout: m-contact.css (+ m.css, and contact.css for the message card); motion + form: m-contact.js.
+-->
+<script>
+  // wider than a tablet → the desktop Contact page
+  if (matchMedia('(min-width: 1025px)').matches) location.replace('contact.html' + location.search + location.hash);
+</script>
+<link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1208-chip">
+<link rel="stylesheet" href="m.css?v=44">
+<link rel="stylesheet" href="contact.css?v=1208-ct6">
+<link rel="stylesheet" href="m-contact.css?v=1">
+</head>
+<body class="m" id="top">
+
+<!-- ============ HEADER: Menu, sticky top-right; light over the dark sections ============ -->
+<header class="m-header" data-m-header>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="m-menu" data-m-menu-open>
+    <span class="menu__label"><span class="roll" data-text="Menu">Menu</span></span>
+    <span class="menu__icon" aria-hidden="true">
+      <img class="menu__dots menu__dots--v" src="assets/menu-dots-v.svg" alt="" width="3.5" height="17">
+      <img class="menu__dots menu__dots--h" src="assets/menu-dots-h.svg" alt="" width="16.6108" height="3.5">
+    </span>
+  </button>
+</header>
+
+<main>
+
+<!-- ============ CONTACT (phone + tablet) ============
+     The desktop Contact page (contact.html, Figma 04 Contact 1131:1982) in one column: wordmark, crumbs, title,
+     the ways to reach us, then the message card (opens WhatsApp prefilled — no backend). Same facts and copy as
+     desktop. Tablets (768px and up): wider margins, larger type, card and rows side by side room permitting. -->
+<section class="m-ct" id="contact" aria-label="Contact">
+  <a class="m-ct__logo" href="m.html" aria-label="Poised — Home">POISED</a>
+  <nav class="ct__crumbs m-ct__crumbs" aria-label="Breadcrumb">
+    <a href="m.html">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Contact</span>
+  </nav>
+  <h1 class="m-ct__title">Get in touch.</h1>
+  <p class="m-ct__sub">Questions, private sessions or company events — we usually reply on WhatsApp.</p>
+
+  <div class="m-ct__body">
+    <ul class="m-ct__list" aria-label="Ways to reach us">
+      <li>
+        <a class="m-ct__row" href="https://wa.me/628138854545" target="_blank" rel="noopener">
+          <span class="m-ct__label">WhatsApp</span>
+          <span class="m-ct__main">+62 813 8854 545</span>
+          <span class="m-ct__link">Chat now <i class="m-ico m-ico--ne" aria-hidden="true"></i></span>
+        </a>
+      </li>
+      <li>
+        <a class="m-ct__row" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener">
+          <span class="m-ct__label">Instagram</span>
+          <span class="m-ct__main">@poisedjakarta</span>
+          <span class="m-ct__link">Follow <i class="m-ico m-ico--ne" aria-hidden="true"></i></span>
+        </a>
+      </li>
+      <li>
+        <a class="m-ct__row" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">
+          <span class="m-ct__label">Address</span>
+          <span class="m-ct__main">Treasury Tower</span>
+          <span class="m-ct__note">District 8 Lot 28<br>Jl. Tulodong Atas 2 No. 28, SCBD<br>Senayan, Jakarta Selatan</span>
+          <span class="m-ct__link">Open in Maps <i class="m-ico m-ico--ne" aria-hidden="true"></i></span>
+        </a>
+      </li>
+      <li>
+        <div class="m-ct__row">
+          <span class="m-ct__label">Hours</span>
+          <span class="m-ct__main">Opening December 2026</span>
+          <span class="m-ct__note m-ct__note--dim">Opening hours — TBD</span>
+        </div>
+      </li>
+    </ul>
+
+    <form class="ct__form m-ct__form" novalidate data-ct-form>
+      <div class="ct__form-head">
+        <h2 class="ct__form-title">Send us a message</h2>
+        <p class="ct__form-sub">Fill this in and we’ll open WhatsApp with your message ready to send.</p>
+      </div>
+
+      <div class="ct__field">
+        <label class="ct__flabel" for="ct-name">Your name</label>
+        <span class="ct__control"><input class="ct__input" id="ct-name" name="name" type="text" autocomplete="given-name" placeholder="First name is fine" required aria-describedby="ct-name-err"><span class="ct__fline" aria-hidden="true"></span></span>
+        <p class="ct__err" id="ct-name-err" aria-live="polite"></p>
+      </div>
+
+      <fieldset class="ct__field ct__field--topic">
+        <legend class="ct__flabel">Topic</legend>
+        <div class="ct__seg" data-ct-seg>
+          <span class="ct__seg-ind" aria-hidden="true" data-ct-seg-ind></span>
+          <label class="ct__chip is-active"><input type="radio" name="topic" value="General question" checked><span>General</span></label>
+          <label class="ct__chip"><input type="radio" name="topic" value="Private class"><span>Private class</span></label>
+          <label class="ct__chip"><input type="radio" name="topic" value="Company wellness"><span>Company wellness</span></label>
+          <label class="ct__chip"><input type="radio" name="topic" value="Events"><span>Events</span></label>
+        </div>
+      </fieldset>
+
+      <div class="ct__field">
+        <label class="ct__flabel" for="ct-msg">Message</label>
+        <span class="ct__control"><textarea class="ct__input ct__input--area" id="ct-msg" name="message" rows="4" placeholder="How can we help?" required aria-describedby="ct-msg-err"></textarea><span class="ct__fline" aria-hidden="true"></span></span>
+        <p class="ct__err" id="ct-msg-err" aria-live="polite"></p>
+      </div>
+
+      <button class="cta cta--glaze ct__submit m-ct__submit" type="submit">
+        <span class="cta__sheen" aria-hidden="true"></span>
+        <span class="cta__inner ct__submit-inner">
+          <span class="cta__label"><span class="roll" data-text="Send via WhatsApp">Send via WhatsApp</span></span>
+          <span class="vs__open-arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
+        </span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ M10 · VISIT — satellite ============
+     Title + routes + Maps on top, the map in a window you can drag (pins: tap for the photo card). -->
+<section class="m-vs sec--visit is-live" id="visit" aria-label="Find us">
+  <div class="vs__panel vs__panel--title">
+    <p class="vs__eyebrow">Visit us</p>
+    <h2 class="vs__title">See you on the mat.</h2>
+    <p class="vs__address"><img src="assets/visit/icon-pin.svg?v=2" alt="" width="16" height="16">Treasury Tower · District 8, SCBD</p>
+  </div>
+  <div class="vs__panel vs__panel--routes">
+    <p class="vs__small">Getting here</p>
+    <div class="vs__seg" role="group" aria-label="Show the route" data-vs-seg>
+      <span class="vs__seg-ind" aria-hidden="true" data-vs-seg-ind></span>
+      <button class="vs__chip is-active" type="button" aria-pressed="true" data-vs-chip="mrt"><img src="assets/visit/line-mrt.svg?v=2" alt="" width="18" height="3">By MRT</button>
+      <button class="vs__chip" type="button" aria-pressed="false" data-vs-chip="car"><img src="assets/visit/line-car.svg?v=2" alt="" width="18" height="3">By car</button>
+    </div>
+    <div class="vs__how" aria-live="polite">
+      <p class="vs__how-line is-on" data-vs-how="mrt"><span class="vs__how-dot vs__how-dot--mrt" aria-hidden="true"></span>From MRT Istora Mandiri · ≈ 11 min walk</p>
+      <p class="vs__how-line" data-vs-how="car"><span class="vs__how-dot vs__how-dot--car" aria-hidden="true"></span>By car via Jl. Senopati · ASHTA District 8</p>
+    </div>
+  </div>
+  <div class="m-vs__window" data-vs-window aria-label="Map — drag to look around">
+    <div class="m-vs__size">
+      <div class="vs__map m-vs__map" data-vs-map>
+      <!-- the ground: photo + routes + street names (moves a little with the mouse, with the marks) -->
+      <div class="vs__layer vs__ground" data-vs-layer>
+        <img loading="lazy" decoding="async" class="vs__base" src="assets/visit/satellite.webp?v=1207b" alt="" aria-hidden="true" decoding="async">
+        <svg class="vs__svg" viewBox="0 0 1392 852" width="1392" height="852" aria-hidden="true">
+          <defs>
+            <path id="vs-p-mrt" d="M918.0 153.5 L906.9 168.5 L860.7 198.9 L845.8 207.9 L848.0 211.1 L839.2 216.6 L828.7 226.4 L821.9 230.6 L812.0 236.8 L780.7 255.8 L777.3 258.1 L763.0 267.5 L743.8 280.2 L737.1 285.0 L723.1 295.1 L720.7 294.8 L712.6 300.8 L709.9 302.9 L688.7 319.2 L670.2 334.6 L664.2 339.0 L657.4 344.3 L654.1 346.9 L654.9 349.8 L656.5 352.2 L694.2 399.5 L698.8 405.6 L709.8 419.9 L714.8 426.3 L718.0 430.5 L724.7 438.9 L730.4 451.8 L736.0 469.8 L736.9 475.0 L739.2 478.3 L742.8 480.4 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0"/>
+            <path id="vs-p-car" d="M845.1 776.3 L852.2 778.8 L875.9 789.3 L882.6 792.3 L953.9 823.6 L971.5 832.7 L984.2 827.9 L988.4 825.4 L991.6 822.3 L993.4 817.3 L998.8 797.1 L999.2 786.5 L997.9 753.4 L996.2 744.4 L992.6 728.8 L990.0 721.3 L978.4 702.2 L967.8 684.3 L956.0 665.6 L950.4 655.3 L945.9 645.0 L943.0 635.2 L940.8 627.9 L938.5 613.3 L930.4 606.5 L925.2 605.0 L876.6 604.1 L870.4 603.0 L862.2 597.2 L858.3 590.5 L857.2 582.9 L857.7 574.8 L860.4 555.2 L861.9 548.5 L864.4 537.0 L865.7 528.7 L865.3 522.2 L860.2 515.1 L848.2 515.6 L834.0 515.2 L822.5 513.1 L797.4 504.6 L793.6 503.1 L775.1 493.5 L770.8 491.5 L752.3 484.0 L744.6 480.9 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0"/>
+            <mask id="vs-m-mrt" maskUnits="userSpaceOnUse" x="0" y="0" width="1392" height="852">
+              <path d="M918.0 153.5 L906.9 168.5 L860.7 198.9 L845.8 207.9 L848.0 211.1 L839.2 216.6 L828.7 226.4 L821.9 230.6 L812.0 236.8 L780.7 255.8 L777.3 258.1 L763.0 267.5 L743.8 280.2 L737.1 285.0 L723.1 295.1 L720.7 294.8 L712.6 300.8 L709.9 302.9 L688.7 319.2 L670.2 334.6 L664.2 339.0 L657.4 344.3 L654.1 346.9 L654.9 349.8 L656.5 352.2 L694.2 399.5 L698.8 405.6 L709.8 419.9 L714.8 426.3 L718.0 430.5 L724.7 438.9 L730.4 451.8 L736.0 469.8 L736.9 475.0 L739.2 478.3 L742.8 480.4 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" data-vs-draw="mrt"/>
+            </mask>
+            <mask id="vs-m-car" maskUnits="userSpaceOnUse" x="0" y="0" width="1392" height="852">
+              <path d="M845.1 776.3 L852.2 778.8 L875.9 789.3 L882.6 792.3 L953.9 823.6 L971.5 832.7 L984.2 827.9 L988.4 825.4 L991.6 822.3 L993.4 817.3 L998.8 797.1 L999.2 786.5 L997.9 753.4 L996.2 744.4 L992.6 728.8 L990.0 721.3 L978.4 702.2 L967.8 684.3 L956.0 665.6 L950.4 655.3 L945.9 645.0 L943.0 635.2 L940.8 627.9 L938.5 613.3 L930.4 606.5 L925.2 605.0 L876.6 604.1 L870.4 603.0 L862.2 597.2 L858.3 590.5 L857.2 582.9 L857.7 574.8 L860.4 555.2 L861.9 548.5 L864.4 537.0 L865.7 528.7 L865.3 522.2 L860.2 515.1 L848.2 515.6 L834.0 515.2 L822.5 513.1 L797.4 504.6 L793.6 503.1 L775.1 493.5 L770.8 491.5 L752.3 484.0 L744.6 480.9 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0" data-vs-draw="car"/>
+            </mask>
+          </defs>
+          <!-- each route: a soft shadow, a cream casing (reads on dark roofs), then the line -->
+          <g class="vs__route" mask="url(#vs-m-car)" data-vs-route="car">
+            <use href="#vs-p-car" class="vs__route-shade"/>
+            <use href="#vs-p-car" class="vs__route-casing"/>
+            <path d="M845.1 776.3 L852.2 778.8 L875.9 789.3 L882.6 792.3 L953.9 823.6 L971.5 832.7 L984.2 827.9 L988.4 825.4 L991.6 822.3 L993.4 817.3 L998.8 797.1 L999.2 786.5 L997.9 753.4 L996.2 744.4 L992.6 728.8 L990.0 721.3 L978.4 702.2 L967.8 684.3 L956.0 665.6 L950.4 655.3 L945.9 645.0 L943.0 635.2 L940.8 627.9 L938.5 613.3 L930.4 606.5 L925.2 605.0 L876.6 604.1 L870.4 603.0 L862.2 597.2 L858.3 590.5 L857.2 582.9 L857.7 574.8 L860.4 555.2 L861.9 548.5 L864.4 537.0 L865.7 528.7 L865.3 522.2 L860.2 515.1 L848.2 515.6 L834.0 515.2 L822.5 513.1 L797.4 504.6 L793.6 503.1 L775.1 493.5 L770.8 491.5 L752.3 484.0 L744.6 480.9 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0" class="vs__route-line vs__route-line--car" data-vs-path="car"/>
+          </g>
+          <g class="vs__route is-active" mask="url(#vs-m-mrt)" data-vs-route="mrt">
+            <use href="#vs-p-mrt" class="vs__route-shade"/>
+            <use href="#vs-p-mrt" class="vs__route-casing"/>
+            <path d="M918.0 153.5 L906.9 168.5 L860.7 198.9 L845.8 207.9 L848.0 211.1 L839.2 216.6 L828.7 226.4 L821.9 230.6 L812.0 236.8 L780.7 255.8 L777.3 258.1 L763.0 267.5 L743.8 280.2 L737.1 285.0 L723.1 295.1 L720.7 294.8 L712.6 300.8 L709.9 302.9 L688.7 319.2 L670.2 334.6 L664.2 339.0 L657.4 344.3 L654.1 346.9 L654.9 349.8 L656.5 352.2 L694.2 399.5 L698.8 405.6 L709.8 419.9 L714.8 426.3 L718.0 430.5 L724.7 438.9 L730.4 451.8 L736.0 469.8 L736.9 475.0 L739.2 478.3 L742.8 480.4 L733.5 486.9 L725.1 496.7 L718.9 506.9 L715.5 512.6 L710.1 523.3 L708.5 526.5 L706.8 531.8 L704.8 536.6 L700.9 554.2 L699.7 559.5 L698.7 565.0 L736.0 572.0" class="vs__route-line" data-vs-path="mrt"/>
+          </g>
+          <!-- street names, along their streets -->
+          <text class="vs__street" transform="translate(805 204) rotate(-35.5)">JL. JEND. SUDIRMAN</text>
+          <text class="vs__street" transform="translate(916 823) rotate(23.9)">JL. SENOPATI</text>
+        </svg>
+      </div>
+      <div class="vs__veil" aria-hidden="true"></div>
+
+      <!-- the marks: pins, the label, a traveller on the active route, and each pin's hover card -->
+      <div class="vs__layer vs__marks" data-vs-layer>
+        <span class="vs__traveller" data-vs-traveller aria-hidden="true"></span>
+
+        <div class="vs-pin vs-pin--poised" style="left:704px;top:332px" data-vs-pin="poised">
+          <button class="vs-pin__badge" type="button" aria-label="Poised · Treasury Tower — view photo" data-vs-open="tower" data-cursor-hover>
+            <svg viewBox="36 28 28 28" width="28" height="28" aria-hidden="true"><path d="M59.8933 32.1067L54.9156 39.9622L64 42L54.9156 44.0378L59.8933 51.8933L52.0378 46.9156L50 56L47.9622 46.9156L40.1067 51.8933L45.0844 44.0378L36 42L45.0844 39.9622L40.1067 32.1067L47.9622 37.0844L50 28L52.0378 37.0844L59.8933 32.1067Z" fill="#fff"/></svg>
+          </button>
+          <span class="vs-pin__stem" aria-hidden="true"></span>
+          <span class="vs-pin__dot" aria-hidden="true"><i></i></span>
+        </div>
+        <div class="vs__label" style="left:778px;top:346px" data-vs-label>Poised · Treasury Tower</div>
+
+        <div class="vs-pin vs-pin--sm vs-pin--mrt" style="left:902px;top:88px" data-vs-pin="mrt">
+          <button class="vs-pin__badge" type="button" aria-label="MRT Istora Mandiri — view photo" data-vs-open="mrt" data-cursor-hover>M</button>
+          <span class="vs-pin__stem" aria-hidden="true"></span>
+          <span class="vs-pin__dot" aria-hidden="true"></span>
+        </div>
+
+        <div class="vs-pin vs-pin--sm vs-pin--car" style="left:829px;top:710px" data-vs-pin="car">
+          <button class="vs-pin__badge" type="button" aria-label="ASHTA District 8 — view photo and the car route" data-vs-open="ashta" data-vs-route-btn="car" data-cursor-hover><img loading="lazy" decoding="async" src="assets/visit/icon-car.svg" alt="" width="16" height="16"></button>
+          <span class="vs-pin__stem" aria-hidden="true"></span>
+          <span class="vs-pin__dot" aria-hidden="true"></span>
+        </div>
+
+        <!-- hover cards (Figma "Visit · Pin hover states" 1351:5051), each beside its pin, clear of the routes' ends -->
+        <div class="vs-card" style="left:946px;top:12px" data-vs-card="mrt">
+          <div class="vs-card__photo"><img src="assets/visit/mrt-hover.webp?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__text"><p class="vs-card__title">MRT Istora Mandiri</p><p class="vs-card__sub">Start here · ≈ 11 min walk</p></div>
+        </div>
+        <div class="vs-card" style="left:790px;top:120px" data-vs-card="poised">
+          <div class="vs-card__photo"><img src="assets/visit/tower-hover.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__text"><p class="vs-card__title">Poised · Treasury Tower</p><p class="vs-card__sub">Your studio is here</p></div>
+        </div>
+        <div class="vs-card" style="left:584px;top:600px" data-vs-card="car">
+          <div class="vs-card__photo"><img src="assets/visit/ashta-hover.webp?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__text"><p class="vs-card__title">ASHTA District 8</p><p class="vs-card__sub">By car via Jl. Senopati</p></div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <p class="m-vs__credit">Imagery © Esri, Maxar, Earthstar Geographics</p>
+    <a class="cta cta--glaze vs__open m-vs__open" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">
+      <span class="cta__sheen" aria-hidden="true"></span>
+      <span class="cta__inner vs__open-inner">
+        <span class="cta__label"><span class="roll" data-text="Open in Maps">Open in Maps</span></span>
+        <span class="vs__open-arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
+      </span>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ M11 · FOOTER ============ -->
+<footer class="m-ft" id="footer" data-tone="dark" aria-label="Footer">
+  <div class="m-ft__slab">
+    <span class="m-ft__glow" aria-hidden="true"></span>
+    <p class="m-ft__label">Poised Jakarta</p>
+    <p class="m-ft__tagline">Movement with <em>intention.</em></p>
+    <div class="m-ft__actions">
+      <a class="cta cta--glaze cta--porcelain m-ft__book" href="m.html#schedule">
+        <span class="cta__sheen" aria-hidden="true"></span>
+        <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
+      </a>
+      <a class="m-ft__link" href="https://wa.me/628138854545" target="_blank" rel="noopener">Chat on WhatsApp <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
+    </div>
+    <span class="m-ft__rule" aria-hidden="true"></span>
+    <div class="m-ft__col m-ft__col--visit">
+      <p class="m-ft__label">Visit</p>
+      <address class="m-ft__text">Treasury Tower, District 8 Lot 28<br>Jl. Tulodong Atas 2 No. 28, SCBD<br>Senayan, Jakarta Selatan</address>
+      <a class="m-ft__link m-ft__link--more" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">Open in Maps <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
+    </div>
+    <div class="m-ft__col m-ft__col--hours">
+      <p class="m-ft__label">Hours</p>
+      <p class="m-ft__text">Opening December 2026</p>
+      <p class="m-ft__text m-ft__text--dim">Opening hours — TBD</p>
+    </div>
+    <div class="m-ft__col m-ft__col--connect">
+      <p class="m-ft__label">Connect</p>
+      <a class="m-ft__row" href="https://wa.me/628138854545" target="_blank" rel="noopener"><span class="m-ft__key">WhatsApp</span>+62 813 8854 545</a>
+      <a class="m-ft__row" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span class="m-ft__key">Instagram</span>@poisedjakarta</a>
+    </div>
+    <span class="m-ft__rule" aria-hidden="true"></span>
+    <div class="m-ft__meta">
+      <span>© 2026 Poised Jakarta</span>
+      <a class="m-ft__link m-ft__link--sm" href="#top" data-m-top>Back to top <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--up" aria-hidden="true"></i></span></a>
+    </div>
+    <p class="m-ft__classes">Barre · Pilates · Yoga · Movements</p>
+    <p class="m-ft__mark" aria-hidden="true">POISED</p>
+  </div>
+</footer>
+
+<!-- Back to top, floating: shows while scrolling back up from a screen and a half down; steps aside when the footer's
+     own "Back to top" is on screen or a sheet / the menu is open (m.js, m.css) -->
+<a class="m-totop" href="#top" data-m-top data-m-totop aria-label="Back to top" tabindex="-1"><i class="m-ico m-ico--up" aria-hidden="true"></i></a>
+
+<!-- ============ M12 · MENU (full screen, frosted glass) ============ -->
+<div class="m-menu" id="m-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-m-menu>
+  <button class="menu-close m-menu__close" type="button" data-m-menu-close>
+    <span class="menu-close__label"><span class="roll" data-text="Close">Close</span></span><span class="menu-close__icon"><img src="assets/menu/close.svg" alt=""></span>
+  </button>
+  <nav class="m-menu__body">
+    <p class="m-menu__group">Menu</p>
+    <a class="m-menu__link" href="m.html#classes"><span>01</span>Classes</a>
+    <a class="m-menu__link" href="m.html#schedule"><span>02</span>Schedule</a>
+    <a class="m-menu__link" href="m.html#studio"><span>03</span>Studio</a>
+    <a class="m-menu__link" href="m-contact.html" aria-current="page" data-m-menu-close><span>04</span>Contact</a>
+    <span class="m-menu__rule" aria-hidden="true"></span>
+    <p class="m-menu__group">Social media</p>
+    <a class="m-menu__link" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span>01</span>Instagram</a>
+  </nav>
+  <a class="cta cta--glaze m-menu__cta" href="m.html#schedule">
+    <span class="cta__sheen" aria-hidden="true"></span>
+    <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
+  </a>
+</div>
+
+<script src="m-contact.js?v=1"></script>
+</body>
+</html>

@@ -9,8 +9,13 @@
   Contact page (Figma: Work-area-iqbal · 04 Contact — /contact, 1131:1982), restyled to the live Home.
   Desktop, drawn on the 1440px canvas and scaled to the viewport width, like index.html. Reuses from the Home:
   the sticky Menu + menu panel, the Visit map (visit.js) and the footer (footer.js); contact.js carries the rest.
-  Phones / tablets (< 1025px): not built yet — a notice links to WhatsApp.
+  Phones / tablets (< 1025px): m-contact.html (redirect above; without JavaScript a notice links to WhatsApp).
 -->
+<script>
+  // phones and tablets (< 1025px) get the mobile Contact page (m-contact.html); it sends wider screens back
+  if (matchMedia('(max-width: 1024px)').matches) location.replace('m-contact.html' + location.search + location.hash);
+  else matchMedia('(max-width: 1024px)').addEventListener('change', e => { if (e.matches) location.replace('m-contact.html' + location.search + location.hash); });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&display=swap">
@@ -22,13 +27,13 @@
 </head>
 <body>
 
-<!-- ============ PHONES / TABLETS (< 1025px): this page isn't built for them yet ============ -->
+<!-- ============ PHONES / TABLETS without JavaScript (with it, they go to m-contact.html) ============ -->
 <div class="notice" role="status">
   <div class="notice__inner">
     <p class="notice__logo">POISED</p>
     <img class="notice__star" src="assets/marker-active.svg" alt="">
-    <h1 class="notice__title">Contact for phones<br>is coming soon.</h1>
-    <p class="notice__body">Chat with us on WhatsApp in the meantime: +62 813 8854 545.</p>
+    <h1 class="notice__title">This page needs<br>JavaScript.</h1>
+    <p class="notice__body">The phone &amp; tablet version opens on its own. Turn on JavaScript, or chat with us on WhatsApp: +62 813 8854 545.</p>
     <a class="notice__link" href="https://wa.me/628138854545" target="_blank" rel="noopener">Chat on WhatsApp</a>
     <p class="notice__meta">Phones &amp; tablets &lt; 1025px · desktop ≥ 1025px · width now <span data-vw>—</span>px</p>
   </div>
