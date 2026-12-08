@@ -13,8 +13,12 @@
    socks…), its teachers (→ their profile) and, if it has one, its Express day (→ the Express tab).
    TEACHERS → the profile: a centred popup (desktop) or a sheet (m.html): the portrait filling its panel, the bio, and "Find … on" chips (→ the class guide, scrolled to that class).
 
+   BOOKING POLICIES → a third drawer (same look as the guide), the studio's seven policies word for word. Opened by any
+   [data-pd-policy] button (under Pricing, under Schedule, at the end of the FAQ).
+
    API:   PoisedDetails.openClass('barre' | a class id like 'barreless', opener)
           PoisedDetails.openTeacher('Windy', opener)
+          PoisedDetails.openPolicy(opener)
    Close: ×, Esc, a click on the dimmed page, or (sheets) dragging the handle down. While open the page doesn't scroll
    (Lenis stopped on desktop) and focus stays inside. The profile can open over the guide (a teacher in a class
    entry); a class chip in the profile swaps it for the guide.
@@ -45,7 +49,7 @@
         C('poised-the-lower-edit', 'Poised the Lower Edit', 'poised-the-lower-edit.jpg', ['A barre or barreless class focusing on strengthening the lower body.'], { express: 'Thursday' }),
         C('poised-barre-unwind', 'Poised Barre Unwind', 'poised-barre-unwind.jpg', ['A softer barre session combining graceful, continuous movement with the gentle stretches your body deserves. Move, lengthen and release without the intensity of a traditional barre burn.']),
         C('barreless', 'Barreless', 'barreless.jpg', ['Take barre precision onto the centre floor. Using light weights, balance, and slow, deliberate tension, this class builds deep core stability, mobility, and clean alignment from the ground up.']),
-        C('barre-belles', 'Barre-belles', 'barre-belles.jpg', ['Barre mechanics meet heavier dumbbells and kettlebells. Pairing pliés and relevés with real external load, this class builds functional strength, power, and lasting joint resilience alongside intentional muscular control.']),
+        C('barre-belles', 'Barre-bells', 'barre-belles.jpg', ['Barre mechanics meet heavier dumbbells and kettlebells. Pairing pliés and relevés with real external load, this class builds functional strength, power, and lasting joint resilience alongside intentional muscular control.']),
       ] },
     { id: 'pilates', tab: 'Pilates', title: 'Poised Pilates', img: 'assets/classes/card-pilates.webp?v=2', pos: '50% 50%',
       lead: 'Focus on control, core, and breath—whether on the mat or reformer.', classes: [
@@ -95,8 +99,8 @@
         ['Poised the Upper Edit', 'poised-the-upper-edit'], ['Poised the Lower Edit', 'poised-the-lower-edit'], ['Poised Barre Unwind', 'poised-barre-unwind'],
         ['Barreless', 'barreless'], ['Toning by Poised', 'toning-by-poised']] },
     { name: 'Miyane', bio: [
-        'Teaching movement since 2016, Miyane draws from her background in barre, aerial arts, and certified kettlebell training across her classes, including Barreless and Barre-belles. Focusing on clean alignment, slow muscular tension, and joint resilience, she helps you build strong, balanced movement from the ground up.'],
-      classes: [['Barreless', 'barreless'], ['Barre-belles', 'barre-belles']] },
+        'Teaching movement since 2016, Miyane draws from her background in barre, aerial arts, and certified kettlebell training across her classes, including Barreless and Barre-bells. Focusing on clean alignment, slow muscular tension, and joint resilience, she helps you build strong, balanced movement from the ground up.'],
+      classes: [['Barreless', 'barreless'], ['Barre-bells', 'barre-belles']] },
     { name: 'Amanda', bio: [
         'Amanda discovered Pilates back in 2016 at a time when exercise did not come naturally to her. Pilates was the first form of movement she genuinely enjoyed, and it became the gateway to a more active and balanced lifestyle. After experiencing the benefits of her own practice, she decided to pursue a Pilates education to deepen her understanding and support others in their movement journey.',
         'Amanda’s goal is to create a positive and nurturing environment where clients can comfortably explore movement and cultivate confidence in their bodies. She firmly believes that everyone’s journey begins somewhere and that Pilates is accessible to all—irrespective of strength, skill, or flexibility—and should be practiced alongside other forms of movement as part of a balanced lifestyle.'],
@@ -134,7 +138,7 @@
   // a class as the schedule names it (schedule.js: "Poised Barreless", "Gentle Flow Yoga", "Express Barre the Upper
   // Edit"…) → its photo and the document's text. An Express session leads with the Express text. Used by the phone's
   // "View detail" sheet (m.js).
-  const ALIAS = { 'Poised Barreless': 'barreless', 'Poised Barre-belles': 'barre-belles', 'Gentle Flow Yoga': 'gentle-flow',
+  const ALIAS = { 'Poised Barreless': 'barreless', 'Poised Barre-bells': 'barre-belles', 'Gentle Flow Yoga': 'gentle-flow',
     'Mindful Vinyasa Flow': 'mindful-vinyasa', 'Mat Pilates': 'poised-mat-pilates', 'Reformer Pilates': 'poised-reformer-pilates',
     'Raks Sharki (Belly Dance)': 'raks-sharki', 'Barre the Upper Edit': 'poised-the-upper-edit', 'Barre the Lower Edit': 'poised-the-lower-edit',
     'Barre on the Ball': 'poised-barre-on-the-ball' };
@@ -147,8 +151,20 @@
     return { id, name: c.name, img: c.img, text: express ? [...CAT.express.text, ...c.text] : c.text.slice(), notes: (c.notes || []).slice(),
       cat: express ? 'Express' : cat.tab };
   }
+  /* ---------------- booking policies (the studio's "Booking Policies" cards, 2026-12-08; wording kept, grammar tidied) ---------------- */
+  const POLICY_INTRO = 'To ensure a smooth and fair booking experience for everyone, please take note of the following:';
+  const POLICIES = [
+    ['Class reservations', 'A booking is only confirmed once successfully completed through our booking system via WhatsApp.'],
+    ['First come, first served', 'Class bookings are confirmed on a first-come, first-served basis and are subject to availability.'],
+    ['12-hour cancellation policy', 'Cancellations or booking changes must be made at least 12 hours before the scheduled class. Late cancellations and no-shows will result in the class credit being forfeited.'],
+    ['Non-refundable purchases', 'All class packages and purchases are non-refundable and non-transferable.'],
+    ['Package validity', 'Each class credit comes with its own validity period, as stated in our price list. Your credit is automatically activated on the date of the first booking you mention when purchasing your credits. For example, if you buy class credits on Dec 1st to book your first class on Dec 5th, your credits will be activated on Dec 5th.'],
+    ['Sharing & transferring credits', 'Our class credits and packages are intended for individual use and cannot be shared or transferred to another person, unless otherwise specified.'],
+    ['Schedule & studio updates', 'From time to time, adjustments to class schedules, teachers or pricing may be necessary. Poised reserves the right to make these changes to keep the studio operating. We will do our best to communicate any updates in advance.'],
+  ];
+
   // portraits as on the wheel (teachers.js); Amanda's is a JPEG
-  const photoOf = n => n === 'Amanda' ? 'assets/teachers/amanda.jpg?v=1' : `assets/teachers/${n.toLowerCase()}.webp?v=4`;
+  const photoOf = n => n === 'Amanda' ? 'assets/teachers/amanda.jpg?v=2' : `assets/teachers/${n.toLowerCase()}.webp?v=5`;
 
   /* ---------------- markup ---------------- */
   const roll = t => `<span class="roll" data-text="${esc(t)}">${esc(t)}</span>`;
@@ -259,12 +275,37 @@
         </div>
       </article>
     </div>`);
-  document.body.append(classRoot, teacherRoot);
+  // booking policies: a drawer like the class guide, its title in the bar instead of tabs
+  const policyRoot = make(`<div class="pd pd--policy" role="dialog" aria-modal="true" aria-labelledby="pd-policy-title" hidden>
+      <div class="pd__scrim" data-pd-close></div>
+      <div class="pd-drawer" data-pd-panel>
+        <div class="pd-grab" aria-hidden="true" data-pd-grab><i></i></div>
+        <div class="pd-drawer__bar">
+          <p class="pd-policy__bar">Good to know</p>
+          ${closeBtn}
+        </div>
+        <div class="pd-drawer__scroll" data-pd-scroll data-lenis-prevent>
+          <div class="pd-drawer__body" data-pd-body>
+            <h2 class="pd-title" id="pd-policy-title" data-pd-in>Booking policies</h2>
+            <p class="pd-lead" data-pd-in>${esc(POLICY_INTRO)}</p>
+            <ol class="pd-policy">${POLICIES.map(([h, t], i) => `<li class="pd-policy__item" data-pd-in>
+              <span class="pd-policy__no">${String(i + 1).padStart(2, '0')}</span>
+              <div><h3 class="pd-policy__h">${esc(h)}</h3><p class="pd-policy__p">${esc(t)}</p></div></li>`).join('')}</ol>
+          </div>
+        </div>
+        <div class="pd-drawer__foot">
+          <button type="button" class="pd-btn pd-btn--text" data-pd-close><span class="pd-btn__label">${roll('Close')}</span></button>
+          ${glazeBtn('Ask us on WhatsApp', wa('Hi Poised! I have a question about the booking policies.'))}
+        </div>
+      </div>
+    </div>`);
+  document.body.append(classRoot, teacherRoot, policyRoot);
 
   const layer = root => ({ root, open: false, opener: null, tl: null,
     scrim: root.querySelector('.pd__scrim'), panel: root.querySelector('[data-pd-panel]'),
     scroll: root.querySelector('[data-pd-scroll]'), body: root.querySelector('[data-pd-body]') });
-  const L = { class: layer(classRoot), teacher: layer(teacherRoot) };
+  const L = { class: layer(classRoot), teacher: layer(teacherRoot), policy: layer(policyRoot) };
+  const anyOpen = () => Object.values(L).some(l => l.open);
   const foot = classRoot.querySelector('[data-pd-foot]'), side = teacherRoot.querySelector('[data-pd-side]');
   const tabs = [...classRoot.querySelectorAll('.pd-tab')];
   let tab = null, who = null;
@@ -329,9 +370,9 @@
     const tl = l.tl = G.timeline({ defaults: { ease: 'expo.out' } });
     tl.fromTo(l.scrim, { autoAlpha: 0 }, { autoAlpha: 1, duration: .5, ease: 'power2.out' }, 0);
     if (S) tl.fromTo(l.panel, { yPercent: 100, y: 0, autoAlpha: 1 }, { yPercent: 0, duration: .8 }, 0);
-    else if (key === 'class') tl.fromTo(l.panel, { xPercent: 104, autoAlpha: 1 }, { xPercent: 0, duration: 1.05 }, 0);
+    else if (key !== 'teacher') tl.fromTo(l.panel, { xPercent: 104, autoAlpha: 1 }, { xPercent: 0, duration: 1.05 }, 0);
     else tl.fromTo(l.panel, { y: 26, scale: .965, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: .9 }, 0);
-    settle(key, S ? .16 : key === 'class' ? .22 : .12);
+    settle(key, S ? .16 : key !== 'teacher' ? .22 : .12);
   }
   // the content's arrival (also used when the content changes inside an open layer)
   function settle(key, at = 0) {
@@ -341,7 +382,7 @@
     if (key === 'class') {
       const img = l.body.querySelector('.pd-intro__photo img');
       img && G.fromTo(img, { scale: 1.12 }, { scale: 1, duration: 1.4, ease: 'expo.out', delay: at });
-    } else {
+    } else if (key === 'teacher') {
       G.fromTo(side.querySelector('.pd-portrait'), { scale: 1.1 }, { scale: 1, duration: 1.5, ease: 'expo.out', delay: at });
     }
   }
@@ -354,7 +395,7 @@
     const done = () => {
       l.root.hidden = true;
       if (G) G.set([l.scrim, l.panel], { clearProps: 'all' });
-      if (!L.class.open && !L.teacher.open) lock(false);
+      if (!anyOpen()) lock(false);
       const back = l.opener;
       l.opener = null;
       if (returnFocus) {
@@ -368,7 +409,7 @@
     const tl = l.tl = G.timeline({ onComplete: done });
     tl.to(l.scrim, { autoAlpha: 0, duration: .45, ease: 'power2.inOut' }, 0);
     if (S) tl.to(l.panel, { yPercent: 100, duration: .45, ease: 'power3.in' }, 0);
-    else if (key === 'class') tl.to(l.panel, { xPercent: 104, duration: .6, ease: 'power3.in' }, 0);
+    else if (key !== 'teacher') tl.to(l.panel, { xPercent: 104, duration: .6, ease: 'power3.in' }, 0);
     else tl.to(l.panel, { y: 14, scale: .975, autoAlpha: 0, duration: .32, ease: 'power2.in' }, 0);
   }
 
@@ -422,7 +463,19 @@
     renderTeacher(name);
     show('teacher', opener);
   }
-  const top = () => L.teacher.open ? 'teacher' : L.class.open ? 'class' : null;
+  // the booking policies: opened from any [data-pd-policy] link (Pricing, Schedule, FAQ)
+  function openPolicy(opener) {
+    if (L.policy.open) return;
+    L.policy.scroll.scrollTop = 0;
+    show('policy', opener);
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('[data-pd-policy]');
+    if (!a) return;
+    e.preventDefault();
+    openPolicy(a);
+  });
+  const top = () => L.policy.open ? 'policy' : L.teacher.open ? 'teacher' : L.class.open ? 'class' : null;
 
   /* ---------------- input ---------------- */
   // "See the schedule": close everything, then glide to the section (anchors also open the pauses on Classes and
@@ -504,5 +557,5 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  window.PoisedDetails = { openClass, openTeacher, classFor, close: () => { hide('teacher'); hide('class'); } };
+  window.PoisedDetails = { openClass, openTeacher, openPolicy, classFor, close: () => { hide('policy'); hide('teacher'); hide('class'); } };
 })();

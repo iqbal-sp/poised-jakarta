@@ -27,7 +27,7 @@
 <link rel="modulepreload" href="vendor/three.core.js">
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-chip">
+<link rel="stylesheet" href="style.css?v=1208-policy">
 </head>
 <body>
 
@@ -141,7 +141,7 @@
       <div class="ha-foot">
         <p class="ha-tag">Movement with intention</p>
         <!-- the site's oxblood glaze pill; sheen follows the cursor (main.js 1d) -->
-        <a class="cta cta--glaze" href="#" data-cursor="blend">
+        <a class="cta cta--glaze" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener" data-cursor="blend">
           <span class="cta__sheen" aria-hidden="true"></span>
           <span class="cta__inner">
             <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
@@ -183,7 +183,7 @@
       <!-- CTA (Figma 1369:1608): oxblood glaze pill — like a polished stone: glaze texture, inner light/shade, soft shadow.
            Hover: a soft reflection glides after the cursor across the glaze, the top light warms a little, the label rolls.
            No magnetic pull, no colour change. -->
-      <a class="cta cta--glaze hm-cta" href="#" data-cursor="blend">
+      <a class="cta cta--glaze hm-cta" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener" data-cursor="blend">
         <span class="cta__sheen" aria-hidden="true"></span>
         <span class="cta__inner">
           <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
@@ -491,16 +491,17 @@
 
     <div class="sched__list" role="tabpanel" aria-live="polite" data-sc-list></div>
 
-    <p class="sched__note" data-sc-in>Availability is updated by our team. We’ll confirm your spot on WhatsApp.</p>
+    <p class="sched__note" data-sc-in>Availability is updated by our team. We’ll confirm your spot on WhatsApp. <button type="button" class="policy-link" data-pd-policy aria-haspopup="dialog">Booking policies</button></p>
   </div>
 </section>
 
 <!-- ============ CH8 · PRICING (tickets) ============
      Figma: "Ch8 · Pricing — A2 · Tickets on grey" (1413:1843), 1440×1048, scaled to the viewport width. Scrolls in normally.
-     Three cinema tickets per tab (Class Packs / Memberships) on an espresso ground (#36241E), peach type. No flowers (the client's call).
-     Arrival: the middle ticket appears first, then the other two are dealt out from under it like poker cards and
-     spread to the left and right (pricing.js). Switching tab gathers them back under the middle one and deals the
-     other set. Prices / validity are DUMMY (as in Figma) until the studio's packages arrive. -->
+     One to four cinema tickets per tab (Regular / Express / First Timer / SCBD Perks) on an espresso ground (#36241E),
+     peach type. No flowers (the client's call). Prices come from pricing-data.js (the studio's price cards, 2026-12-08).
+     Arrival: the lead ticket appears first, then the others are dealt out from under it like poker cards and
+     spread to the left and right (pricing.js). Switching tab gathers them back under the lead one and deals the
+     other set. -->
 <section class="sec sec--pricing" data-nav-tone="dark" id="pricing" aria-label="Pricing">
   <div class="canvas canvas--pricing">
     <!-- sunlight through the palms: a warm patch on the ground with the leaves cut out (under the tickets);
@@ -510,7 +511,7 @@
         <img loading="lazy" decoding="async" src="assets/pricing/leaf-light.webp?v=2" alt="">
       </div></div></div>
     </div>
-    <p class="pr__eyebrow" data-pr-in>Packages &amp; memberships</p>
+    <p class="pr__eyebrow" data-pr-in>Class credits &amp; packages</p>
     <h2 class="pr__title">
       <span class="pr__line"><span data-pr-line>Find your</span></span>
       <span class="pr__line"><span data-pr-line>rhythm</span></span>
@@ -519,77 +520,100 @@
 
     <div class="pr__tabs" role="tablist" aria-label="Packages" data-pr-tabs data-pr-in>
       <span class="pr__tab-ind" data-pr-ind aria-hidden="true"></span>
-      <button class="pr__tab" type="button" role="tab" aria-selected="true" data-pr-tab="packs">Class Packs</button>
-      <button class="pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="memberships">Memberships</button>
+      <button class="pr__tab" type="button" role="tab" aria-selected="true" data-pr-tab="regular">Regular</button>
+      <button class="pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="express">Express</button>
+      <button class="pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="first">First Timer</button>
+      <button class="pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="scbd">SCBD Perks</button>
     </div>
 
+    <!-- up to four tickets; pricing.js fills them from pricing-data.js and lays them out for each tab -->
     <div class="pr__deck" role="tabpanel" aria-live="polite" data-pr-deck>
-      <article class="pr-card" data-pr-card data-rot="-11" style="left:165.08px;top:450.14px">
+      <article class="pr-card" data-pr-card hidden>
         <div class="pr-card__paper" data-cursor-hover>
           <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
           <img loading="lazy" decoding="async" class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <i class="pr-card__sheen" aria-hidden="true"></i>
-          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 01</span></div>
-          <h3 class="pr-card__name" data-f="name">Single class</h3>
-          <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
-          <p class="pr-card__valid" data-f="valid">Valid 7 days (dummy)</p>
+          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind"></span><span class="pr-card__no" data-f="no"></span></div>
+          <h3 class="pr-card__name" data-f="name"></h3>
+          <p class="pr-card__price"><span class="pr-card__cur" data-f="cur">IDR</span><span class="pr-card__amt" data-f="price"></span></p>
+          <p class="pr-card__valid" data-f="valid"></p>
           <i class="pr-card__rule" aria-hidden="true"></i>
-          <ul class="pr-card__list" data-f="items"><li>1 group class</li><li>Any category</li><li>Book via WhatsApp</li></ul>
+          <ul class="pr-card__list" data-f="items"></ul>
           <span class="pr-card__spacer"></span>
           <div class="pr-card__stub">
             <a class="cta cta--glaze pr-card__cta" href="https://wa.me/628138854545" target="_blank" rel="noopener" data-cursor="blend" data-f="buy">
               <span class="cta__sheen" aria-hidden="true"></span>
-              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span></span>
+              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp" data-f="cta">Buy via WhatsApp</span></span></span>
             </a>
             <img loading="lazy" decoding="async" class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true">
           </div>
         </div>
       </article>
-      <article class="pr-card pr-card--mid" data-pr-card data-rot="0" style="left:486px;top:278px">
+      <article class="pr-card" data-pr-card hidden>
         <div class="pr-card__paper" data-cursor-hover>
           <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
           <img loading="lazy" decoding="async" class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <i class="pr-card__sheen" aria-hidden="true"></i>
-          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 02</span></div>
-          <h3 class="pr-card__name" data-f="name">5-class pack</h3>
-          <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
-          <p class="pr-card__valid" data-f="valid">Valid 30 days (dummy)</p>
+          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind"></span><span class="pr-card__no" data-f="no"></span></div>
+          <h3 class="pr-card__name" data-f="name"></h3>
+          <p class="pr-card__price"><span class="pr-card__cur" data-f="cur">IDR</span><span class="pr-card__amt" data-f="price"></span></p>
+          <p class="pr-card__valid" data-f="valid"></p>
           <i class="pr-card__rule" aria-hidden="true"></i>
-          <ul class="pr-card__list" data-f="items"><li>5 group classes</li><li>Any category</li><li>Book via WhatsApp</li></ul>
+          <ul class="pr-card__list" data-f="items"></ul>
           <span class="pr-card__spacer"></span>
           <div class="pr-card__stub">
             <a class="cta cta--glaze pr-card__cta" href="https://wa.me/628138854545" target="_blank" rel="noopener" data-cursor="blend" data-f="buy">
               <span class="cta__sheen" aria-hidden="true"></span>
-              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span></span>
+              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp" data-f="cta">Buy via WhatsApp</span></span></span>
             </a>
             <img loading="lazy" decoding="async" class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true">
           </div>
         </div>
       </article>
-      <article class="pr-card" data-pr-card data-rot="12" style="left:867.24px;top:176.3px">
+      <article class="pr-card" data-pr-card hidden>
         <div class="pr-card__paper" data-cursor-hover>
           <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
           <img loading="lazy" decoding="async" class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <i class="pr-card__sheen" aria-hidden="true"></i>
-          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind">Class pack</span><span class="pr-card__no" data-f="no">No. 03</span></div>
-          <h3 class="pr-card__name" data-f="name">10-class pack</h3>
-          <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt" data-f="price">000.000</span></p>
-          <p class="pr-card__valid" data-f="valid">Valid 60 days (dummy)</p>
+          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind"></span><span class="pr-card__no" data-f="no"></span></div>
+          <h3 class="pr-card__name" data-f="name"></h3>
+          <p class="pr-card__price"><span class="pr-card__cur" data-f="cur">IDR</span><span class="pr-card__amt" data-f="price"></span></p>
+          <p class="pr-card__valid" data-f="valid"></p>
           <i class="pr-card__rule" aria-hidden="true"></i>
-          <ul class="pr-card__list" data-f="items"><li>10 group classes</li><li>Any category</li><li>Book via WhatsApp</li></ul>
+          <ul class="pr-card__list" data-f="items"></ul>
           <span class="pr-card__spacer"></span>
           <div class="pr-card__stub">
             <a class="cta cta--glaze pr-card__cta" href="https://wa.me/628138854545" target="_blank" rel="noopener" data-cursor="blend" data-f="buy">
               <span class="cta__sheen" aria-hidden="true"></span>
-              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span></span>
+              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp" data-f="cta">Buy via WhatsApp</span></span></span>
+            </a>
+            <img loading="lazy" decoding="async" class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true">
+          </div>
+        </div>
+      </article>
+      <article class="pr-card" data-pr-card hidden>
+        <div class="pr-card__paper" data-cursor-hover>
+          <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
+          <img loading="lazy" decoding="async" class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
+          <i class="pr-card__sheen" aria-hidden="true"></i>
+          <div class="pr-card__top"><span class="pr-card__kind" data-f="kind"></span><span class="pr-card__no" data-f="no"></span></div>
+          <h3 class="pr-card__name" data-f="name"></h3>
+          <p class="pr-card__price"><span class="pr-card__cur" data-f="cur">IDR</span><span class="pr-card__amt" data-f="price"></span></p>
+          <p class="pr-card__valid" data-f="valid"></p>
+          <i class="pr-card__rule" aria-hidden="true"></i>
+          <ul class="pr-card__list" data-f="items"></ul>
+          <span class="pr-card__spacer"></span>
+          <div class="pr-card__stub">
+            <a class="cta cta--glaze pr-card__cta" href="https://wa.me/628138854545" target="_blank" rel="noopener" data-cursor="blend" data-f="buy">
+              <span class="cta__sheen" aria-hidden="true"></span>
+              <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp" data-f="cta">Buy via WhatsApp</span></span></span>
             </a>
             <img loading="lazy" decoding="async" class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true">
           </div>
         </div>
       </article>
     </div>
-
-    <div class="pr__note" data-pr-in><p>Class packs for busy weeks, memberships for when movement becomes a habit, and private sessions made just for you.</p></div>
+    <div class="pr__note" data-pr-in><p data-pr-note>Valid for use across all Regular and Express Classes.</p><button type="button" class="policy-link" data-pd-policy aria-haspopup="dialog">Booking policies</button></div>
 
     <div class="leaf leaf--pr leaf--pr-shade" data-leaf data-leaf-strength=".5" data-leaf-period="6.8" aria-hidden="true">
       <div class="leaf__drift"><div class="leaf__wind"><div class="leaf__sway">
@@ -601,8 +625,8 @@
 </section>
 
 <!-- ============ Ch9 · FAQ — Before your first class (Figma 1355:1818, white) ============
-     Rises over Pricing (which drifts up at half speed behind it). Answers 2–7 are from the client docs; the cancellation
-     policy isn't in them yet → "Details coming soon." (TBD) -->
+     Rises over Pricing (which drifts up at half speed behind it). Answers 2–7 are from the client docs; 2, 6, 8 and 9 also
+     carry the studio's Booking Policies (2026-12-08), which open in full from the link under the list (details.js). -->
 <section class="sec sec--faq" id="faq" aria-label="Before your first class">
   <div class="canvas canvas--faq" data-fq-canvas>
     <div class="faq__left">
@@ -654,7 +678,7 @@
           <span class="faq__no">02</span><span class="faq__text">When is my spot confirmed?</span>
           <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
         </button></h3>
-        <div class="faq__a" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden><p>Your spot is confirmed once payment is received. We’ll confirm your spot on WhatsApp.</p></div>
+        <div class="faq__a" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden><p>A booking is only confirmed once successfully completed through our booking system via WhatsApp — your spot is confirmed once payment is received. Class bookings are confirmed on a first-come, first-served basis and are subject to availability.</p></div>
         <span class="faq__rule" aria-hidden="true"></span>
       </div>
       <div class="faq__item" data-fq-item>
@@ -686,7 +710,7 @@
           <span class="faq__no">06</span><span class="faq__text">What is the cancellation policy?</span>
           <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
         </button></h3>
-        <div class="faq__a" id="faq-a6" role="region" aria-labelledby="faq-q6" hidden><p>Details coming soon.</p></div>
+        <div class="faq__a" id="faq-a6" role="region" aria-labelledby="faq-q6" hidden><p>Cancellations or booking changes must be made at least 12 hours before the scheduled class. Late cancellations and no-shows will result in the class credit being forfeited.</p></div>
         <span class="faq__rule" aria-hidden="true"></span>
       </div>
       <div class="faq__item" data-fq-item>
@@ -697,6 +721,23 @@
         <div class="faq__a" id="faq-a7" role="region" aria-labelledby="faq-q7" hidden><p>Any Poised class can be made private, for individuals or groups, and tailored to your goal — post-injury rehabilitation, company wellness, a bridal shower or a birthday. Reformer Pilates is available as a private class. Ask us on WhatsApp.</p></div>
         <span class="faq__rule" aria-hidden="true"></span>
       </div>
+      <div class="faq__item" data-fq-item>
+        <h3 class="faq__h"><button class="faq__q" type="button" id="faq-q8" aria-expanded="false" aria-controls="faq-a8" data-cursor-hover>
+          <span class="faq__no">08</span><span class="faq__text">When do my credits start?</span>
+          <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
+        </button></h3>
+        <div class="faq__a" id="faq-a8" role="region" aria-labelledby="faq-q8" hidden><p>Each class credit comes with its own validity period, as stated in our price list. Your credit is automatically activated on the date of the first booking you mention when purchasing your credits. For example, if you buy class credits on Dec 1st to book your first class on Dec 5th, your credits will be activated on Dec 5th.</p></div>
+        <span class="faq__rule" aria-hidden="true"></span>
+      </div>
+      <div class="faq__item" data-fq-item>
+        <h3 class="faq__h"><button class="faq__q" type="button" id="faq-q9" aria-expanded="false" aria-controls="faq-a9" data-cursor-hover>
+          <span class="faq__no">09</span><span class="faq__text">Can I share my credits or get a refund?</span>
+          <span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span>
+        </button></h3>
+        <div class="faq__a" id="faq-a9" role="region" aria-labelledby="faq-q9" hidden><p>Our class credits and packages are intended for individual use and cannot be shared or transferred to another person, unless otherwise specified. All class packages and purchases are non-refundable.</p></div>
+        <span class="faq__rule" aria-hidden="true"></span>
+      </div>
+      <p class="faq__policy"><button type="button" class="policy-link" data-pd-policy aria-haspopup="dialog">Read all booking policies</button></p>
     </div>
   </div>
 </section>
@@ -894,7 +935,7 @@
           <p class="ft__tagline">Movement with <em>intention.</em></p>
         </div>
         <div class="ft__actions" data-ft-in>
-          <a class="cta cta--glaze cta--porcelain ft__book" href="#schedule" data-cursor="blend" data-ft-jump>
+          <a class="cta cta--glaze cta--porcelain ft__book" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener" data-cursor="blend">
             <span class="cta__sheen" aria-hidden="true"></span>
             <span class="cta__inner">
               <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
@@ -1000,7 +1041,7 @@
         </div>
         <div class="menu-panel__cta" data-menu-item>
         <!-- same oxblood glaze pill as the hero CTA (sheen follows the cursor, main.js 1d) -->
-        <a class="cta cta--glaze cta--menu" href="#" data-cursor="blend">
+        <a class="cta cta--glaze cta--menu" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener" data-cursor="blend">
           <span class="cta__sheen" aria-hidden="true"></span>
           <span class="cta__inner">
             <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
@@ -1025,16 +1066,17 @@
 <script src="classes.js?v=1208-pd"></script>
 <script src="classes-mesh.js?v=1207-opt"></script>
 <script src="classes-ink.js?v=1207-opt"></script>
-<script src="teachers.js?v=1208-amanda"></script>
+<script src="teachers.js?v=1208-bells"></script>
 <script src="teachers-atmo.js?v=1207-opt"></script>
 <script src="studio.js?v=1208-rooms"></script>
-<script src="schedule.js?v=1208-wa"></script>
-<script src="pricing.js?v=1208-wa"></script>
+<script src="schedule.js?v=1208-bells"></script>
+<script src="pricing-data.js?v=1208-credits"></script>
+<script src="pricing.js?v=1208-smooth"></script>
 <script src="faq.js?v=1207-opt"></script>
 <script src="you.js?v=1207-opt"></script>
 <script src="visit.js?v=1207-opt"></script>
 <script src="footer.js?v=1207-opt"></script>
-<script src="details.js?v=1208-wa"></script>
+<script src="details.js?v=1208-bells"></script>
 <script>
   // previous hero (Rotunda linen) only when asked for with ?hero=rotunda; otherwise the arc hero
   if (document.documentElement.classList.contains('hero-rotunda')) {

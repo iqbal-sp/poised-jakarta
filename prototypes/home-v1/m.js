@@ -217,7 +217,7 @@
   {
     const T = [
       ['Windy', 'Barre · Barreless · Toning by Poised'],
-      ['Miyane', 'Barreless · Barre-belles'],
+      ['Miyane', 'Barreless · Barre-bells'],
       ['Amanda', 'Mat Pilates · Reformer Pilates'],
       ['Natalia', 'Mat Pilates · Reformer Pilates'],
       ['Tari', 'Mindful Vinyasa'],
@@ -228,7 +228,7 @@
       ['Uul', 'Raks Sharki'],
       ['Karina', 'Mat Pilates · Reformer Pilates'],
     ];
-    const photo = n => n === 'Amanda' ? 'assets/teachers/amanda.jpg?v=1' : `assets/teachers/${n.toLowerCase()}.webp?v=4`;   // Amanda's is a JPEG
+    const photo = n => n === 'Amanda' ? 'assets/teachers/amanda.jpg?v=2' : `assets/teachers/${n.toLowerCase()}.webp?v=5`;   // Amanda's is a JPEG
     const N = T.length, wrap = $('[data-tea-cards]');
     const cards = T.map(([n]) => {
       const c = document.createElement('div');
@@ -384,62 +384,60 @@
   }
 
   /* ---------------- M07 · pricing: the ticket deck ---------------- */
-  {
-    const DATA = {   // prices and validity are DUMMY (as on desktop, pricing.js) until the studio's packages arrive
-      packs: [
-        { kind: 'Class pack', no: 'No. 01', name: 'Single class', price: '000.000', valid: 'Valid 7 days (dummy)', items: ['1 group class', 'Any category', 'Book via WhatsApp'] },
-        { kind: 'Class pack', no: 'No. 02', name: '5-class pack', price: '000.000', valid: 'Valid 30 days (dummy)', items: ['5 group classes', 'Any category', 'Book via WhatsApp'] },
-        { kind: 'Class pack', no: 'No. 03', name: '10-class pack', price: '000.000', valid: 'Valid 60 days (dummy)', items: ['10 group classes', 'Any category', 'Book via WhatsApp'] },
-      ],
-      memberships: [
-        { kind: 'Membership', no: 'No. 01', name: '1-month', price: '000.000', valid: 'Valid 30 days (dummy)', items: ['Group classes (dummy)', 'Any category', 'Book via WhatsApp'] },
-        { kind: 'Membership', no: 'No. 02', name: '3-month', price: '000.000', valid: 'Valid 90 days (dummy)', items: ['Group classes (dummy)', 'Any category', 'Book via WhatsApp'] },
-        { kind: 'Membership', no: 'No. 03', name: '6-month', price: '000.000', valid: 'Valid 180 days (dummy)', items: ['Group classes (dummy)', 'Any category', 'Book via WhatsApp'] },
-      ],
-    };
-    const deck = $('[data-pr-deck]'), dotsEl = $('[data-pr-dots]'), tabs = $$('[data-pr-tab]');
-    const card = c => `<article class="pr-card"><div class="pr-card__paper">
+  // tickets come from pricing-data.js (shared with the desktop); a tab has one to four of them
+  if (window.POISED_PRICING) {
+    const P = window.POISED_PRICING;
+    const deck = $('[data-pr-deck]'), dotsEl = $('[data-pr-dots]'), tabs = $$('[data-pr-tab]'), note = $('[data-pr-note]');
+    const card = (c, i) => `<article class="pr-card"><div class="pr-card__paper">
         <img class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true" draggable="false">
-        <div class="pr-card__top"><span class="pr-card__kind">${c.kind}</span><span class="pr-card__no">${c.no}</span></div>
+        <div class="pr-card__top"><span class="pr-card__kind">${c.kind}</span><span class="pr-card__no">${P.no(i)}</span></div>
         <h3 class="pr-card__name">${c.name}</h3>
-        <p class="pr-card__price"><span class="pr-card__cur">IDR</span><span class="pr-card__amt">${c.price}</span></p>
+        <p class="pr-card__price">${c.cur ? `<span class="pr-card__cur">${c.cur}</span>` : ''}<span class="pr-card__amt">${c.price}</span></p>
         <p class="pr-card__valid">${c.valid}</p>
         <i class="pr-card__rule" aria-hidden="true"></i>
         <ul class="pr-card__list">${c.items.map(t => `<li>${t}</li>`).join('')}</ul>
         <span class="pr-card__spacer"></span>
         <div class="pr-card__stub">
-          <a class="cta cta--glaze pr-card__cta" href="https://wa.me/628138854545?text=${encodeURIComponent(`Hi Poised! I'd like to buy: ${c.kind} · ${c.name}.`)}" target="_blank" rel="noopener"><span class="cta__sheen" aria-hidden="true"></span>
-            <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span></span></a>
+          <a class="cta cta--glaze pr-card__cta" href="${P.wa(c)}" target="_blank" rel="noopener"><span class="cta__sheen" aria-hidden="true"></span>
+            <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="${c.cta || 'Buy via WhatsApp'}">${c.cta || 'Buy via WhatsApp'}</span></span></span></a>
           <img class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true" draggable="false">
         </div></div></article>`;
-    // the dots are buttons: tap one → that ticket comes to the front
-    const dots = [0, 1, 2].map(k => {
-      const d = document.createElement('button');
-      d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', `Ticket ${k + 1}`);
-      d.addEventListener('click', () => { front = k; place(); });
-      dotsEl.append(d); return d;
-    });
-    let cards = [], front = 1;                                       // the 5-class pack in front, as in the Figma deck
+    let cards = [], dots = [], front = 0, n = 0;
+    // pos 0 = in front, 1 / 2 = tilted behind it, 3 = tucked away behind those (a fourth ticket)
     function place() {
       cards.forEach((c, k) => {
-        const pos = (k - front + 3) % 3;
-        c.dataset.pos = pos;
+        const pos = (k - front + n) % n;
+        c.dataset.pos = Math.min(pos, 3);
         c.setAttribute('aria-hidden', String(pos !== 0));
         c.querySelector('a').tabIndex = pos === 0 ? 0 : -1;
       });
       dots.forEach((d, k) => { d.classList.toggle('is-on', k === front); d.setAttribute('aria-selected', String(k === front)); });
     }
-    function fill(set) { deck.innerHTML = DATA[set].map(card).join(''); cards = $$('.pr-card', deck); front = 1; place(); }
-    fill('packs');
-    swipe(deck, d => { front = (front + d + 3) % 3; place(); });
+    function fill(set) {
+      const data = P.sets[set];
+      n = data.length; front = 0;
+      deck.innerHTML = data.map(card).join(''); cards = $$('.pr-card', deck);
+      // the dots are buttons: tap one → that ticket comes to the front (no dots for a single ticket)
+      dotsEl.innerHTML = ''; dotsEl.hidden = n < 2;
+      dots = n < 2 ? [] : data.map((_, k) => {
+        const d = document.createElement('button');
+        d.type = 'button'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', `Ticket ${k + 1}`);
+        d.addEventListener('click', () => { front = k; place(); });
+        dotsEl.append(d); return d;
+      });
+      if (note) note.textContent = P.notes[set];
+      place();
+    }
+    fill(P.order[0]);
+    swipe(deck, d => { if (n > 1) { front = (front + d + n) % n; place(); } });
     deck.addEventListener('click', e => { const c = e.target.closest('.pr-card'); if (c && c.dataset.pos !== '0') { front = cards.indexOf(c); place(); } });
     tabs.forEach(t => t.addEventListener('click', () => {
       if (t.getAttribute('aria-selected') === 'true') return;
       tabs.forEach(x => x.setAttribute('aria-selected', String(x === t)));
       if (REDUCED || typeof gsap === 'undefined') return fill(t.dataset.prTab);
-      gsap.to(deck, { autoAlpha: 0, y: 12, duration: .25, ease: 'power2.in', onComplete: () => {
+      gsap.to([deck, note], { autoAlpha: 0, y: 12, duration: .25, ease: 'power2.in', onComplete: () => {
         fill(t.dataset.prTab);
-        gsap.to(deck, { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.out' });
+        gsap.to([deck, note], { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.out' });
       } });
     }));
   }

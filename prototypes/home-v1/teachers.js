@@ -26,7 +26,7 @@
   /* ---------------- data ---------------- */
   const TEACHERS = [
     ['Windy', 'Barre · Barreless · Toning by Poised'],
-    ['Miyane', 'Barreless · Barre-belles'],
+    ['Miyane', 'Barreless · Barre-bells'],
     ['Amanda', 'Mat Pilates · Reformer Pilates'],
     ['Natalia', 'Mat Pilates · Reformer Pilates'],
     ['Tari', 'Mindful Vinyasa'],
@@ -43,7 +43,7 @@
   const PHOTOS = { Windy: 'windy', Miyane: 'miyane', Natalia: 'natalia', Tari: 'tari', Nu: 'nu',
     Anne: 'anne', Stephanie: 'stephanie', Nadiah: 'nadiah', Uul: 'uul', Karina: 'karina', Amanda: 'amanda.jpg' };
   const PLACEHOLDER = 'assets/teachers/teacher-placeholder-toned.webp';
-  const photoOf = name => !PHOTOS[name] ? PLACEHOLDER : PHOTOS[name].includes('.') ? `assets/teachers/${PHOTOS[name]}?v=1` : `assets/teachers/${PHOTOS[name]}.webp?v=4`;
+  const photoOf = name => !PHOTOS[name] ? PLACEHOLDER : PHOTOS[name].includes('.') ? `assets/teachers/${PHOTOS[name]}?v=2` : `assets/teachers/${PHOTOS[name]}.webp?v=5`;
   const N = TEACHERS.length;
 
   /* ---------------- geometry (design px) ---------------- */

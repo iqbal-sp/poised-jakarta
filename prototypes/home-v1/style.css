@@ -728,6 +728,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .pr__note{position:absolute;left:832px;top:853px;width:358px;padding:10px 0 10px 32px;border-left:.5px solid rgba(255,177,151,.25)}
 .pr__note p{font:400 16px/1.5 var(--sans);color:#FFB197}
+.pr__note .policy-link{margin-top:10px;font-size:14px;color:#FF9370}
+
+/* "Booking policies": a quiet underlined link (a button: it opens the policies drawer, details.js) */
+.policy-link{display:inline-block;padding:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-thickness:1px;
+  text-underline-offset:3px;transition:opacity .3s ease}
+.policy-link:hover{opacity:.7}
 
 /* sunlight through the palms (baked from leaf-shadow.png): leaf-light.png = a warm #FFB197 patch with the palms cut out,
    under the tickets; leaf-shade.png = the same palms as an espresso shadow, over the tickets. Plain alpha: no blend
@@ -810,6 +816,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .faq__q:focus-visible{outline:1px solid #2A2023;outline-offset:4px}
 .faq__a{overflow:hidden}
 .faq__a p{padding:0 60px 32px;font:400 16px/1.6 var(--sans);color:#5E4E50}
+.faq__policy{margin-top:32px;padding-left:60px;font:400 15px/1.4 var(--sans);color:#770E17}
 
 /* ---------- CH10 · YOU — Community wheel (Figma 1453:2079 "Community Wheel B (light)") ----------
    1440 × 900 on warm paper (#F7EDE0), scaled by --s. Scrolls in normally.
@@ -1232,6 +1239,14 @@ html.pd-lock,html.pd-lock body{overflow:hidden}
 .pd-drawer__body{padding:44px 44px 56px}
 .pd-drawer__foot{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 16px 14px 44px;border-top:1px solid var(--pd-line);background:var(--pd-paper)}
 .pd-drawer__foot:empty{display:none}
+
+/* booking policies: the bar carries a small label, the seven policies are numbered like the FAQ */
+.pd-policy__bar{flex:1;font:500 14px/1 var(--sans);color:var(--pd-wine)}
+.pd-policy{list-style:none;margin-top:36px;border-top:1px solid var(--pd-line)}
+.pd-policy__item{display:grid;grid-template-columns:48px minmax(0,1fr);padding:24px 0;border-bottom:1px solid var(--pd-line)}
+.pd-policy__no{font:italic 400 16px/1.9 var(--sans);color:var(--pd-mute)}
+.pd-policy__h{font:400 28px/1.15 var(--serif);color:var(--pd-ink)}
+.pd-policy__p{margin-top:8px;font:400 15.5px/1.65 var(--sans);color:var(--pd-text)}
 
 /* stacked: the copy, then a large photo across the panel, then the small class tags */
 .pd-intro{display:block}

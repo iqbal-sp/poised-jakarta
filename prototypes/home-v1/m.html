@@ -17,8 +17,8 @@
 </script>
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-chip">
-<link rel="stylesheet" href="m.css?v=44">
+<link rel="stylesheet" href="style.css?v=1208-policy">
+<link rel="stylesheet" href="m.css?v=46">
 </head>
 <body class="m">
 
@@ -60,7 +60,7 @@
     <div class="m-dots m-dots--hero" role="tablist" aria-label="Photos" data-h-dots></div>
 
     <p class="m-hero__tag">Movement with intention</p>
-    <a class="cta cta--glaze m-hero__cta" href="#schedule">
+    <a class="cta cta--glaze m-hero__cta" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener">
       <span class="cta__sheen" aria-hidden="true"></span>
       <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
     </a>
@@ -189,7 +189,7 @@
       <span class="sched__day-ind" data-sc-ind aria-hidden="true"></span>
     </div>
     <div class="sched__list" role="tabpanel" aria-live="polite" data-sc-list></div>
-    <p class="sched__note" data-sc-in>Availability is updated by our team. We’ll confirm your spot on WhatsApp.</p>
+    <p class="sched__note" data-sc-in>Availability is updated by our team. We’ll confirm your spot on WhatsApp. <button type="button" class="policy-link" data-pd-policy aria-haspopup="dialog">Booking policies</button></p>
   </div>
 </section>
 
@@ -197,15 +197,18 @@
      A deck of tickets: one whole ticket in front, the other two tilted behind it. Swipe for the next one. -->
 <section class="m-pr" id="pricing" data-tone="dark" aria-label="Pricing">
   <img class="m-pr__leaf" src="assets/pricing/leaf-light.webp?v=2" alt="" aria-hidden="true" loading="lazy">
-  <p class="m-pr__eyebrow">Packages &amp; memberships</p>
+  <p class="m-pr__eyebrow">Class credits &amp; packages</p>
   <h2 class="m-pr__title">Find your rhythm</h2>
   <div class="m-pr__tabs" role="tablist" aria-label="Packages">
-    <button class="m-pr__tab" type="button" role="tab" aria-selected="true" data-pr-tab="packs">Class Packs</button>
-    <button class="m-pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="memberships">Memberships</button>
+    <button class="m-pr__tab" type="button" role="tab" aria-selected="true" data-pr-tab="regular">Regular</button>
+    <button class="m-pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="express">Express</button>
+    <button class="m-pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="first">First Timer</button>
+    <button class="m-pr__tab" type="button" role="tab" aria-selected="false" data-pr-tab="scbd">SCBD Perks</button>
   </div>
   <div class="m-pr__deck" role="tabpanel" aria-live="polite" data-pr-deck></div>
   <div class="m-dots m-dots--pr" role="tablist" aria-label="Tickets" data-pr-dots></div>
-  <p class="m-pr__note">Class packs for busy weeks, memberships for when movement becomes a habit, and private sessions made just for you.</p>
+  <p class="m-pr__note" data-pr-note>Valid for use across all Regular and Express Classes.</p>
+  <p class="m-pr__policy"><button type="button" class="policy-link" data-pd-policy aria-haspopup="dialog">Booking policies</button></p>
 </section>
 
 <!-- ============ M08 · FAQ ============ -->
@@ -220,7 +223,7 @@
     </div>
     <div class="m-faq__item">
       <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa2" id="mfq2"><span class="m-faq__no">02</span><span class="m-faq__text">When is my spot confirmed?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
-      <div class="m-faq__a" id="mfa2" role="region" aria-labelledby="mfq2" hidden><p>Your spot is confirmed once payment is received. We’ll confirm your spot on WhatsApp.</p></div>
+      <div class="m-faq__a" id="mfa2" role="region" aria-labelledby="mfq2" hidden><p>A booking is only confirmed once successfully completed through our booking system via WhatsApp — your spot is confirmed once payment is received. Class bookings are confirmed on a first-come, first-served basis and are subject to availability.</p></div>
     </div>
     <div class="m-faq__item">
       <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa3" id="mfq3"><span class="m-faq__no">03</span><span class="m-faq__text">What happens when a class is full?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
@@ -236,13 +239,22 @@
     </div>
     <div class="m-faq__item">
       <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa6" id="mfq6"><span class="m-faq__no">06</span><span class="m-faq__text">What is the cancellation policy?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
-      <div class="m-faq__a" id="mfa6" role="region" aria-labelledby="mfq6" hidden><p>Details coming soon.</p></div>
+      <div class="m-faq__a" id="mfa6" role="region" aria-labelledby="mfq6" hidden><p>Cancellations or booking changes must be made at least 12 hours before the scheduled class. Late cancellations and no-shows will result in the class credit being forfeited.</p></div>
     </div>
     <div class="m-faq__item">
       <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa7" id="mfq7"><span class="m-faq__no">07</span><span class="m-faq__text">Can I book a private session or event?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
       <div class="m-faq__a" id="mfa7" role="region" aria-labelledby="mfq7" hidden><p>Any Poised class can be made private, for individuals or groups, and tailored to your goal — post-injury rehabilitation, company wellness, a bridal shower or a birthday. Reformer Pilates is available as a private class. Ask us on WhatsApp.</p></div>
     </div>
+    <div class="m-faq__item">
+      <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa8" id="mfq8"><span class="m-faq__no">08</span><span class="m-faq__text">When do my credits start?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
+      <div class="m-faq__a" id="mfa8" role="region" aria-labelledby="mfq8" hidden><p>Each class credit comes with its own validity period, as stated in our price list. Your credit is automatically activated on the date of the first booking you mention when purchasing your credits. For example, if you buy class credits on Dec 1st to book your first class on Dec 5th, your credits will be activated on Dec 5th.</p></div>
+    </div>
+    <div class="m-faq__item">
+      <h3><button class="m-faq__q" type="button" aria-expanded="false" aria-controls="mfa9" id="mfq9"><span class="m-faq__no">09</span><span class="m-faq__text">Can I share my credits or get a refund?</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>
+      <div class="m-faq__a" id="mfa9" role="region" aria-labelledby="mfq9" hidden><p>Our class credits and packages are intended for individual use and cannot be shared or transferred to another person, unless otherwise specified. All class packages and purchases are non-refundable.</p></div>
+    </div>
   </div>
+  <p class="m-faq__policy"><button type="button" class="policy-link" data-pd-policy aria-haspopup="dialog">Read all booking policies</button></p>
   <div class="m-faq__card">
     <img class="m-faq__paper" src="assets/faq/postcard-oxblood.webp" alt="" aria-hidden="true" loading="lazy">
     <p class="m-faq__card-title">Still curious?</p>
@@ -417,7 +429,7 @@
     <p class="m-ft__label">Poised Jakarta</p>
     <p class="m-ft__tagline">Movement with <em>intention.</em></p>
     <div class="m-ft__actions">
-      <a class="cta cta--glaze cta--porcelain m-ft__book" href="#schedule">
+      <a class="cta cta--glaze cta--porcelain m-ft__book" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener">
         <span class="cta__sheen" aria-hidden="true"></span>
         <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
       </a>
@@ -498,7 +510,7 @@
     <p class="m-menu__group">Social media</p>
     <a class="m-menu__link" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span>01</span>Instagram</a>
   </nav>
-  <a class="cta cta--glaze m-menu__cta" href="#schedule" data-m-menu-close>
+  <a class="cta cta--glaze m-menu__cta" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener" data-m-menu-close>
     <span class="cta__sheen" aria-hidden="true"></span>
     <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
   </a>
@@ -506,8 +518,9 @@
 
 <script src="vendor/gsap.min.js?v=1207-opt"></script>
 <script src="vendor/ScrollTrigger.min.js?v=1207-opt"></script>
-<script src="schedule.js?v=1208-wa"></script>
-<script src="details.js?v=1208-wa"></script>
-<script src="m.js?v=17"></script>
+<script src="schedule.js?v=1208-bells"></script>
+<script src="details.js?v=1208-bells"></script>
+<script src="pricing-data.js?v=1208-credits"></script>
+<script src="m.js?v=19"></script>
 </body>
 </html>

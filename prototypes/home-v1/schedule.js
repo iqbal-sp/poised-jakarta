@@ -36,7 +36,7 @@
         ['12:10', '12:55', 'Express Barre the Upper Edit', 'Windy', 'Express', 11, 7],
         ['17:00', '18:00', 'Poised Mat Pilates', 'Amanda', 'Pilates', 11, 4],
         ['18:15', '19:15', 'Poised Barreless', 'Miyane', 'Barre', 11, 9],
-        ['19:30', '20:30', 'Poised Barre-belles', 'Miyane', 'Barre', 11, 2],
+        ['19:30', '20:30', 'Poised Barre-bells', 'Miyane', 'Barre', 11, 2],
       ]],
       ['2026-12-11', [   // Friday
         ['12:10', '12:55', 'Express Gentle Flow Yoga', 'Nu', 'Express', 11, 3],

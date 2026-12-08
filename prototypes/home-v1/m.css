@@ -311,7 +311,7 @@ html:has(body.m){scroll-behavior:smooth}
 .m-pr__title{position:relative;margin-top:14px;font:400 46px/48px var(--serif);color:#FFB197}
 /* one joined rail under both tabs (no gap): each tab's underline runs into the next, the active part lit */
 .m-pr__tabs{position:relative;margin-top:24px;display:flex;gap:0}
-.m-pr__tab{position:relative;padding:0 14px 9px;font:400 14px/1 var(--sans);color:rgba(255,177,151,.6);transition:color .4s ease}
+.m-pr__tab{position:relative;padding:0 12px 9px;white-space:nowrap;font:400 14px/1 var(--sans);color:rgba(255,177,151,.6);transition:color .4s ease}
 .m-pr__tab:first-child{padding-left:0}
 .m-pr__tab:last-child{padding-right:0}
 .m-pr__tab::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#5E504B;transition:background-color .4s ease}
@@ -324,6 +324,8 @@ html:has(body.m){scroll-behavior:smooth}
 .m-pr__deck .pr-card[data-pos="0"]{z-index:3;transform:translate(0,0) scale(.78)}
 .m-pr__deck .pr-card[data-pos="1"]{z-index:2;transform:translate(14px,6px) scale(.78) rotate(-5deg);filter:brightness(.93)}
 .m-pr__deck .pr-card[data-pos="2"]{z-index:1;transform:translate(-14px,6px) scale(.78) rotate(5deg);filter:brightness(.93)}
+/* a fourth ticket waits out of sight, squared up under the others */
+.m-pr__deck .pr-card[data-pos="3"]{z-index:0;transform:translate(0,6px) scale(.78);opacity:0}
 .m-pr__deck .pr-card.is-out{transform:translate(-120%,10px) scale(.78) rotate(-8deg);opacity:0}
 .m-pr__deck .pr-card__shadow{display:none}
 .m-pr__deck .pr-card:not([data-pos="0"]) .pr-card__stub{visibility:hidden}
@@ -333,6 +335,8 @@ html:has(body.m){scroll-behavior:smooth}
 .m-pr__deck img{-webkit-user-drag:none;user-select:none}            /* a dragged image would cancel the swipe */
 .m-dots--pr{margin-top:20px}
 .m-pr__note{position:relative;margin:24px auto 0;max-width:300px;text-align:center;font:400 15px/23px var(--sans);color:#FFB197}
+.m-pr__policy{position:relative;margin-top:14px;text-align:center;font:400 14px/1 var(--sans);color:#FF9370}
+.m-faq__policy{margin-top:22px;font:400 14px/1.4 var(--sans);color:#770E17}
 
 /* =====================================================================================================
    M08 · FAQ
@@ -568,6 +572,7 @@ html.m-lock,html.m-lock body{overflow:hidden}
   .m-pr__deck .pr-card[data-pos="0"]{transform:none}
   .m-pr__deck .pr-card[data-pos="1"]{transform:translate(34px,10px) rotate(-6deg)}
   .m-pr__deck .pr-card[data-pos="2"]{transform:translate(-34px,10px) rotate(6deg)}
+  .m-pr__deck .pr-card[data-pos="3"]{transform:translate(0,10px)}
   .m-dots--pr{margin-top:28px}
   .m-pr__note{max-width:480px;font-size:17px;line-height:26px}
 
@@ -659,6 +664,12 @@ html.m-lock,html.m-lock body{overflow:hidden}
 
 .m .pd-drawer{top:auto;left:0;right:0;bottom:0;width:auto;height:92vh;height:92svh;border-radius:20px 20px 0 0}
 .m .pd-drawer__bar{height:50px;gap:10px;padding:0 12px 0 0}
+.m .pd-policy__bar{padding-left:24px;font-size:13px}
+.m .pd-policy{margin-top:28px}
+.m .pd-policy__item{grid-template-columns:36px minmax(0,1fr);padding:20px 0}
+.m .pd-policy__no{font-size:14px;line-height:1.8}
+.m .pd-policy__h{font-size:23px}
+.m .pd-policy__p{font-size:15px;line-height:1.6}
 .m .pd-tabs{gap:22px;padding:0 24px 0 24px;touch-action:pan-x pan-y;
   -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}   /* the row fades out at the right: more tabs that way */
 .m .pd-tab{font-size:14.5px}
