@@ -272,6 +272,12 @@ html:has(body.m){scroll-behavior:smooth}
 .m-sd__when{margin-top:20px;font:400 13px/1.3 var(--sans);color:#742128}
 .m-sd__name{margin-top:8px;font:400 30px/34px var(--serif);color:#1A1A1A}
 .m-sd__desc{margin-top:12px;font:400 15px/23px var(--sans);color:#5E4E50}
+.m-sd__desc p + p{margin-top:10px}
+/* the document's notes (grip socks, ballet shoes…), oxblood dots as in the class guide */
+.m-sd__notes{margin-top:14px;list-style:none;display:flex;flex-direction:column;gap:6px}
+.m-sd__notes:empty{display:none}
+.m-sd__notes li{position:relative;padding-left:18px;font:400 14px/1.5 var(--sans);color:#1A1A1A}
+.m-sd__notes li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#770E17}
 .m-sd__facts{margin-top:22px;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:.5px solid #E9DFDC;border-bottom:.5px solid #E9DFDC}
 .m-sd__facts div{padding:14px 0}
 .m-sd__facts div + div{padding-left:14px;border-left:.5px solid #E9DFDC}
@@ -641,3 +647,93 @@ html.m-lock,html.m-lock body{overflow:hidden}
   .m-dots .is-on,.m-st__dots button.is-on{animation:none}
   html:has(body.m){scroll-behavior:auto}
 }
+
+/* ---------- class guide + teacher profile (details.js): sheets from the bottom ----------
+   style.css draws them for desktop (drawer / centred card); here both rise from the bottom edge, 92% of the screen
+   tall, with a handle to drag them down. The guide's tabs scroll sideways; the profile scrolls as one (portrait first). */
+.m .pd-grab{display:grid;place-items:center;flex:none;height:22px;touch-action:none;cursor:grab}
+.m .pd-grab i{width:40px;height:4px;border-radius:4px;background:rgba(28,21,18,.18)}
+.m .pd-close{width:38px;height:38px}
+.m .pd-chip{height:30px}
+.m .pd-person,.m .pd-express{height:36px}
+
+.m .pd-drawer{top:auto;left:0;right:0;bottom:0;width:auto;height:92vh;height:92svh;border-radius:20px 20px 0 0}
+.m .pd-drawer__bar{height:50px;gap:10px;padding:0 12px 0 0}
+.m .pd-tabs{gap:22px;padding:0 24px 0 24px;touch-action:pan-x pan-y;
+  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}   /* the row fades out at the right: more tabs that way */
+.m .pd-tab{font-size:14.5px}
+.m .pd-drawer__body{padding:28px 24px 36px}
+.m .pd-intro__photo{margin-top:22px}
+.m .pd-title{margin-top:4px;font-size:36px;line-height:1.05}
+.m .pd-lead{margin-top:10px;font-size:16px}
+.m .pd-text{margin-top:10px;font-size:15px;line-height:1.6}
+.m .pd-eyebrow{font-size:13px}
+.m .pd-index{margin-top:16px}
+.m .pd-list{margin-top:36px}
+/* the photo floats left: the text wraps under it instead of running in a narrow column */
+.m .pd-class{display:block;padding:26px 0}
+.m .pd-class::after{content:"";display:table;clear:both}
+.m .pd-class__photo{float:left;width:84px;margin:4px 16px 8px 0}
+.m .pd-class__name{font-size:26px}
+.m .pd-class__text p{font-size:15px;line-height:1.6}
+.m .pd-class__meta{clear:both;padding-top:2px}
+.m .pd-week{margin-top:36px}
+.m .pd-more{margin-top:36px}
+.m .pd-week__row{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:16px 0}
+.m .pd-week__day{grid-column:1 / -1;font-size:22px}
+.m .pd-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.m .pd-drawer__foot{gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.m .pd-drawer__foot > *{flex:1 1 auto;min-width:0}
+.m .pd-btn,.m .cta.cta--glaze.pd-cta{height:48px;padding:0 12px;font-size:14px;white-space:nowrap}
+@media (max-width:359px){ .m .pd-btn,.m .cta.cta--glaze.pd-cta{font-size:13px;padding:0 10px} }
+
+.m .pd--teacher{align-items:flex-end;padding:0}
+.m .pd-modal{width:100%;height:auto;max-height:92vh;max-height:92svh;display:flex;flex-direction:column;border-radius:20px 20px 0 0}   /* as tall as the story, up to 92% */
+.m .pd-modal > .pd-close{top:30px;right:14px}
+.m .pd-modal > .pd-grab{position:absolute;top:0;left:0;right:0;z-index:4}   /* floats over the portrait's sand, no strip */
+.m .pd-modal__scroll{flex:1 1 auto;min-height:0;height:auto;display:block}
+.m .pd-modal__side{position:relative;width:100%;height:60vh;height:60svh}   /* the photo, full width (a fixed height: aspect-ratio + max-height would shrink the width) */
+.m .pd-modal > .pd-grab i{background:rgba(255,255,255,.8)}
+.m .pd-modal__main{min-height:0;padding:26px 24px 0}
+.m .pd-name{margin-top:4px;font-size:44px}
+.m .pd-bio{margin-top:20px;padding-top:20px}
+.m .pd-bio p{font-size:15px;line-height:1.65}
+.m .pd-find{margin-top:32px;margin-bottom:10px}
+.m .pd-modal__foot{gap:8px;padding:22px 0 calc(16px + env(safe-area-inset-bottom))}
+.m .pd-modal__foot > *{flex:1 1 0;min-width:0}
+
+/* tablet: the same sheets, centred and a little wider */
+@media (min-width:768px){
+  .m .pd-drawer,.m .pd-modal{width:min(720px, calc(100% - 48px));margin:0 auto}
+  .m .pd-drawer__body{padding:36px 40px 44px}
+  .m .pd-tabs{padding-left:40px}
+  .m .pd-title{font-size:46px}
+  .m .pd-class{display:grid;grid-template-columns:112px minmax(0,1fr);gap:24px}
+  .m .pd-class::after{display:none}
+  .m .pd-class__photo{float:none;width:auto;margin:0}
+  .m .pd-week__row{grid-template-columns:128px minmax(0,1fr) auto;gap:16px}
+  .m .pd-week__day{grid-column:auto}
+  .m .pd-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .m .pd-drawer__foot{justify-content:flex-end}
+  .m .pd-drawer__foot > *{flex:none}
+  .m .pd-tabs{-webkit-mask:none;mask:none}
+  .m .pd-btn,.m .cta.cta--glaze.pd-cta{padding:0 24px;font-size:15px}
+  .m .pd-modal__main{padding:32px 48px 0}
+            .m .pd-modal__foot{justify-content:flex-start}
+  .m .pd-modal__foot > *{flex:none}
+}
+
+/* ---------- floating Back to top (m.js): a small flat oxblood circle, bottom-right; only while scrolling back up ---------- */
+.m-totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;color:#fff;background:rgba(119,14,23,.88);box-shadow:0 4px 12px rgba(40,14,10,.18);
+  opacity:0;visibility:hidden;transform:translateY(10px);
+  transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
+.m-totop.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s}
+.m-totop .m-ico{width:13px;height:9px}
+.m-totop.is-light{color:#770E17;background:rgba(251,245,238,.9)}
+.m-totop:active{transform:scale(.94)}
+.m-totop:focus-visible{outline:1px solid #770E17;outline-offset:3px}
+/* a sheet or the menu is open: out of the way */
+html.m-lock .m-totop,html.pd-lock .m-totop{opacity:0;visibility:hidden}
+@media (min-width:768px){ .m-totop{right:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:44px;height:44px} }
+@media (prefers-reduced-motion:reduce){ .m-totop,.m-totop.is-on{transition:none} }

@@ -38,11 +38,12 @@
     ['Karina', 'Mat Pilates · Reformer Pilates'],   // added 2026-12-07 (classes from the user)
   ];
   // real photos from the studio (2026-12-07), 440×584 (2× the active card), cropped to the arch — ungraded (the user
-  // preferred the original colours). A teacher without a photo falls back to the placeholder.
+  // preferred the original colours). Amanda's (2026-12-08) is a JPEG at 2× that size (no WebP encoder here).
+  // A teacher without a photo falls back to the placeholder.
   const PHOTOS = { Windy: 'windy', Miyane: 'miyane', Natalia: 'natalia', Tari: 'tari', Nu: 'nu',
-    Anne: 'anne', Stephanie: 'stephanie', Nadiah: 'nadiah', Uul: 'uul', Karina: 'karina' };
+    Anne: 'anne', Stephanie: 'stephanie', Nadiah: 'nadiah', Uul: 'uul', Karina: 'karina', Amanda: 'amanda.jpg' };
   const PLACEHOLDER = 'assets/teachers/teacher-placeholder-toned.webp';
-  const photoOf = name => PHOTOS[name] ? `assets/teachers/${PHOTOS[name]}.webp?v=4` : PLACEHOLDER;
+  const photoOf = name => !PHOTOS[name] ? PLACEHOLDER : PHOTOS[name].includes('.') ? `assets/teachers/${PHOTOS[name]}?v=1` : `assets/teachers/${PHOTOS[name]}.webp?v=4`;
   const N = TEACHERS.length;
 
   /* ---------------- geometry (design px) ---------------- */
@@ -198,13 +199,16 @@
   dragEl.addEventListener('wheel', onWheel, { passive: false });
   arc.addEventListener('wheel', onWheel, { passive: false });
 
-  // click a side card → it turns to the top (shortest way round); the active card / CTA open the story (not built yet)
+  // click a side card → it turns to the top (shortest way round); the active card / CTA open the teacher's profile
+  // (details.js)
+  const openStory = from => window.PoisedDetails && window.PoisedDetails.openTeacher(TEACHERS[activeIdx][0], from);
   cards.forEach(c => {
     c.el.addEventListener('click', () => {
       if (dragged) return;
       const base = Math.round(state.pos);
       const off = Math.round(wrap(c.i - base));
       if (off !== 0) go(base + off);
+      else openStory(c.el);
     });
     if (REDUCED) return;
     // hover: a side card lifts outward along its radius and brightens; the active one's photo zooms (CSS)
@@ -219,7 +223,7 @@
       gsap.to(halo, { scale: 1, duration: .7, ease: 'power3.out', overwrite: 'auto' });
     });
   });
-  cta.addEventListener('click', e => e.preventDefault());            // teacher story popup: next step
+  cta.addEventListener('click', () => openStory(cta));
 
   // drag: the wheel follows the pointer along the arc, then settles on the nearest teacher (a flick carries on)
   const designScale = () => parseFloat(document.documentElement.style.getPropertyValue('--c5s')) || 1;

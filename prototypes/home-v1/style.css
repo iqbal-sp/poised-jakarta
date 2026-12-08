@@ -381,7 +381,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cls__name{font:400 56px/normal var(--serif);color:#FFE3E5;white-space:nowrap}
 .cls__line{font:400 16px/1.45 var(--sans);color:#C6868C;min-height:2.9em}
 .cls-l{padding-bottom:.08em;margin-bottom:-.08em}   /* SplitText line masks (classes.js): room for descenders */
-.cls__link{display:flex;align-items:center;gap:12px;font:500 12px/normal var(--sans);color:#FDC6CB;white-space:nowrap}
+.cls__link{display:flex;align-items:center;gap:12px;font:500 12px/normal var(--sans);color:#FDC6CB;white-space:nowrap;text-align:left}   /* a button now (opens the class guide) */
 .cls__link-label{position:relative;width:109px;text-box:trim-both cap alphabetic}
 .cls__link-label::after{content:"";position:absolute;left:0;bottom:-6px;width:84px;height:1px;background:currentColor;
   transform:scaleX(0);transform-origin:100% 50%;transition:transform .55s cubic-bezier(.65,0,.15,1)}
@@ -634,7 +634,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sched__meta{font:400 14px/normal var(--sans);color:#8B817C}
 .sched__cat{width:160px;flex:none;display:flex}
 .sched__chip{display:inline-flex;align-items:center;padding:6px 12px;border:.5px solid rgba(116,33,40,.35);border-radius:999px;
-  font:400 11px/1 var(--sans);font-stretch:115%;letter-spacing:1.4px;text-transform:uppercase;color:#742128;white-space:nowrap}
+  font:400 13px/1 var(--sans);color:#742128;white-space:nowrap}   /* sentence case, no tracking (user 2026-12-08: every badge / pill) */
 /* 11 dots (capacity 11): 8px dots, 4px apart, so meter + "10 of 11 spots left" fit the 290px column */
 .sched__spots{width:290px;flex:none;display:flex;align-items:center;gap:10px}
 .sched__meter{display:flex;gap:4px}
@@ -1135,7 +1135,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ha-title span{display:block;white-space:nowrap;text-box:trim-both cap alphabetic;letter-spacing:calc((var(--lsi, 0) + var(--lso, 0)) * 1em)}
 .ha-photos{list-style:none}
 /* 139px photo + 1.5px outside stroke = 142 (graded + inner shadow baked in the Figma export) */
-.ha-photo{position:absolute;left:var(--x);top:var(--y);width:142px;height:142px;will-change:transform}
+/* 168px (was 142, user 2026-12-08): grown around the same centre (--x/--y + 71, used by hero-arc.js), so the arc stays put */
+.ha-photo{position:absolute;left:var(--x);top:var(--y);width:168px;height:168px;margin:-13px 0 0 -13px;will-change:transform}
 .ha-photo:nth-child(3){z-index:3}
 .ha-photo:nth-child(2),.ha-photo:nth-child(4){z-index:2}
 .ha-photo__link{display:block;width:100%;height:100%;border-radius:50%}
@@ -1149,3 +1150,151 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ha-foot{position:absolute;left:0;right:0;top:676px;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none}
 .ha-foot > *{pointer-events:auto}
 .ha-tag{font:400 20px/1.5 var(--sans);font-stretch:100%;color:#34090C;white-space:nowrap}
+
+/* ---------- Class guide + Teacher profile (popups, details.js) ----------
+   Wireframes: Figma 01b Teacher Popup (1130:550), 01c/01d Class Drawer (1142:962, 1142:1028). The site's palette without
+   blush: cream paper, sand, espresso ink, oxblood accents, the glazed pill. Desktop: the class guide is a drawer floating
+   12px in from the right edge; the teacher profile a centred card (portrait in an arch on sand | bio). m.css turns both
+   into sheets from the bottom. */
+.pd{position:fixed;inset:0;z-index:220;color:#1C1512;
+  --pd-paper:#FBF6EF;--pd-sand:#F1E7DC;--pd-sand-2:#E8DBCC;--pd-line:rgba(60,36,24,.12);--pd-ink:#1C1512;--pd-text:#54483F;
+  --pd-mute:#8A7C72;--pd-ox:#770E17;--pd-wine:#742128;--pd-mh:min(660px,calc(100vh - 64px))}
+.pd[hidden]{display:none}
+.pd--teacher{z-index:230;display:flex;align-items:center;justify-content:center;padding:32px}
+.pd__scrim{position:absolute;inset:0;background:rgba(30,15,10,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pd-grab{display:none}
+html.pd-lock,html.pd-lock body{overflow:hidden}
+.pd :focus{outline:none}
+.pd :focus-visible{outline:1px solid var(--pd-ox);outline-offset:3px}
+
+/* close: a hairline ring with a drawn ×; turns a quarter on hover */
+.pd-close{position:relative;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(28,21,18,.16);background:rgba(251,246,239,.92);
+  transition:border-color .4s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+.pd-close i{position:absolute;left:50%;top:50%;width:14px;height:1.2px;margin:-.6px 0 0 -7px;background:var(--pd-ink);transform:rotate(45deg)}
+.pd-close i + i{transform:rotate(-45deg)}
+.pd-close:hover{border-color:var(--pd-ink);transform:rotate(90deg)}
+
+/* type */
+/* spacing follows the hierarchy: the label sits tight on its title, the lead close under it, paragraphs a little
+   further, and each new block (chips, the list, the week, a teacher's classes) clearly apart */
+.pd-eyebrow{font:500 14px/1.3 var(--sans);letter-spacing:0;color:var(--pd-wine)}
+.pd-title{margin-top:6px;font:400 52px/1.04 var(--serif);color:var(--pd-ink)}
+.pd-lead{margin-top:14px;font:400 18px/1.5 var(--sans);color:var(--pd-text)}
+.pd-text{margin-top:14px;font:400 16px/1.65 var(--sans);color:var(--pd-text)}
+.pd-text + .pd-text{margin-top:10px}
+
+/* pills: outline chips (class index, a teacher's classes), teacher buttons (portrait + name), the Express day */
+.pd-chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.pd-chip{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;border:1px solid rgba(60,36,24,.2);
+  font:400 12.5px/1 var(--sans);color:var(--pd-ink);white-space:nowrap;transition:border-color .35s ease,color .35s ease,background-color .35s ease}
+.pd-chip:hover{border-color:var(--pd-ox);color:var(--pd-ox)}
+.pd-chip:active,.pd-person:active,.pd-express:active{transform:scale(.97)}
+.pd-person{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 4px;border-radius:999px;background:var(--pd-sand);
+  font:400 13.5px/1 var(--sans);color:var(--pd-ink);white-space:nowrap;transition:background-color .35s ease}
+.pd-person img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 18%;background:var(--pd-sand-2)}
+.pd-person:hover{background:var(--pd-sand-2)}
+.pd-express{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(119,14,23,.3);
+  font:400 13px/1 var(--sans);color:var(--pd-ox);white-space:nowrap;transition:border-color .35s ease,background-color .35s ease}
+.pd-express:hover{border-color:var(--pd-ox);background:rgba(119,14,23,.04)}
+.pd-link{font:inherit;color:var(--pd-ox);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pd-notes{margin-top:14px;list-style:none;display:flex;flex-direction:column;gap:6px}
+.pd-notes li{position:relative;padding-left:18px;font:400 14px/1.5 var(--sans);color:var(--pd-ink)}
+.pd-notes li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--pd-ox)}
+.pd-notes--wide{margin-top:32px;padding-top:24px;border-top:1px solid var(--pd-line)}
+.pd-notes--wide li{font-size:15.5px}
+
+/* buttons */
+.pd-btn{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 26px;border-radius:999px;
+  font:400 15px/1 var(--sans);font-stretch:115%;color:var(--pd-ink);white-space:nowrap}
+.pd-btn__label{display:block;overflow:hidden;line-height:1.2}
+.pd-btn:hover .roll,.pd-btn:focus-visible .roll{transform:translateY(-100%)}
+.pd-btn--line{border:1px solid rgba(28,21,18,.22);transition:border-color .4s ease}
+.pd-btn--line:hover{border-color:var(--pd-ink)}
+.pd-btn--text{padding:0 16px;color:var(--pd-mute);transition:color .35s ease}
+.pd-btn--text:hover{color:var(--pd-ink)}
+.cta.cta--glaze.pd-cta{width:auto;height:50px;padding:0 28px;font-size:15px}
+.pd-heart{display:inline-block;width:.95em;height:.83em;margin-left:.3em;vertical-align:-.05em;fill:var(--pd-ox)}
+
+/* the class guide: a drawer */
+.pd-drawer{position:absolute;top:12px;right:12px;bottom:12px;width:min(664px,calc(100vw - 24px));display:flex;flex-direction:column;
+  background:var(--pd-paper);border-radius:16px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(30,15,10,.55),0 2px 8px rgba(30,15,10,.08)}
+.pd-drawer__bar{flex:none;position:relative;z-index:2;display:flex;align-items:center;gap:20px;height:76px;padding:0 16px 0 44px;
+  border-bottom:1px solid var(--pd-line);background:var(--pd-paper)}
+.pd-tabs{position:relative;flex:1;min-width:0;align-self:stretch;display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
+.pd-tabs::-webkit-scrollbar{display:none}
+.pd-tab{position:relative;flex:none;font:400 14.5px/1 var(--sans);color:var(--pd-mute);transition:color .35s ease}
+.pd-tab::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--pd-ox);transform:scaleX(0);transform-origin:0 50%;
+  transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.pd-tab:hover,.pd-tab[aria-selected="true"]{color:var(--pd-ink)}
+.pd-tab[aria-selected="true"]::after{transform:scaleX(1)}
+.pd-tab:focus-visible{outline-offset:-6px}
+.pd-drawer__scroll{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(60,36,24,.22) transparent}
+.pd-drawer__body{padding:44px 44px 56px}
+.pd-drawer__foot{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 16px 14px 44px;border-top:1px solid var(--pd-line);background:var(--pd-paper)}
+.pd-drawer__foot:empty{display:none}
+
+/* stacked: the copy, then a large photo across the panel, then the small class tags */
+.pd-intro{display:block}
+.pd-intro__photo{margin-top:28px;width:100%;aspect-ratio:4/5;max-height:min(700px,72vh);overflow:hidden;border-radius:3px;background:var(--pd-sand)}
+.pd-intro__photo img{width:100%;height:100%;object-fit:cover;max-width:none}
+.pd-index{margin-top:20px;display:flex;flex-wrap:wrap;gap:6px}
+
+.pd-list{margin-top:48px;border-top:1px solid var(--pd-line)}
+.pd-class{position:relative;display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;padding:34px 0;border-bottom:1px solid var(--pd-line);scroll-margin-top:20px}
+.pd-class > *{position:relative}
+/* reached from a teacher's class chip: the row warms for a moment */
+.pd-class::before{content:"";position:absolute;inset:0 -20px;border-radius:10px;background:var(--pd-sand);opacity:0;pointer-events:none}
+.pd-class.is-flash::before{animation:pd-flash 2.4s cubic-bezier(.22,1,.36,1)}
+@keyframes pd-flash{0%,30%{opacity:1}100%{opacity:0}}
+.pd-class__photo{aspect-ratio:1/1;overflow:hidden;border-radius:3px;background:var(--pd-sand)}   /* square thumbnails */
+.pd-class__photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;max-width:none}
+.pd-class__name{font:400 30px/1.1 var(--serif);color:var(--pd-ink)}
+.pd-class__alt{font:400 14px/1 var(--sans);color:var(--pd-mute);vertical-align:.3em;white-space:nowrap}
+.pd-class__text{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.pd-class__text p{font:400 15.5px/1.65 var(--sans);color:var(--pd-text)}
+.pd-class__meta{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.pd-people{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pd-people__label{margin-right:2px;font:400 13px/1 var(--sans);color:var(--pd-mute)}
+
+/* Express: the week */
+.pd-week{margin-top:48px}
+.pd-week__list{margin-top:12px;list-style:none;border-top:1px solid var(--pd-line)}
+.pd-week__row{display:grid;grid-template-columns:128px minmax(0,1fr) auto;align-items:center;gap:20px;padding:20px 0;border-bottom:1px solid var(--pd-line)}
+.pd-week__day{font:400 24px/1 var(--serif);color:var(--pd-ink)}
+.pd-week__class{justify-self:start;text-align:left;font:400 15.5px/1.4 var(--sans);color:var(--pd-ink);
+  background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s cubic-bezier(.22,1,.36,1),color .35s ease}
+.pd-week__class:hover{background-size:100% 1px;color:var(--pd-ox)}
+
+/* Private: the four groups as small photo tiles → their tab */
+.pd-more{margin-top:48px}
+.pd-tiles{margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pd-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.pd-tile__photo{width:100%;aspect-ratio:4/5;margin-bottom:8px;overflow:hidden;border-radius:3px;background:var(--pd-sand)}
+.pd-tile__photo img{width:100%;height:100%;object-fit:cover;max-width:none;transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.pd-tile:hover .pd-tile__photo img{transform:scale(1.05)}
+.pd-tile__name{font:400 22px/1.1 var(--serif);color:var(--pd-ink)}
+.pd-tile__count{font:400 12.5px/1.2 var(--sans);color:var(--pd-mute)}
+
+/* the teacher profile: a centred card — portrait in an arch on sand (stays put) | the bio (scrolls) */
+.pd-modal{position:relative;width:min(980px,100%);height:var(--pd-mh);background:var(--pd-paper);border-radius:18px;overflow:hidden;
+  box-shadow:0 40px 100px -30px rgba(30,15,10,.6),0 2px 8px rgba(30,15,10,.08)}
+.pd-modal > .pd-close{position:absolute;top:20px;right:20px;z-index:3}
+.pd-modal__scroll{height:100%;display:grid;grid-template-columns:372px minmax(0,1fr);align-items:start;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(60,36,24,.22) transparent}
+.pd-modal__side{position:sticky;top:0;height:var(--pd-mh);overflow:hidden;background:var(--pd-sand)}
+.pd-modal__main{min-height:var(--pd-mh);display:flex;flex-direction:column;padding:58px 60px 0 56px}
+.pd-name{margin-top:6px;font:400 64px/1 var(--serif);color:var(--pd-ink)}
+.pd-bio{margin-top:28px;padding-top:28px;border-top:1px solid var(--pd-line);display:flex;flex-direction:column;gap:14px}
+.pd-bio p{font:400 16px/1.7 var(--sans);color:var(--pd-text)}
+.pd-bio .pd-soon{color:var(--pd-mute)}
+.pd-find{margin-top:40px;margin-bottom:12px}
+.pd-modal__foot{position:sticky;bottom:0;z-index:2;margin-top:auto;display:flex;align-items:center;gap:6px;padding:20px 0 24px;
+  border-top:1px solid var(--pd-line);background:var(--pd-paper)}
+.pd-modal__main > .pd-chips{margin-bottom:36px}             /* at least this much air above the buttons */
+/* portrait: the photo fills the whole panel */
+.pd-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;max-width:none}
+
+@media (prefers-reduced-motion:reduce){
+  .pd-close,.pd-chip,.pd-person,.pd-express,.pd-btn,.pd-btn--line,.pd-tab,.pd-tab::after,.pd-week__class,.pd-tile__photo img{transition:none}
+  .pd-class.is-flash::before{animation:none}
+}

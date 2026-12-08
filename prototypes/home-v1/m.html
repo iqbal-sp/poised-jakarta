@@ -17,8 +17,8 @@
 </script>
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-eyebrow">
-<link rel="stylesheet" href="m.css?v=29">
+<link rel="stylesheet" href="style.css?v=1208-chip">
+<link rel="stylesheet" href="m.css?v=44">
 </head>
 <body class="m">
 
@@ -104,7 +104,7 @@
   <div class="m-cls__text" aria-live="polite">
     <h2 class="m-cls__name" data-cls-name>Barre</h2>
     <p class="m-cls__line" data-cls-line>Ballet feels, gentle on the body, and super strong.</p>
-    <a class="cls__link m-cls__link" href="#schedule"><span class="cls__link-label">Explore Classes</span><span class="cls__link-icon"><img src="assets/classes/link-arrow.svg" alt=""></span></a>
+    <button type="button" class="cls__link m-cls__link" data-cls-explore aria-haspopup="dialog"><span class="cls__link-label">Explore Classes</span><span class="cls__link-icon"><img src="assets/classes/link-arrow.svg" alt=""></span></button>
   </div>
   <div class="m-cls__controls">
     <button class="m-cls__arrow" type="button" aria-label="Previous class" data-cls-prev><img src="assets/classes/arrow-left.svg" alt=""></button>
@@ -127,10 +127,10 @@
   <div class="m-tea__info" aria-live="polite">
     <h3 class="m-tea__name" data-tea-name>Windy</h3>
     <p class="m-tea__classes" data-tea-classes>Barre · Barreless · Toning by Poised</p>
-    <a class="cta cta--glaze cta--porcelain m-tea__cta" href="#">
+    <button type="button" class="cta cta--glaze cta--porcelain m-tea__cta" aria-haspopup="dialog">
       <span class="cta__sheen" aria-hidden="true"></span>
       <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Read their story">Read their story</span></span></span>
-    </a>
+    </button>
   </div>
   <div class="m-tea__controls">
     <p class="m-tea__count"><span data-tea-cur>01</span><span class="m-tea__total">/ 11</span></p>
@@ -443,6 +443,10 @@
   </div>
 </footer>
 
+<!-- Back to top, floating: shows while scrolling back up from a screen and a half down; steps aside when the footer's
+     own "Back to top" is on screen or a sheet / the menu is open (m.js, m.css) -->
+<a class="m-totop" href="#top" data-m-top data-m-totop aria-label="Back to top" tabindex="-1"><i class="m-ico m-ico--up" aria-hidden="true"></i></a>
+
 <!-- ============ Class drawer (Schedule › View detail) ============
      A sheet from the bottom with the whole class: photo, date + time, name, description (client docs), teacher /
      duration / category, availability, the waitlist when full, and the booking button. Filled by m.js. -->
@@ -455,7 +459,8 @@
       <div class="m-sd__photo"><img src="assets/ch4/poised-barre.webp" alt="" data-sd-img></div>
       <p class="m-sd__when" data-sd-when></p>
       <h3 class="m-sd__name" id="m-sd-name" data-sd-name></h3>
-      <p class="m-sd__desc" data-sd-desc></p>
+      <div class="m-sd__desc" data-sd-desc></div>
+      <ul class="m-sd__notes" data-sd-notes></ul>
       <dl class="m-sd__facts">
         <div><dt>Teacher</dt><dd data-sd-teacher></dd></div>
         <div><dt>Duration</dt><dd data-sd-dur></dd></div>
@@ -496,6 +501,7 @@
 <script src="vendor/gsap.min.js?v=1207-opt"></script>
 <script src="vendor/ScrollTrigger.min.js?v=1207-opt"></script>
 <script src="schedule.js?v=1207-tablet"></script>
-<script src="m.js?v=10"></script>
+<script src="details.js?v=1208-pd11"></script>
+<script src="m.js?v=16"></script>
 </body>
 </html>

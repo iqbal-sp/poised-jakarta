@@ -27,7 +27,7 @@
 <link rel="modulepreload" href="vendor/three.core.js">
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-eyebrow">
+<link rel="stylesheet" href="style.css?v=1208-chip">
 </head>
 <body>
 
@@ -297,7 +297,7 @@
         <h2 class="cls__name" data-cls-name>Barre</h2>
         <p class="cls__line" data-cls-line>Ballet feels, gentle on the body, and super strong.</p>
       </div>
-      <a class="cls__link" href="#" data-cls-link data-cursor="arrow-right"><span class="cls__link-label">Explore Classes</span><span class="cls__link-icon"><img loading="lazy" decoding="async" src="assets/classes/link-arrow.svg" alt=""></span></a>
+      <button type="button" class="cls__link" data-cls-link data-cursor="arrow-right" aria-haspopup="dialog"><span class="cls__link-label">Explore Classes</span><span class="cls__link-icon"><img loading="lazy" decoding="async" src="assets/classes/link-arrow.svg" alt=""></span></button>
     </div>
 
     <div class="cls__controls" data-cls-controls>
@@ -356,12 +356,12 @@
           <p class="ch5__classes"><span data-ch5-classes>Barre · Barreless · Toning by Poised</span></p>
         </div>
         <!-- the hero's glaze pill in porcelain white (the oxblood one would vanish into the wine); sheen: main.js 1d -->
-        <a class="cta cta--glaze cta--porcelain cta--ch5" href="#" data-cursor="blend" data-ch5-cta>
+        <button type="button" class="cta cta--glaze cta--porcelain cta--ch5" data-cursor="blend" data-ch5-cta aria-haspopup="dialog">
           <span class="cta__sheen" aria-hidden="true"></span>
           <span class="cta__inner">
             <span class="cta__label"><span class="roll" data-text="Read their story">Read their story</span></span>
           </span>
-        </a>
+        </button>
       </div>
 
       <div class="ch5__controls" data-ch5-controls>
@@ -1016,10 +1016,10 @@
 <script src="cursor.js?v=1207-opt"></script>
 <script src="main.js?v=1207-opt"></script>
 <script src="sand.js?v=1207-opt"></script>
-<script src="classes.js?v=1207-opt"></script>
+<script src="classes.js?v=1208-pd"></script>
 <script src="classes-mesh.js?v=1207-opt"></script>
 <script src="classes-ink.js?v=1207-opt"></script>
-<script src="teachers.js?v=1207-opt"></script>
+<script src="teachers.js?v=1208-amanda"></script>
 <script src="teachers-atmo.js?v=1207-opt"></script>
 <script src="studio.js?v=1207-opt"></script>
 <script src="schedule.js?v=1207-arrows"></script>
@@ -1028,6 +1028,7 @@
 <script src="you.js?v=1207-opt"></script>
 <script src="visit.js?v=1207-opt"></script>
 <script src="footer.js?v=1207-opt"></script>
+<script src="details.js?v=1208-pd11"></script>
 <script>
   // previous hero (Rotunda linen) only when asked for with ?hero=rotunda; otherwise the arc hero
   if (document.documentElement.classList.contains('hero-rotunda')) {

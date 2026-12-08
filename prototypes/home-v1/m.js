@@ -71,6 +71,27 @@
   $$('[data-m-menu-close]', menu).forEach(b => b.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
   $$('[data-m-top]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }); }));
+  // the floating "Back to top": only when the reader scrolls back UP from 1.5 screens down (reading down, it stays out
+  // of the way), and never while the footer's own link is in view
+  {
+    const fab = $('[data-m-totop]'), ownLink = $('.m-ft__meta [data-m-top]');
+    let footIn = false, ticking = false, lastY = scrollY, up = false;
+    const sync = () => {
+      ticking = false;
+      const y = scrollY;
+      if (Math.abs(y - lastY) > 6) { up = y < lastY; lastY = y; }      // ignore tiny jitters
+      const on = up && y > innerHeight * 1.5 && !footIn;
+      // over a wine section (Classes, Teachers, Pricing…) it turns cream, so it neither vanishes nor shouts
+      const fy = innerHeight - 36;
+      fab.classList.toggle('is-light', darks.some(s => { const r = s.getBoundingClientRect(); return r.top <= fy && r.bottom >= fy; }));
+      if (on === fab.classList.contains('is-on')) return;
+      fab.classList.toggle('is-on', on);
+      fab.tabIndex = on ? 0 : -1;
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
+    if (ownLink) new IntersectionObserver(([e]) => { footIn = e.isIntersecting; sync(); }).observe(ownLink);
+    sync();
+  }
   // no studio number / pages yet → "#" links stay put
   document.addEventListener('click', e => { const a = e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
 
@@ -186,6 +207,10 @@
     $('.m-cls__next').addEventListener('click', () => show(i + 1, 1));
     $('.m-cls__next--2').addEventListener('click', () => show(i + 2, 1));   // tablet: the one after next
     document.addEventListener('m:class', e => { if (e.detail !== i) show(e.detail, 1); });
+    // the photo and "Explore Classes" open the class guide on this category's tab (details.js)
+    const guide = from => window.PoisedDetails && window.PoisedDetails.openClass(CLASSES[i].name.toLowerCase(), from);
+    $('.m-cls__main').addEventListener('click', e => guide(e.currentTarget));
+    $('[data-cls-explore]').addEventListener('click', e => guide(e.currentTarget));
   }
 
   /* ---------------- M04 · teachers ---------------- */
@@ -203,8 +228,7 @@
       ['Uul', 'Raks Sharki'],
       ['Karina', 'Mat Pilates · Reformer Pilates'],
     ];
-    const NO_PHOTO = new Set(['Amanda']);
-    const photo = n => NO_PHOTO.has(n) ? 'assets/teachers/teacher-placeholder-toned.webp' : `assets/teachers/${n.toLowerCase()}.webp?v=4`;
+    const photo = n => n === 'Amanda' ? 'assets/teachers/amanda.jpg?v=1' : `assets/teachers/${n.toLowerCase()}.webp?v=4`;   // Amanda's is a JPEG
     const N = T.length, wrap = $('[data-tea-cards]');
     const cards = T.map(([n]) => {
       const c = document.createElement('div');
@@ -247,7 +271,10 @@
     $('[data-tea-prev]').addEventListener('click', () => go(a - 1));
     $('[data-tea-next]').addEventListener('click', () => go(a + 1));
     swipe($('[data-tea-stage]'), d => go(a + d));
-    cards.forEach((c, k) => c.addEventListener('click', () => { const o = offOf(k); if (Math.abs(o) === 1) go(k); }));
+    // a neighbour turns to the front; the front card and "Read their story" open the profile (details.js)
+    const story = from => window.PoisedDetails && window.PoisedDetails.openTeacher(T[a][0], from);
+    cards.forEach((c, k) => c.addEventListener('click', () => { const o = offOf(k); if (Math.abs(o) === 1) go(k); else if (o === 0) story(c); }));
+    $('.m-tea__cta').addEventListener('click', e => story(e.currentTarget));
   }
 
   /* ---------------- M05 · studio: the strip + its dots ---------------- */
@@ -271,39 +298,14 @@
   /* ---------------- M06 · schedule: "View detail" → the class drawer ----------------
      schedule.js (shared with desktop) renders the sessions; here each one gets a "View detail" button, and the drawer
      is filled from that session (time, teacher · duration, category, spots, waitlist, booking link) plus the class
-     description + photo below. Descriptions: "Poised Classes and Teachers.docx", condensed (as the old Classes section). */
+     photo, text and notes below. Text: the studio's "Poised Classes and Teachers 261126.pdf", word for word — the same
+     data as the class guide (details.js → PoisedDetails.classFor; an Express session leads with the Express text). */
   {
-    const EXPRESS = 'Short on time? 45-minute lunchtime classes, Monday through Friday, to help you move, reset and get back to your day energized.';
-    const C = (img, desc) => ({ img: `assets/ch4/${img}`, desc });
-    const INFO = {
-      'Poised Barre': C('poised-barre.webp', 'A low-impact blend of ballet, Pilates, yoga and strength training that builds posture, balance and flexibility — open to all fitness levels.'),
-      'Poised Barre Resistance': C('poised-barre-resistance.jpg', 'A barre class with resistance bands woven into the practice to bring an extra challenge to your legs, hips and core.'),
-      'Poised Barre on the Ball': C('poised-barre-on-the-ball.jpg', 'A barre class that uses a small Pilates ball to bring a playful challenge to your workout, from the legs and hips to the core.'),
-      'Poised the Upper Edit': C('poised-the-upper-edit.jpg', 'A barre or barreless class focusing on strengthening the upper body, with movements adapted to different fitness levels.'),
-      'Poised the Lower Edit': C('poised-the-lower-edit.jpg', 'A barre or barreless class focusing on strengthening the lower body — legs and hips — adapted to different fitness levels.'),
-      'Poised Barre Unwind': C('poised-barre-unwind.jpg', 'A softer barre session of graceful movement and gentle stretches — move, lengthen and release without the intensity of a barre burn.'),
-      'Barreless': C('barreless.jpg', 'Barre precision on the centre floor, using light weights and slow, deliberate tension to build core stability, mobility and alignment.'),
-      'Barre-belles': C('barre-belles.jpg', 'Barre mechanics meet heavier dumbbells and kettlebells, building functional strength, power and lasting joint resilience.'),
-      'Poised Mat Pilates': C('poised-mat-pilates.jpg', 'A floor-based practice using your body weight, with controlled, joint-friendly movements for core strength, flexibility and balance.'),
-      'Poised Reformer Pilates': C('poised-reformer-pilates.webp', 'Full-body strength, stability and flexibility on Merrithew reformers — private or small-group sessions of up to three people.'),
-      'Hatha Yoga': C('hatha-yoga.jpg', 'A slower-paced practice that holds each posture for several slow breaths, focusing on alignment and a calm body and mind.'),
-      'Vinyasa Flow': C('vinyasa-flow.jpg', 'A dynamic, flowing style that links postures together with rhythmic breathing, moving smoothly from one pose to the next.'),
-      'Gentle Flow Yoga': C('gentle-flow.jpg', 'A gentle, graceful flow of yoga poses focused on flexibility and body awareness, bringing a little balance to busy days in Jakarta.'),
-      'Mindful Vinyasa Flow': C('mindful-vinyasa.webp', 'An accessible, alignment-focused vinyasa with detailed cues and hands-on support, meeting you exactly where you are.'),
-      'Sunday Vinyasa Flow': C('sunday-vinyasa-flow.jpg', 'A gently paced class blending movement, breath and energy with a refreshing playlist, leaving you feeling refreshed.'),
-      'Yoga After Hours': C('yoga-after-hours.jpg', 'An evening practice moving from energizing vinyasa into calming yin — build warmth and strength, then unwind at the end of the day.'),
-      'Yin Yoga': C('yin-yoga.jpg', 'Description coming soon.'),
-      'Toning by Poised': C('toning-by-poised.jpg', 'A Poised signature full-body conditioning class combining bodyweight strength, dynamic cardio and rhythmic, functional movement.'),
-      'Raks Sharki': C('raks-sharki.webp', 'Traditional Middle Eastern dance as feminine fitness, isolating the hips, pelvis, chest and arms for core stability and rhythm.'),
-      'Ballet Fitness': C('ballet-fitness.jpg', 'A low-impact class combining classical ballet foundations with strength and flexibility. No prior dance experience needed.'),
-      'Express Barre the Upper Edit': C('poised-the-upper-edit.jpg', EXPRESS),
-      'Express Barre the Lower Edit': C('poised-the-lower-edit.jpg', EXPRESS),
-      'Express Barre on the Ball': C('poised-barre-on-the-ball.jpg', EXPRESS),
-      'Express Gentle Flow Yoga': C('gentle-flow.jpg', EXPRESS),
-    };
     const CAT_IMG = { Barre: 'assets/classes/card-barre.webp?v=2', Pilates: 'assets/classes/card-pilates.webp?v=2', Yoga: 'assets/classes/card-yoga.webp?v=2',
       Movements: 'assets/classes/card-movements.webp', Express: 'assets/classes/card-barre.webp?v=2' };
-    const info = name => INFO[name] || INFO[name.replace(/^Poised /, '')] || INFO['Poised ' + name] || null;
+    const info = name => (window.PoisedDetails && window.PoisedDetails.classFor ? window.PoisedDetails.classFor(name) : null);
+    // paragraphs / list items as plain text nodes
+    const fillWith = (el, tag, lines) => el.replaceChildren(...lines.map(t => { const n = document.createElement(tag); n.textContent = t; return n; }));
 
     const list = $('[data-sc-list]'), dw = $('[data-sd]'), sheet = $('[data-sd-sheet]');
     const f = k => $(`[data-sd-${k}]`, dw);
@@ -319,7 +321,8 @@
       f('img').src = ci ? ci.img : (CAT_IMG[cat] || CAT_IMG.Barre);
       f('when').textContent = `${day} · ${start} – ${end}`;
       f('name').textContent = name;
-      f('desc').textContent = ci ? ci.desc : '';
+      fillWith(f('desc'), 'p', ci ? ci.text : []);
+      fillWith(f('notes'), 'li', ci ? ci.notes : []);
       f('teacher').textContent = teacher; f('dur').textContent = dur; f('cat').textContent = cat;
       f('meter').innerHTML = (ses.querySelector('.sched__meter') || { innerHTML: '' }).innerHTML;
       const sp = ses.querySelector('.sched__spots-text');

@@ -25,7 +25,8 @@
      travel; the progress bar, header and depth layers follow. Arrows, the header words, the small cards, drag/swipe
      on the photos, ← → keys and a click anywhere else in the section (left half = previous, right half = next; the
      cursor shows a chevron pointing that way) all drive it; clicks during a change are queued.
-   - cursor: "View detail" over any photo.
+   - cursor: "View detail" over any photo. The large photo and "Explore Classes" open the class guide on this
+     category's tab (details.js); a small photo brings that class forward.
    - pause: when it fills the screen the page rests on it for a moment before scrolling on (see the end). */
 (() => {
   const sec = document.querySelector('.sec--cls');
@@ -206,6 +207,9 @@
   };
 
   /* ---------------- input ---------------- */
+  // the class guide (details.js) on the current category's tab
+  const openGuide = from => window.PoisedDetails && window.PoisedDetails.openClass(CLASSES[cur].name.toLowerCase(), from);
+  link.addEventListener('click', () => openGuide(link));
   $('[data-cls-prev]').addEventListener('click', () => go(-1));
   $('[data-cls-next]').addEventListener('click', () => go(1));
   headBtns.forEach(b => b.addEventListener('click', () => { queue.length = 0; goTo(+b.dataset.clsGo); }));
@@ -229,7 +233,7 @@
     const i = cards.indexOf(card);
     if (i < 0) return;
     if (pos(i) > 0 && pos(i) < N - 1) { queue.length = 0; goTo(i); }         // a small photo: bring it forward
-    else if (pos(i) === 0 && link.getAttribute('href') !== '#') location.href = link.href;   // the large one: its classes
+    else if (pos(i) === 0) openGuide(link);                                  // the large one: the class guide
   });
   addEventListener('pointercancel', () => { drag = null; });
 
