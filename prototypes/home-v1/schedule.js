@@ -22,7 +22,7 @@
   const $ = s => sec.querySelector(s);
   const canvas = $('[data-sc-canvas]'), daysEl = $('[data-sc-days]'), ind = $('[data-sc-ind]'), list = $('[data-sc-list]');
 
-  const WA_NUMBER = '';   // studio WhatsApp (admin › Pengaturan). Empty → buttons don't navigate yet.
+  const WA_NUMBER = '628138854545';   // studio WhatsApp +62 813 8854 545 (linktr.ee/poisedjakarta; later admin › Pengaturan)
 
   /* ---------------- released weeks ----------------
      The studio posts each week at the weekend before it. Add every release here (newest last); an older release can

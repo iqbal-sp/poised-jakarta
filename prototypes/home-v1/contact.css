@@ -1,0 +1,119 @@
+/* Poised — Contact page (contact.html). Loaded after style.css, which supplies the tokens, the header / menu panel,
+   the glazed pill, the Visit map and the footer. Figma: 04 Contact (1131:1982), restyled to the live site:
+   white ground like Schedule / FAQ, Svetze titles, Acumin text, warm hairlines, oxblood accents — no pink. */
+
+/* ---------- the section: 1440 wide, auto height (contact.js sets --ct-h), scaled to the viewport width (--s) ---------- */
+.sec--ct{height:calc(var(--ct-h,1180px) * var(--s));background:#FFFFFF;z-index:2}
+.canvas--ct{display:flex;flex-direction:column;gap:88px;padding:172px 120px 136px;background:#FFFFFF}
+
+/* small wordmark top-left, on the Menu button's line (the header only carries Menu) */
+.ct__logo{position:absolute;left:80px;top:38px;font:400 26px/1 var(--serif);letter-spacing:.14em;color:#1A1A1A;
+  transition:opacity .45s ease}
+.ct__logo:hover{opacity:.6}
+.ct__logo:focus-visible{outline:1px solid #1A1A1A;outline-offset:6px}
+
+/* ---------- head: crumbs, title, intro ---------- */
+.ct__head{width:100%;display:flex;align-items:flex-end;justify-content:space-between}
+.ct__intro{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.ct__crumbs{display:flex;align-items:center;gap:10px;font:400 13px/normal var(--sans);color:#8B817C}
+.ct__crumbs [aria-current]{color:#1A1A1A}
+.ct__crumb{display:block;overflow:hidden;line-height:1.2}
+.ct__crumb:hover .roll,.ct__crumb:focus-visible .roll{transform:translateY(-100%)}
+.ct__crumb:focus-visible{outline:1px solid #742128;outline-offset:3px}
+.ct__title{margin-top:4px;font:400 96px/1.02 var(--serif);color:#1A1A1A;white-space:nowrap;letter-spacing:-.01em}
+.ct__line{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.ct__line > span{display:inline-block;will-change:transform}
+.ct__sub{width:520px;font:400 18px/1.5 var(--sans);color:#6B6B6B}
+
+.ct__label{font:400 12px/normal var(--sans);font-stretch:115%;letter-spacing:2.4px;text-transform:uppercase;color:#742128}
+
+/* ---------- body: the ways to reach us | the message card ---------- */
+.ct__body{width:100%;display:flex;align-items:flex-start;gap:80px}
+
+.ct__ways{position:relative;width:520px;flex:none}
+.ct__list{list-style:none}
+.ct__way{position:relative}
+.ct__rule{position:absolute;left:0;right:0;bottom:0;height:.5px;background:#EEE6E4;transform-origin:0 50%;pointer-events:none}
+.ct__rule--top{position:relative;display:block;height:1px;background:#E6DCDA}
+/* a row: label column, the value (Svetze), the text link on the right; the whole row is the link */
+.ct__row{position:relative;display:grid;grid-template-columns:128px 1fr auto;align-items:start;column-gap:16px;padding:30px 0}
+.ct__row::before{content:"";position:absolute;inset:0 -16px;background:rgba(119,14,23,.025);opacity:0;pointer-events:none;
+  transition:opacity .4s ease}
+a.ct__row:hover::before{opacity:1}
+/* row labels in sentence case, no tracking (user 2026-12-08) */
+.ct__row > .ct__label{padding-top:8px;color:#8B817C;text-transform:none;letter-spacing:0}
+.ct__value{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ct__main{font:400 26px/1.15 var(--serif);color:#1A1A1A;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+a.ct__row:hover .ct__main,a.ct__row:focus-visible .ct__main{transform:translateX(4px)}
+.ct__note{font:400 14px/1.5 var(--sans);color:#6B6B6B}
+.ct__note--dim{color:#8B817C}
+a.ct__row:focus-visible{outline:1px solid #742128;outline-offset:2px}
+
+/* the row's text link (as the Schedule's "Book … via WhatsApp"): underline wipes out and back in, label rolls,
+   the arrow passes through */
+.ct__link{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding-bottom:4px;
+  font:500 14px/normal var(--sans);color:#742128;white-space:nowrap}
+.ct__link::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform-origin:100% 50%}
+a.ct__row:hover .ct__link::after,a.ct__row:focus-visible .ct__link::after{animation:sc-underline .9s cubic-bezier(.65,0,.35,1)}
+.ct__link-label{display:block;overflow:hidden;line-height:1.2}
+a.ct__row:hover .ct__link .roll,a.ct__row:focus-visible .ct__link .roll{transform:translateY(-100%)}
+.ct__arrow{position:relative;display:block;overflow:hidden;width:14px;height:14px}
+.ct__arrow > span{position:absolute;inset:0;--arw-w:11px;--arw-h:7.9px;transition:transform .55s cubic-bezier(.65,0,.15,1)}
+.ct__arrow > span::after{left:-100%;top:100%}
+a.ct__row:hover .ct__arrow > span,a.ct__row:focus-visible .ct__arrow > span{transform:translate(100%,-100%)}
+
+/* ---------- the message card ---------- */
+.ct__form{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:36px;padding:48px 48px 44px;
+  border-radius:20px;background:#FBF5EE;border:.5px solid #EFE4D8}
+.ct__form-head{display:flex;flex-direction:column;gap:12px}
+.ct__form-title{font:400 40px/1.05 var(--serif);color:#1A1A1A}
+.ct__form-sub{font:400 15px/1.5 var(--sans);color:#6B6B6B}
+
+.ct__field{position:relative;display:flex;flex-direction:column;min-width:0;border:0}
+/* field headings: sentence case, no tracking, semibold (user 2026-12-08); the same 12px step to every field's content */
+.ct__flabel{display:block;margin:0 0 12px;padding:0;font:600 14px/1.3 var(--sans);color:#5C4A42;transition:color .4s ease}
+.ct__field:focus-within > .ct__flabel{color:#742128}
+/* inputs sit on a hairline; on focus an oxblood line draws itself across from the left */
+.ct__input{display:block;width:100%;padding:0 0 14px;border:0;border-bottom:.5px solid rgba(24,23,22,.28);border-radius:0;background:transparent;
+  font:400 18px/1.4 var(--sans);color:#1A1A1A;outline:none;-webkit-appearance:none;appearance:none}
+.ct__input::placeholder{color:#B3A79F;opacity:1}
+.ct__input--area{min-height:112px;resize:none;display:block}
+.ct__control{position:relative;display:block}
+.ct__fline{position:absolute;left:0;right:0;bottom:0;height:1px;background:#770E17;transform:scaleX(0);transform-origin:0 50%;pointer-events:none;
+  transition:transform .7s cubic-bezier(.65,0,.15,1)}
+.ct__input:focus ~ .ct__fline{transform:scaleX(1)}
+.ct__field.is-error .ct__input{border-bottom-color:#770E17}
+.ct__err{margin-top:8px;font:400 13px/1.4 var(--sans);color:#770E17}
+.ct__err:empty{display:none}
+
+/* topic: a segmented pill row; an oxblood glaze tile glides to the chosen one (as the Schedule's day picker) */
+.ct__seg{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.ct__seg-ind{position:absolute;left:0;top:0;height:42px;width:90px;border-radius:999px;pointer-events:none;will-change:transform,width;
+  background:#770E17 url(assets/museum/oxblood-glaze.jpg) 50% 50%/cover;
+  box-shadow:0 8px 14px -6px rgba(59,41,28,.28),inset 0 -3px 6px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.3)}
+.ct__chip{position:relative;display:inline-flex;align-items:center;height:42px;padding:0 18px;border:.5px solid rgba(116,33,40,.32);
+  border-radius:999px;font:400 14px/1 var(--sans);color:#5C4A42;white-space:nowrap;cursor:pointer;
+  transition:color .4s ease,border-color .4s ease,transform .45s cubic-bezier(.16,1,.3,1)}
+.ct__chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.ct__chip span{position:relative}
+.ct__chip:hover{border-color:rgba(116,33,40,.6);transform:translateY(-2px)}
+.ct__chip.is-active{color:#FFF6F0;border-color:transparent;transform:none}
+.ct__chip:has(input:focus-visible){outline:1px solid #742128;outline-offset:3px}
+.ct__chip:active{transform:scale(.97)}
+
+.ct__send{display:flex;align-items:center;gap:24px;margin-top:4px}
+.cta.cta--glaze.ct__submit{width:auto;height:56px;padding:0 8px 0 26px;font-size:16px;flex:none}
+.ct__submit-inner{gap:20px}
+.ct__submit:hover .vs__open-arrow > span,.ct__submit:focus-visible .vs__open-arrow > span{transform:translate(100%,-100%)}
+
+/* the Visit map follows straight on (the white page meets the cream map band) */
+.sec--ct + .sec--visit{z-index:3}
+
+/* ---------- phones & tablets: this page is desktop-only for now ---------- */
+.notice__link{display:inline-flex;margin-top:24px;padding:12px 22px;border-radius:999px;color:#fff;font:500 15px/1 var(--sans);
+  background:#770E17 url(assets/museum/oxblood-glaze.jpg) 50% 50%/cover}
+
+@media (prefers-reduced-motion:reduce){
+  .ct__main,.ct__arrow > span,.ct__row::before,.ct__fline,.ct__chip,.ct__logo{transition:none}
+  a.ct__row:hover .ct__link::after{animation:none}
+}

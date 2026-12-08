@@ -55,6 +55,7 @@
       f.kind.textContent = c.kind; f.no.textContent = c.no; f.name.textContent = c.name;
       f.price.textContent = c.price; f.valid.textContent = c.valid;
       f.items.innerHTML = c.items.map(t => `<li>${t}</li>`).join('');
+      if (f.buy) f.buy.href = `https://wa.me/628138854545?text=${encodeURIComponent(`Hi Poised! I'd like to buy: ${c.kind} · ${c.name}.`)}`;
     });
   }
 

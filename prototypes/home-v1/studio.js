@@ -11,8 +11,8 @@
      Only runs while the section is on screen.
    - arriving: the paper settles in, the title lines rise out of their masks, the copy follows; the strip slides in and
      lands on its tilt, the clip snaps on, the dots appear.
-   - strip: shows four prints; the dots slide it one print at a time (auto every 5 s, paused while the cursor is on the
-     strip or the dots). Clicking the strip pages it too: right half → next, left half ← previous (the cursor shows
+   - strip: shows four prints; each dot is a page of four, and the dots slide it a page at a time (auto every 5 s,
+     paused while the cursor is on the strip or the dots). Clicking the strip pages it too: right half → next, left half ← previous (the cursor shows
      the arrow). The photos are shown clean; hovering one eases it in a touch (CSS). */
 (() => {
   const sec = document.querySelector('.sec--studio');
@@ -34,17 +34,22 @@
   const intro = [...sec.querySelectorAll('[data-st-intro]')];
 
   /* ---------------- strip pager ---------------- */
-  // the last page shows prints 3–5 and then 1 again: a copy of the first print closes the loop
-  const first = track.firstElementChild.cloneNode(true);
-  first.setAttribute('aria-hidden', 'true');
-  first.querySelector('img').alt = '';
-  track.appendChild(first);
-  const STEP = 274 + 14;                             // print + gap (design px)
+  // one dot = one page of four prints. When the last page isn't full, copies of the first prints fill it
+  // (11 photos → pages 1–4, 5–8, 9–11 + 1 again)
+  const PER = 4;
+  const prints = [...track.children];
+  for (let i = 0; i < dots.length * PER - prints.length; i++) {
+    const copy = prints[i % prints.length].cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    copy.querySelector('img').alt = '';
+    track.appendChild(copy);
+  }
+  const STEP = (274 + 14) * PER;                     // four prints + their gaps (design px)
   let page = 0, timer = null, hold = false, running = false;
   const show = (p, instant) => {
     page = p;
     dots.forEach((d, i) => { d.classList.toggle('is-on', i === p); d.setAttribute('aria-selected', i === p); });
-    gsap.to(track, { x: -p * STEP, duration: instant || REDUCED ? 0 : 1.1, ease: 'expo.inOut', overwrite: true });
+    gsap.to(track, { x: -p * STEP, duration: instant || REDUCED ? 0 : 1.4, ease: 'expo.inOut', overwrite: true });
   };
   const tick = () => { if (!hold) show((page + 1) % dots.length); };
   const start = () => { if (REDUCED || running) return; running = true; timer = setInterval(tick, 5000); };

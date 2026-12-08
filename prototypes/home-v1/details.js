@@ -25,7 +25,7 @@
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const G = typeof gsap !== 'undefined' ? gsap : null;
   const sheet = () => matchMedia('(max-width: 1024px)').matches;       // m.html: both popups rise as sheets
-  const WA_NUMBER = '';   // the studio's WhatsApp, as in schedule.js (admin › Pengaturan). Empty → the button doesn't navigate yet.
+  const WA_NUMBER = '628138854545';   // the studio's WhatsApp +62 813 8854 545, as in schedule.js (later admin › Pengaturan)
   const wa = msg => WA_NUMBER ? `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` : '#';
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   // Windy's bio ends with "<3": drawn as a small heart

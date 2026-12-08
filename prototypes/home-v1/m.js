@@ -408,7 +408,7 @@
         <ul class="pr-card__list">${c.items.map(t => `<li>${t}</li>`).join('')}</ul>
         <span class="pr-card__spacer"></span>
         <div class="pr-card__stub">
-          <a class="cta cta--glaze pr-card__cta" href="#"><span class="cta__sheen" aria-hidden="true"></span>
+          <a class="cta cta--glaze pr-card__cta" href="https://wa.me/628138854545?text=${encodeURIComponent(`Hi Poised! I'd like to buy: ${c.kind} · ${c.name}.`)}" target="_blank" rel="noopener"><span class="cta__sheen" aria-hidden="true"></span>
             <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Buy via WhatsApp">Buy via WhatsApp</span></span></span></a>
           <img class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true" draggable="false">
         </div></div></article>`;
