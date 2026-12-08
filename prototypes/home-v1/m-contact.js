@@ -47,17 +47,7 @@
     header.classList.toggle('is-light', darks.some(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom >= y; }));
   };
 
-  const menu = $('[data-m-menu]'), openBtn = $('[data-m-menu-open]');
-  const setMenu = open => {
-    menu.hidden = !open;
-    openBtn.setAttribute('aria-expanded', String(open));
-    document.documentElement.classList.toggle('m-lock', open);
-    header.classList.toggle('is-hidden', open);
-    if (open) $('.m-menu__close', menu).focus(); else openBtn.focus({ preventScroll: true });
-  };
-  openBtn.addEventListener('click', () => setMenu(true));
-  $$('[data-m-menu-close]', menu).forEach(b => b.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+  // the menu (open / close, with its animation): m-menu.js, shared with m.html
   $$('[data-m-top]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }); }));
   // the floating "Back to top": only when the reader scrolls back UP from 1.5 screens down (reading down, it stays out
   // of the way), and never while the footer's own link is in view

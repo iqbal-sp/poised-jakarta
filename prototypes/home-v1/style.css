@@ -115,7 +115,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* CTA (Figma 1369:1608): oxblood glaze pill — texture + inner light (top) / shade (bottom) + soft drop shadow */
 .cta.hm-cta{position:absolute;left:640px;top:729px}   /* hero placement; the glaze itself is reused in the menu panel */
 .cta.cta--glaze{width:160px;height:50px;padding:0;align-items:center;
-  background:#770E17 url(assets/museum/oxblood-glaze.jpg) 50% 50%/cover;color:#fff;
+  background:#770E17 url(assets/museum/oxblood-glaze.webp) 50% 50%/cover;color:#fff;
   font:400 15px/18px var(--sans);font-stretch:115%;
   box-shadow:0 10px 18px rgba(59,41,28,.18),inset 0 -4px 8px rgba(0,0,0,.32),inset 0 3px 4px rgba(255,255,255,.38)}
 .cta.cta--glaze{transition:box-shadow .6s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.34,1.56,.64,1)}
@@ -180,10 +180,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cta{position:relative;isolation:isolate;overflow:hidden;display:flex;justify-content:center;padding:14px 24px;
   border-radius:999px;background:linear-gradient(90deg,#EC9191 0%,#F6B0B0 100%);color:#fff;
   font:600 15px/normal var(--sans);font-stretch:87.5%;
-  box-shadow:0 0 0 0 rgba(236,145,145,0);transition:box-shadow .6s ease;will-change:transform}
+  box-shadow:0 0 0 0 rgba(236,145,145,0);transition:box-shadow .6s ease}
 .cta__fill{position:absolute;left:var(--fx,50%);top:var(--fy,50%);width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;
   background:linear-gradient(90deg,#DC7575 0%,#E99595 100%);z-index:-1;transform:scale(0);transition:transform .6s cubic-bezier(.65,0,.15,1)}
-.cta__inner{position:relative;display:flex;align-items:center;gap:12px;will-change:transform}
+.cta__inner{position:relative;display:flex;align-items:center;gap:12px}
 .cta__label{display:block;overflow:hidden;line-height:1.2}
 .cta__dot{width:6.8px;height:6.8px;margin:-.4px;max-width:none;transition:transform .55s cubic-bezier(.65,0,.15,1)}
 .cta:hover,.cta:focus-visible{box-shadow:0 10px 28px -10px rgba(217,111,107,.6)}
@@ -203,7 +203,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    white, with sparse iron speckles; drawn at 300px so the speckles stay visible. A bright top rim and a soft rose shade
    at the bottom give it its dome; no drop shadow. Hover: a satin reflection glides after the cursor and the label is
    pressed in; press: it sinks a little. */
-.cta.cta--glaze.cta--porcelain{background:#F4EDE8 url(assets/museum/porcelain-glaze.jpg?v=2) 50% 50%/300px 300px;color:#742128;
+.cta.cta--glaze.cta--porcelain{background:#F4EDE8 url(assets/museum/porcelain-glaze.webp?v=3) 50% 50%/300px 300px;color:#742128;
   box-shadow:inset 0 -4px 8px rgba(130,64,70,.2),inset 0 3px 4px rgba(255,255,255,.95)}
 .cta.cta--glaze.cta--porcelain:hover,.cta.cta--glaze.cta--porcelain:focus-visible{
   box-shadow:inset 0 -4px 8px rgba(130,64,70,.2),inset 0 3px 4px rgba(255,255,255,.95)}
@@ -464,12 +464,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__who{width:100%;display:flex;flex-direction:column;gap:8px}
 .ch5__name{display:block;overflow:hidden;font:400 46px/1 var(--serif);color:#FDEEF2;padding-bottom:.1em;margin-bottom:-.1em}
 .ch5__classes{display:block;overflow:hidden;font:400 14px/normal var(--sans);color:rgba(253,238,242,.85);white-space:nowrap}
-.ch5__name > span,.ch5__classes > span{display:inline-block;will-change:transform}
+.ch5__name > span,.ch5__classes > span{display:inline-block}
 
 .ch5__controls{position:absolute;left:1120px;top:120px;width:240px;height:60px}
 .ch5__current{position:absolute;left:0;top:6px;display:block;overflow:hidden;font:300 26px/normal var(--sans);color:#FDEEF2;
   font-variant-numeric:tabular-nums}
-.ch5__current > span{display:inline-block;will-change:transform}
+.ch5__current > span{display:inline-block}
 .ch5__total{position:absolute;left:36px;top:16px;font:400 12px/normal var(--sans);letter-spacing:1.92px;color:rgba(253,238,242,.7);white-space:nowrap}
 /* arrows: 44px rings; a soft fill grows from the centre on hover (next keeps a faint fill at rest, as in Figma)
    and the arrow passes through — it slides out on its side and a copy slides in from the other */
@@ -499,7 +499,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ch5__line{position:absolute;display:block;overflow:hidden;padding-bottom:.12em}
 .ch5__line--1{left:80px;top:120px}
 .ch5__line--2{left:231px;top:240px}
-.ch5__line > span{display:inline-block;will-change:transform}
+.ch5__line > span{display:inline-block}
 
 /* ---------- CH6 · THE STUDIO (Figma 1421:1824 "scrapbook · BG A") ----------
    1440×1100 design px, scaled to the viewport width (--s) like the manifesto. A sunlit limewash wall, a palm shadow and a
@@ -535,7 +535,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .studio__title{position:absolute;left:504px;top:178px;width:432px;font:400 60px/1.25 var(--serif);color:#FFE3E5;text-align:center}
 .studio__line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
-.studio__line > span{display:inline-block;will-change:transform}
+.studio__line > span{display:inline-block}
 .studio__body{position:absolute;left:486px;top:332px;width:468px;font:400 16px/1.45 var(--sans);color:#C6868C;text-align:center}
 
 /* the board = the strip's box (1166×388) centred at (720,669); studio.js slides it in. Inside, the tilt holds the
@@ -553,12 +553,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .studio__clip-at{position:absolute;left:1009px;top:-46px;width:24.9px;height:83.6px;transform:rotate(27.66deg);pointer-events:none}
 .studio__clip{display:block;width:100%;height:100%;max-width:none;transform-origin:50% 30%;filter:drop-shadow(2px 3px 1.5px rgba(26,2,4,.3))}
 
-/* pager: 32 / 24 / 24 × 4, gap 4, centred at y 900. Buttons get a taller hit area than the bar they draw */
-.studio__dots{position:absolute;left:720px;top:890px;translate:-50% 0;display:flex;gap:4px}
-.studio__dot{position:relative;width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;transition:width .5s cubic-bezier(.16,1,.3,1)}
+/* pager: 32 / 24 / 24 × 4, gap 4, centred at y 900. Buttons get a taller hit area than the bar they draw.
+   Every button stays 24 wide (nothing re-lays out): the active bar stretches to 32 (scaleX from its left end) and the
+   dots after it slide 8px right — transforms only. The row keeps its 8px for the longer bar as padding. */
+.studio__dots{position:absolute;left:720px;top:890px;translate:-50% 0;display:flex;gap:4px;padding-right:8px}
+.studio__dot{position:relative;width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 /* on the oxblood paper: inactive dots are translucent blush (the old #3E0005 vanished into the paper), active is white */
-.studio__dot::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:100px;background:rgba(255,227,229,.35);transition:background-color .4s}
-.studio__dot.is-on{width:32px}
+.studio__dot::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:100px;background:rgba(255,227,229,.35);
+  transform-origin:0 50%;transition:background-color .4s,transform .5s cubic-bezier(.16,1,.3,1)}
+.studio__dot.is-on::before{transform:scaleX(1.3333)}
+.studio__dot.is-on ~ .studio__dot{transform:translateX(8px)}
 .studio__dot.is-on::before{background:#FFF}
 .studio__dot:hover::before{background:rgba(255,227,229,.7)}
 .studio__dot.is-on:hover::before{background:#FFF}
@@ -575,7 +579,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sched__intro{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
 .sched__title{font:400 60px/1.15 var(--serif);color:#1A1A1A;white-space:nowrap}
 .sched__line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
-.sched__line > span{display:inline-block;will-change:transform}
+.sched__line > span{display:inline-block}
 .sched__sub{width:520px;font:400 16px/1.5 var(--sans);color:#6B6B6B}
 /* the released week: date range + when the next one comes out */
 .sched__week{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
@@ -602,8 +606,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* day picker (only the released days): an oxblood glaze tile glides to the chosen day; the cards lift a touch on hover */
 .sched__days{position:relative;display:flex;gap:12px;align-items:center}
-.sched__day-ind{position:absolute;left:0;top:0;width:88px;height:96px;border-radius:12px;pointer-events:none;will-change:transform;
-  background:#770E17 url(assets/museum/oxblood-glaze.jpg) 50% 50%/cover;
+.sched__day-ind{position:absolute;left:0;top:0;width:88px;height:96px;border-radius:12px;pointer-events:none;
+  background:#770E17 url(assets/museum/oxblood-glaze.webp) 50% 50%/cover;
   box-shadow:0 10px 18px -6px rgba(59,41,28,.22),inset 0 -4px 8px rgba(0,0,0,.28),inset 0 3px 4px rgba(255,255,255,.3)}
 .sched__day{position:relative;width:88px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   border:.5px solid #E6DCDA;border-radius:12px;transition:border-color .35s ease,transform .45s cubic-bezier(.16,1,.3,1)}
@@ -675,7 +679,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   color:#FF9370;white-space:nowrap}   /* sentence case, no tracking (2026-12-08) */
 .pr__title{position:absolute;left:148px;top:137px;width:269px;font:400 60px/1.15 var(--serif);color:#FFB197}
 .pr__line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
-.pr__line > span{display:inline-block;will-change:transform}
+.pr__line > span{display:inline-block}
 .pr__star{position:absolute;max-width:none;pointer-events:none;z-index:7;will-change:transform,opacity}
 
 /* tabs: a faint vertical track, the coral segment glides to the chosen tab */
@@ -686,17 +690,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pr__tab[aria-selected="true"]{color:#FFB197;font-weight:500}
 .pr__tab:hover{color:#FFB197}
 .pr__tab:focus-visible{outline:1px solid #FF9370;outline-offset:4px}
-.pr__tab-ind{position:absolute;left:0;top:0;width:1px;height:48px;background:#FF9370;z-index:1;will-change:transform}
+.pr__tab-ind{position:absolute;left:0;top:0;width:1px;height:48px;background:#FF9370;z-index:1}
 
 /* tickets: 400×520 paper with notched sides at the tear line (ticket.svg, Figma component 1413:1820) and a soft,
    layered shadow that follows the notches — Figma's 6 thin drop-shadows baked into ticket-shadow.png (half scale,
    150px padding), so no CSS filter is ever re-rendered. The deal moves .pr-card; the hover
    lifts the paper. The middle ticket sits on top: the other two are dealt out from under it. */
 .pr__deck{position:absolute;inset:0;pointer-events:none}
-.pr-card{position:absolute;width:400px;height:520px;pointer-events:auto;will-change:transform;z-index:1}
+.pr-card{position:absolute;width:400px;height:520px;pointer-events:auto;z-index:1}
 .pr-card--mid{z-index:2}
 .pr-card__paper{position:absolute;inset:0;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:16px;
-  padding:40px 36px 36px;will-change:transform}
+  padding:40px 36px 36px}
 .pr-card__ticket{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:-1;pointer-events:none}
 .pr-card__shadow{position:absolute;left:-150px;top:-150px;width:700px;height:820px;max-width:none;z-index:-2;pointer-events:none}
 /* hover (pricing.js): the ticket is picked up — it lifts and turns a little toward level, tilts toward the cursor and a
@@ -757,7 +761,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .faq__head{width:100%;display:flex;flex-direction:column;gap:16px}
 .faq__title{font:400 60px/1 var(--serif);color:#2A2023}
 .faq__line{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
-.faq__line > span{display:inline-block;will-change:transform}
+.faq__line > span{display:inline-block}
 .faq__sub{font:300 17px/1.5 var(--sans);color:#5E4E50}
 
 /* the postcard: 340 wide, rotated 4° inside its 351.6×201.3 box (as in Figma). Oxblood under a glaze texture,
@@ -765,7 +769,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .faq__slot{position:relative;width:351.588px;height:201.284px;display:flex;align-items:center;justify-content:center}
 .faq__card{position:relative;flex:none;width:340px;display:flex;flex-direction:column;align-items:flex-start;padding:30px;
   border-radius:12px;background:#61070F;
-  box-shadow:0 10px 18px rgba(59,41,28,.18),0 2px 4px rgba(107,61,66,.08);will-change:transform;
+  box-shadow:0 10px 18px rgba(59,41,28,.18),0 2px 4px rgba(107,61,66,.08);
   transition:box-shadow .6s cubic-bezier(.16,1,.3,1)}
 .faq__card:hover{box-shadow:0 24px 38px -6px rgba(59,41,28,.24),0 2px 4px rgba(107,61,66,.08)}
 .faq__paper{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
@@ -892,9 +896,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .vs__traveller{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:#770E17;pointer-events:none!important;
   box-shadow:0 0 0 2px #FFF8F4,0 0 12px 3px rgba(119,14,23,.4);opacity:0}
 
-/* shared surfaces: frosted white glass (cards), the same soft shadow everywhere */
-.vs__panel,.vs__studio,.vs-card,.vs__label{background:rgba(255,250,244,.86);border:.5px solid rgba(255,252,247,.8);
-  -webkit-backdrop-filter:blur(20px) saturate(1.1);backdrop-filter:blur(20px) saturate(1.1);
+/* shared surfaces: cream cards, the same soft shadow everywhere. Solid (2026-12-08, performance): the 20px glass blur
+   over the big satellite was one of the costliest things on the page and barely showed through an 86% veil */
+.vs__panel,.vs__studio,.vs-card,.vs__label{background:rgba(255,250,244,.95);border:.5px solid rgba(255,252,247,.8);
   box-shadow:0 10px 30px -6px rgba(52,30,18,.16),0 1px 1px rgba(52,30,18,.05)}
 
 /* pins */
@@ -924,7 +928,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* hover cards (Figma 1346:1319): appear from their pin */
 .vs-card{position:absolute;width:240px;display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:8px;
-  opacity:0;visibility:hidden;pointer-events:none!important;will-change:transform,opacity}
+  opacity:0;visibility:hidden;pointer-events:none!important}
 .vs-card__photo{width:220px;height:132px;border-radius:4px;overflow:hidden}
 .vs-card__photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
 .vs-card.is-on .vs-card__photo img{transform:scale(1)}
@@ -945,7 +949,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* the route switch: two halves of one track, a white marker slides to the chosen one */
 .vs__seg{position:relative;display:grid;grid-template-columns:1fr 1fr;width:100%;padding:4px;border-radius:999px;background:rgba(243,234,222,.92)}
 .vs__seg-ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:999px;background:#fff;
-  border:.5px solid rgba(52,9,18,.16);box-shadow:0 4px 10px rgba(52,30,18,.12),0 1px 1px rgba(52,30,18,.06);will-change:transform}
+  border:.5px solid rgba(52,9,18,.16);box-shadow:0 4px 10px rgba(52,30,18,.12),0 1px 1px rgba(52,30,18,.06)}
 .vs__how{position:relative;width:100%;height:18px}
 .vs__how-line{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;font:400 13px/18px var(--sans);color:#5C4A42;
   white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .45s ease,transform .6s cubic-bezier(.16,1,.3,1)}
@@ -993,7 +997,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .vs-pop__scrim{position:absolute;inset:0;background:rgba(38,20,12,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 /* the panel hugs the photo (width = the photo's), the caption wraps inside it */
 .vs-pop__panel{position:relative;width:min-content;margin:0;padding:10px;border-radius:12px;background:#FEF6EB;
-  box-shadow:0 40px 80px -20px rgba(38,20,12,.45),0 2px 6px rgba(38,20,12,.08);will-change:transform,opacity}
+  box-shadow:0 40px 80px -20px rgba(38,20,12,.45),0 2px 6px rgba(38,20,12,.08)}
 .vs-pop__photo{position:relative;border-radius:6px;overflow:hidden;background:#F3EADF}
 .vs-pop__photo img{display:block;max-width:min(80vw,1120px);max-height:68vh;width:auto;height:auto}
 .vs-pop__text{display:flex;flex-direction:column;gap:6px;padding:18px 10px 8px}
@@ -1068,7 +1072,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* the wordmark: blush fading down into the slab, plus a soft light that glides after the cursor (--lx/--ly/--la, footer.js) */
 .ft__mark{position:absolute;left:0;right:0;top:500px;display:flex;justify-content:center;overflow:hidden;
   font:400 368px/300px var(--serif);letter-spacing:0;white-space:nowrap;pointer-events:none;user-select:none}
-.ft__mark span{display:block;padding:30px 0 34px;will-change:transform;
+.ft__mark span{display:block;padding:30px 0 34px;
   background:radial-gradient(300px 220px at var(--lx,50%) var(--ly,30%),rgba(255,246,240,var(--la,0)) 0%,rgba(255,246,240,0) 100%),
     linear-gradient(180deg,rgba(253,238,242,.92) 12%,rgba(246,201,207,.42) 62%,rgba(246,201,207,.08) 100%);
   background-attachment:scroll;-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -1313,3 +1317,13 @@ html.pd-lock,html.pd-lock body{overflow:hidden}
   .pd-close,.pd-chip,.pd-person,.pd-express,.pd-btn,.pd-btn--line,.pd-tab,.pd-tab::after,.pd-week__class,.pd-tile__photo img{transition:none}
   .pd-class.is-flash::before{animation:none}
 }
+
+/* ---------- LITE MODE (html.lite) ----------
+   Set in <head> on devices that report ≤ 4 CPU cores or ≤ 4 GB of memory, or ask to save data. The page looks the same,
+   minus the costliest GPU work: no backdrop blur anywhere (glass surfaces become a little more opaque instead), and
+   the Manifesto sand, the Classes ink, the Classes mesh and the Teachers haze become still or stay off (their scripts
+   read the class). The hero leaves (three.js) stay. */
+html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite .menu-panel__card{background:rgba(255,255,255,.94)}
+html.lite .pd__scrim,html.lite .vs-pop__scrim{background:rgba(30,15,10,.62)}
+html.lite .vs-pop__close{background:rgba(254,246,235,.96)}

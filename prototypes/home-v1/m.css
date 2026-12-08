@@ -60,7 +60,8 @@ html:has(body.m){scroll-behavior:smooth}
    M01 · HERO — arc wall
    ===================================================================================================== */
 .m-hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#FEF6EB}
-.m-hero__wall{position:absolute;inset:0;background:#FEF6EB url(assets/hero-arc/wall.webp) 50% 50%/cover}
+.m-hero__wall{position:absolute;inset:0;background:#FEF6EB url(assets/hero-arc/wall-m.webp) 50% 50%/cover}   /* 1000w copy on a phone */
+@media (min-width:768px){ .m-hero__wall{background-image:url(assets/hero-arc/wall.webp)} }
 .m-hero__wall::before{content:"";position:absolute;inset:0;mix-blend-mode:multiply;
   background:radial-gradient(130% 70% at 80% 0%,rgba(254,246,235,.42),rgba(254,246,235,0) 70%),
     linear-gradient(210deg,rgba(199,168,133,0) 0%,rgba(199,168,133,.05) 60%,rgba(178,148,112,.2) 100%)}
@@ -94,7 +95,18 @@ html:has(body.m){scroll-behavior:smooth}
 /* =====================================================================================================
    M02 · MANIFESTO
    ===================================================================================================== */
-.m-man{background:#FEF6EB;padding:96px 24px 96px;overflow:hidden}
+/* hero → manifesto (as on the desktop): the hero sticks to the top of this wrapper while the manifesto rises over it;
+   the wrapper ends with the manifesto, so the hero leaves with it. m.js sinks the hero back and lifts its veil. */
+.m-intro{position:relative}
+.m-intro > .m-hero{position:sticky;top:0;z-index:0}
+.m-hero__veil{position:absolute;inset:0;z-index:5;background:#FEF6EB;opacity:0;pointer-events:none}
+/* the manifesto's top is a long soft fade, not a line: a warm liquid edge (clip only sideways, so the edge can sit
+   above the section) */
+.m-man{position:relative;z-index:1;background:#FEF6EB;padding:96px 24px 96px;overflow:hidden;overflow:clip visible}
+.m-man__lip{position:absolute;left:0;right:0;bottom:100%;height:160px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(254,246,235,0),rgba(254,246,235,.75) 60%,#FEF6EB)}
+/* words (m.js splits each line): each darkens on its own as the reading passes it */
+.m-man__w{color:inherit}
 .m-man__leaf{position:absolute;right:-180px;top:-60px;width:520px;max-width:none;opacity:.55;pointer-events:none;mix-blend-mode:multiply;
   -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
 .m-man__count{position:relative;font:500 11px/1 var(--mono);letter-spacing:.08em;color:#554F4C;margin-bottom:24px}
@@ -128,7 +140,8 @@ html:has(body.m){scroll-behavior:smooth}
 .m-cls__stage{position:relative;z-index:2;height:388px;margin-top:62px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .m-cls__main{position:absolute;left:0;top:0;width:276px;height:388px;overflow:hidden;background:#4A050B}
 .m-cls__next{position:absolute;left:292px;bottom:0;width:112px;height:112px;overflow:hidden;background:#4A050B}
-.m-cls__main img,.m-cls__next img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+/* photos stack inside their frame (m.js wipes a new one in over the old) */
+.m-cls__main img,.m-cls__next img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
 .m-cls__next--2{display:none}                                      /* phone: one card peeks; tablet shows two */
 .m-cls__text{position:relative;z-index:2;margin-top:32px;display:flex;flex-direction:column;gap:10px}
 .m-cls__name{font:400 52px/56px var(--serif);color:#FFE3E5}
@@ -281,13 +294,13 @@ html:has(body.m){scroll-behavior:smooth}
 .m-sd__facts{margin-top:22px;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:.5px solid #E9DFDC;border-bottom:.5px solid #E9DFDC}
 .m-sd__facts div{padding:14px 0}
 .m-sd__facts div + div{padding-left:14px;border-left:.5px solid #E9DFDC}
-.m-sd__facts dt{font:400 11px/1 var(--sans);color:#8B817C}
-.m-sd__facts dd{margin-top:6px;font:400 14px/1.25 var(--sans);color:#1A1A1A}
+.m-sd__facts dt{font:400 12px/1 var(--sans);color:#8B817C}
+.m-sd__facts dd{margin-top:6px;font:600 14px/1.25 var(--sans);color:#1A1A1A}
 .m-sd__spots{margin-top:20px;display:flex;flex-direction:column;gap:8px}
-.m-sd__label{font:400 11px/1 var(--sans);color:#8B817C}
+.m-sd__label{font:400 12px/1 var(--sans);color:#8B817C}
 .m-sd__spots .sched__meter{display:flex}
 .m-sd__spots .sched__meter i{width:8px;height:8px}
-.m-sd__spots-text{font:400 14px/1 var(--sans);color:#6B6B6B}
+.m-sd__spots-text{font:600 14px/1 var(--sans);color:#6B6B6B}
 .m-sd__spots-text.is-low{color:#770E17}
 .m-sd__wait{margin-top:20px}
 .m-sd__wait:empty{display:none}
@@ -748,3 +761,14 @@ html.m-lock,html.m-lock body{overflow:hidden}
 html.m-lock .m-totop,html.pd-lock .m-totop{opacity:0;visibility:hidden}
 @media (min-width:768px){ .m-totop{right:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:44px;height:44px} }
 @media (prefers-reduced-motion:reduce){ .m-totop,.m-totop.is-on{transition:none} }
+
+/* lite mode (html.lite, see style.css): the frosted menu and the sheet's scrim without blur, a little more opaque */
+html.lite .m-menu{background:rgba(255,255,255,.95)}
+html.lite .m-sd__scrim{background:rgba(38,20,12,.6)}
+
+/* arrivals (m-arrive.js): a line rising out of its mask, and the hero waiting for its first frame (the opacity is set
+   back by the script; the late animation is only a safety net if the script never runs) */
+.m-rise{display:block;overflow:hidden;padding:.18em 0 .12em;margin:-.18em 0 -.12em}
+.m-rise__in{display:inline-block}
+html.m-anim .m-hero__body{opacity:0;animation:m-show 0s 2.5s forwards}
+@keyframes m-show{to{opacity:1}}

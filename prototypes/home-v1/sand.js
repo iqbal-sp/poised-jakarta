@@ -21,6 +21,7 @@
   const sec = document.querySelector('.sec--manifesto');
   const cv = sec && sec.querySelector('[data-sand]');
   if (!cv) return;
+  if (document.documentElement.classList.contains('lite')) return;                 // lite mode (style.css): no sand layer, the section's fine grain stays
 
   const gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, depth: false, stencil: false });
   if (!gl) return;

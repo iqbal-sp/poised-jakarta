@@ -59,17 +59,7 @@
     header.classList.toggle('is-light', darks.some(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom >= y; }));
   };
 
-  const menu = $('[data-m-menu]'), openBtn = $('[data-m-menu-open]');
-  const setMenu = open => {
-    menu.hidden = !open;
-    openBtn.setAttribute('aria-expanded', String(open));
-    document.documentElement.classList.toggle('m-lock', open);
-    header.classList.toggle('is-hidden', open);
-    if (open) $('.m-menu__close', menu).focus(); else openBtn.focus({ preventScroll: true });
-  };
-  openBtn.addEventListener('click', () => setMenu(true));
-  $$('[data-m-menu-close]', menu).forEach(b => b.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+  // the menu (open / close, with its animation): m-menu.js, shared with m-contact.html
   $$('[data-m-top]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }); }));
   // the floating "Back to top": only when the reader scrolls back UP from 1.5 screens down (reading down, it stays out
   // of the way), and never while the footer's own link is in view
@@ -136,9 +126,22 @@
     }));
   }
 
-  /* ---------------- M02 · manifesto: lines light up as they pass the middle ---------------- */
+  /* ---------------- M02 · manifesto ----------------
+     As on the desktop (main.js 2a / 2b), without pinning (native scroll on a phone stays smooth):
+     1 · rise   the manifesto comes up over the hero, which sticks behind it (m.css .m-intro): the hero sinks back
+                (scale .94, up a little) and softens under a cream veil, the counter / rail / lines float up with it.
+     2 · read   every word darkens from mist to ink, 0.2 apart, each over 1 unit (sine), scrubbed to the scroll: a soft
+                band of contrast travels through the text as it crosses the reading line. The markers, the rail and the
+                counter follow the line the band is in; the closing lines float in after.
+     Reduced motion / no GSAP: the old behaviour — whole lines light up as they pass 62% of the screen. */
   const man = (() => {
     const lines = $$('.m-man__line'), rail = $('.m-man__rail'), fill = $('[data-man-fill]'), count = $('[data-man-count]');
+    const MOTION = !REDUCED && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+    const words = [];
+    if (MOTION) lines.forEach((l, li) => {
+      l.innerHTML = l.textContent.trim().split(/\s+/).map(w => `<span class="m-man__w">${w}</span>`).join(' ');
+      l.querySelectorAll('.m-man__w').forEach(w => { w.dataset.line = li; words.push(w); });
+    });
     const marks = lines.map(() => {
       const m = document.createElement('span'); m.className = 'm-man__mark'; m.innerHTML = '<img src="assets/marker-off.svg" alt="">';
       rail.append(m); return m;
@@ -150,14 +153,12 @@
       rail.style.setProperty('--rail-top', mid(0) + 'px');
       rail.style.setProperty('--rail-end', (rail.offsetHeight - mid(lines.length - 1)) + 'px');
     };
+    // the markers, the rail and the counter for line n (-1 = none yet)
     let lit = -1;
-    const update = () => {
-      const edge = innerHeight * .62;
-      let n = -1;
-      lines.forEach((l, i) => { if (l.getBoundingClientRect().top < edge) n = i; });
+    const light = n => {
       if (n === lit) return;
       lit = n;
-      lines.forEach((l, i) => l.classList.toggle('is-on', i <= n));
+      if (!MOTION) lines.forEach((l, i) => l.classList.toggle('is-on', i <= n));
       marks.forEach((m, i) => {
         m.classList.toggle('is-active', i === n);
         m.firstChild.src = i === n ? 'assets/marker-active.svg' : i < n ? 'assets/marker-on.svg' : 'assets/marker-off.svg';
@@ -166,33 +167,94 @@
       count.textContent = pad(Math.max(1, n + 1));
     };
     layout();
-    document.fonts && document.fonts.ready.then(() => { layout(); lit = -2; update(); });
     addEventListener('resize', layout);
-    return update;
+
+    if (!MOTION) {
+      const update = () => {
+        const edge = innerHeight * .62;
+        let n = -1;
+        lines.forEach((l, i) => { if (l.getBoundingClientRect().top < edge) n = i; });
+        light(n);
+      };
+      document.fonts && document.fonts.ready.then(() => { layout(); lit = -2; update(); });
+      return update;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+    const sec = $('.m-man'), body = $('.m-hero__body'), veil = $('[data-hero-veil]');
+
+    // 1 · the rise
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 15%', scrub: .6 } })
+      .fromTo(body, { scale: 1, y: 0 }, { scale: .94, y: -50, ease: 'none' }, 0)
+      .fromTo(veil, { opacity: 0 }, { opacity: .55, ease: 'none' }, 0)
+      .fromTo([count, rail, ...lines], { y: 120, opacity: 0 }, { y: 0, opacity: 1, ease: 'power2.out', stagger: .04 }, .15);
+
+    // 2 · the reading (the same timing as the desktop's)
+    const WORD_DUR = 1, WORD_GAP = .2;
+    const reading = gsap.timeline({ defaults: { ease: 'none' },
+      scrollTrigger: { trigger: $('[data-man-lines]'), start: 'top 72%', end: 'bottom 50%', scrub: .8 } })
+      .fromTo(words, { color: '#D5D4D4' }, { color: '#181716', duration: WORD_DUR, ease: 'sine.inOut', stagger: WORD_GAP }, 0);
+    reading.eventCallback('onUpdate', () => {
+      const head = (reading.time() - WORD_DUR / 2) / WORD_GAP;
+      light(head < 0 ? -1 : +words[Math.min(words.length - 1, Math.floor(head))].dataset.line);
+    });
+    gsap.fromTo($$('.m-man__close > *'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: 'power2.out', stagger: .15,
+      scrollTrigger: { trigger: $('.m-man__close'), start: 'top 90%', end: 'top 62%', scrub: .6 } });
+
+    document.fonts && document.fonts.ready.then(() => { layout(); ScrollTrigger.refresh(); });
+    return () => {};                                             // the scroll is ScrollTrigger's now
   })();
 
   /* ---------------- M03 · classes ---------------- */
   {
+    // the 800w copies (-md): the big card is ≤ 400 css px wide even on a tablet
     const CLASSES = [
-      { name: 'Barre',     img: 'assets/classes/card-barre.webp?v=2',     line: 'Ballet feels, gentle on the body, and super strong.' },
-      { name: 'Pilates',   img: 'assets/classes/card-pilates.webp?v=2',   line: 'Focus on control, core, and breath—whether on the mat or reformer.' },
-      { name: 'Yoga',      img: 'assets/classes/card-yoga.webp?v=2',      line: 'From laid-back Hatha to a chill evening flow into yin.' },
+      { name: 'Barre',     img: 'assets/classes/card-barre-md.webp?v=3',   line: 'Ballet feels, gentle on the body, and super strong.' },
+      { name: 'Pilates',   img: 'assets/classes/card-pilates-md.webp?v=3', line: 'Focus on control, core, and breath—whether on the mat or reformer.' },
+      { name: 'Yoga',      img: 'assets/classes/card-yoga-md.webp?v=3',    line: 'From laid-back Hatha to a chill evening flow into yin.' },
       { name: 'Movements', img: 'assets/classes/card-movements.webp',     line: 'Toning, belly dance, and ballet—movement that brings pure joy.' },
     ];
     const N = CLASSES.length;
-    const main = $('[data-cls-main]'), next = $('[data-cls-thumb]'), next2 = $('[data-cls-thumb2]'), name = $('[data-cls-name]'), line = $('[data-cls-line]');
+    const frames = [$('.m-cls__main'), $('.m-cls__next'), $('.m-cls__next--2')];   // big photo, the one peeking, (tablet) the one after
+    const name = $('[data-cls-name]'), line = $('[data-cls-line]');
     const bar = $('[data-cls-bar]'), tabs = $$('[data-cls-go]');
-    CLASSES.forEach(c => { const i = new Image(); i.src = c.img; });   // warm the cache: swaps don't flash
+    CLASSES.forEach(c => { const i = new Image(); i.src = c.img; });   // warm the cache
+    const ANIM = !REDUCED && typeof gsap !== 'undefined';
+    /* A new photo never replaces the old one in place (that left a blank, wine-coloured frame while it faded and while
+       the new file was decoded — the "flip"). Each frame stacks its photos instead: the new one is decoded first, then
+       laid on top and wiped in from the side it comes from (clip-path) while it settles from a slight zoom, as the
+       desktop cards do; the old one drifts back underneath and is removed once covered. A newer swap started before an
+       older one is ready simply wins. */
+    const put = (box, src, dir, delay) => {
+      if (!box) return;
+      const token = (box._swap = (box._swap || 0) + 1);
+      const img = new Image();
+      img.alt = ''; img.draggable = false; img.decoding = 'async'; img.src = src;
+      if (!ANIM) { box.replaceChildren(img); return; }
+      (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => {
+        if (token !== box._swap) return;                               // a later swap took over
+        const old = [...box.querySelectorAll('img')];
+        gsap.killTweensOf(old);
+        box.append(img);
+        gsap.timeline({ delay, onComplete: () => old.forEach(o => o.remove()) })
+          .fromTo(img, { clipPath: dir > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', scale: 1.12, xPercent: 8 * dir },
+            { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, xPercent: 0, duration: .95, ease: 'power3.inOut' }, 0)
+          .to(old, { xPercent: -12 * dir, opacity: .45, duration: .95, ease: 'power3.inOut' }, 0);
+      });
+    };
     let i = 0;
     function show(n, dir = 1) {
       i = (n + N) % N;
-      const c = CLASSES[i], nx = CLASSES[(i + 1) % N], nx2 = CLASSES[(i + 2) % N];
-      const swap = () => { main.src = c.img; next.src = nx.img; next2.src = nx2.img; name.textContent = c.name; line.textContent = c.line; };
-      if (REDUCED || typeof gsap === 'undefined') swap();
-      else gsap.timeline()
-        .to([main, name, line], { autoAlpha: 0, x: -14 * dir, duration: .22, ease: 'power2.in' })
-        .add(swap)
-        .fromTo([main, name, line], { autoAlpha: 0, x: 14 * dir }, { autoAlpha: 1, x: 0, duration: .5, ease: 'power3.out', stagger: .04 });
+      const c = CLASSES[i];
+      frames.forEach((f, k) => put(f, CLASSES[(i + k) % N].img, dir, k * .07));
+      if (!ANIM) { name.textContent = c.name; line.textContent = c.line; }
+      else {
+        gsap.killTweensOf([name, line]);
+        gsap.timeline()
+          .to([name, line], { autoAlpha: 0, y: -8, duration: .2, ease: 'power2.in' })
+          .add(() => { name.textContent = c.name; line.textContent = c.line; })
+          .fromTo([name, line], { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .55, ease: 'power3.out', stagger: .05 });
+      }
       tabs.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
       bar.style.transform = `translateX(${i * 100}%)`;            // the lit segment is a quarter of the bar
     }
@@ -228,12 +290,14 @@
       ['Uul', 'Raks Sharki'],
       ['Karina', 'Mat Pilates · Reformer Pilates'],
     ];
-    const photo = n => n === 'Amanda' ? 'assets/teachers/amanda.jpg?v=2' : `assets/teachers/${n.toLowerCase()}.webp?v=5`;   // Amanda's is a JPEG
+    // the card-size copy (560w) on a phone, the full one (990w) only if a tablet's card asks for it
+    const photo = n => { const b = `assets/teachers/${n.toLowerCase()}`;
+      return `src="${b}-sm.webp?v=6" srcset="${b}-sm.webp?v=6 560w, ${b}.webp?v=6 990w" sizes="(min-width: 768px) 320px, 37vw"`; };   // 37vw ≈ ⅔ of the card: capped at ~2× pixels on 3× phones
     const N = T.length, wrap = $('[data-tea-cards]');
     const cards = T.map(([n]) => {
       const c = document.createElement('div');
       c.className = 'm-tea__card';
-      c.innerHTML = `<img src="${photo(n)}" alt="${n}" loading="lazy" draggable="false">`;
+      c.innerHTML = `<img ${photo(n)} alt="${n}" loading="lazy" draggable="false">`;
       wrap.append(c);
       return c;
     });

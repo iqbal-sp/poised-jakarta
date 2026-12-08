@@ -1,7 +1,6 @@
 // Cloudflare deploy config for poisedjakarta.com (Windy's Cloudflare account).
-// Update the live site:
-//   rsync -a --delete --exclude node_modules --exclude .impeccable --exclude scripts --exclude 'package*.json' --exclude .DS_Store prototypes/home-v1/ dist/
-//   npx wrangler deploy
+// Update the live site:  sh deploy.sh
+// (copies prototypes/home-v1 into dist/, adds the cache rules from cloudflare/_headers, then runs `wrangler deploy`)
 {
   "name": "poised-jakarta",
   "account_id": "24ab972fc427a97f581f391293821339",

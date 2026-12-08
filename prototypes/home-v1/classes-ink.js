@@ -12,6 +12,7 @@
   if (!canvas || !stage || typeof gsap === 'undefined') return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (document.documentElement.classList.contains('lite')) return;                 // lite mode (style.css): the hairlines stay, no wet ink
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) return;
 

@@ -85,7 +85,8 @@
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 
-  if (REDUCED) { time = 20; draw(); new ResizeObserver(draw).observe(cv); return; }
+  // reduced motion or lite mode (style.css): one still frame
+  if (REDUCED || document.documentElement.classList.contains('lite')) { time = 20; draw(); new ResizeObserver(draw).observe(cv); return; }
 
   sec.addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect();

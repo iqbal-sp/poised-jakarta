@@ -89,7 +89,7 @@ a.ct__row:hover .ct__arrow > span,a.ct__row:focus-visible .ct__arrow > span{tran
 /* topic: a segmented pill row; an oxblood glaze tile glides to the chosen one (as the Schedule's day picker) */
 .ct__seg{position:relative;display:flex;flex-wrap:wrap;gap:8px}
 .ct__seg-ind{position:absolute;left:0;top:0;height:42px;width:90px;border-radius:999px;pointer-events:none;will-change:transform,width;
-  background:#770E17 url(assets/museum/oxblood-glaze.jpg) 50% 50%/cover;
+  background:#770E17 url(assets/museum/oxblood-glaze.webp) 50% 50%/cover;
   box-shadow:0 8px 14px -6px rgba(59,41,28,.28),inset 0 -3px 6px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.3)}
 .ct__chip{position:relative;display:inline-flex;align-items:center;height:42px;padding:0 18px;border:.5px solid rgba(116,33,40,.32);
   border-radius:999px;font:400 14px/1 var(--sans);color:#5C4A42;white-space:nowrap;cursor:pointer;
@@ -111,7 +111,7 @@ a.ct__row:hover .ct__arrow > span,a.ct__row:focus-visible .ct__arrow > span{tran
 
 /* ---------- phones & tablets: this page is desktop-only for now ---------- */
 .notice__link{display:inline-flex;margin-top:24px;padding:12px 22px;border-radius:999px;color:#fff;font:500 15px/1 var(--sans);
-  background:#770E17 url(assets/museum/oxblood-glaze.jpg) 50% 50%/cover}
+  background:#770E17 url(assets/museum/oxblood-glaze.webp) 50% 50%/cover}
 
 @media (prefers-reduced-motion:reduce){
   .ct__main,.ct__arrow > span,.ct__row::before,.ct__fline,.ct__chip,.ct__logo{transition:none}

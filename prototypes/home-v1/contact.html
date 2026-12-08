@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* lite mode (style.css): weaker devices — ≤ 4 CPU cores, ≤ 4 GB memory or Save-Data on — skip the costliest GPU effects */
+(() => { const n = navigator, c = n.connection; if ((n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || (c && c.saveData) || /[?&]lite=1/.test(location.search)) document.documentElement.classList.add('lite'); })();</script>
 <title>Contact — Poised Jakarta</title>
 <meta name="description" content="Get in touch with Poised Jakarta: WhatsApp, Instagram and how to find the studio at Treasury Tower, District 8, SCBD.">
 <!--
@@ -22,8 +24,8 @@
 <link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-policy">
-<link rel="stylesheet" href="contact.css?v=1208-ct6">
+<link rel="stylesheet" href="style.css?v=1208-perf2">
+<link rel="stylesheet" href="contact.css?v=1208-perf">
 </head>
 <body>
 
@@ -241,7 +243,7 @@
           <div class="vs-card__text"><p class="vs-card__title">MRT Istora Mandiri</p><p class="vs-card__sub">Start here · ≈ 11 min walk</p></div>
         </div>
         <div class="vs-card" style="left:790px;top:120px" data-vs-card="poised">
-          <div class="vs-card__photo"><img src="assets/visit/tower-hover.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__photo"><img src="assets/visit/tower-hover.webp?v=3" alt="" loading="lazy" decoding="async"></div>
           <div class="vs-card__text"><p class="vs-card__title">Poised · Treasury Tower</p><p class="vs-card__sub">Your studio is here</p></div>
         </div>
         <div class="vs-card" style="left:584px;top:600px" data-vs-card="car">
@@ -285,7 +287,7 @@
           <span class="vs__small">Your studio</span>
           <span class="vs__studio-name"><span class="vs__studio-title">Poised Jakarta</span><span class="vs__studio-sub">Barre · Pilates · Yoga · Movements</span></span>
         </span>
-        <span class="vs__studio-photo"><img src="assets/visit/studio-card.jpg" alt="" loading="lazy" decoding="async"></span>
+        <span class="vs__studio-photo"><img src="assets/visit/studio-card.webp" alt="" loading="lazy" decoding="async"></span>
       </button>
     </div>
   </div>

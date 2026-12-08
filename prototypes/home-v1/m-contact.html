@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* lite mode (style.css): weaker devices — ≤ 4 CPU cores, ≤ 4 GB memory or Save-Data on — skip the costliest GPU effects */
+(() => { const n = navigator, c = n.connection; if ((n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || (c && c.saveData) || /[?&]lite=1/.test(location.search)) document.documentElement.classList.add('lite'); })();</script>
 <title>Contact — Poised Jakarta</title>
 <meta name="description" content="Get in touch with Poised Jakarta: WhatsApp, Instagram and how to find the studio at Treasury Tower, District 8, SCBD.">
 <!--
@@ -16,10 +18,10 @@
 </script>
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-policy">
-<link rel="stylesheet" href="m.css?v=46">
-<link rel="stylesheet" href="contact.css?v=1208-ct6">
-<link rel="stylesheet" href="m-contact.css?v=1">
+<link rel="stylesheet" href="style.css?v=1208-perf2">
+<link rel="stylesheet" href="m.css?v=51">
+<link rel="stylesheet" href="contact.css?v=1208-perf">
+<link rel="stylesheet" href="m-contact.css?v=1208-perf">
 </head>
 <body class="m" id="top">
 
@@ -209,7 +211,7 @@
           <div class="vs-card__text"><p class="vs-card__title">MRT Istora Mandiri</p><p class="vs-card__sub">Start here · ≈ 11 min walk</p></div>
         </div>
         <div class="vs-card" style="left:790px;top:120px" data-vs-card="poised">
-          <div class="vs-card__photo"><img src="assets/visit/tower-hover.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__photo"><img src="assets/visit/tower-hover.webp?v=3" alt="" loading="lazy" decoding="async"></div>
           <div class="vs-card__text"><p class="vs-card__title">Poised · Treasury Tower</p><p class="vs-card__sub">Your studio is here</p></div>
         </div>
         <div class="vs-card" style="left:584px;top:600px" data-vs-card="car">
@@ -296,6 +298,7 @@
   </a>
 </div>
 
-<script src="m-contact.js?v=1"></script>
+<script src="m-menu.js?v=1"></script>
+<script src="m-contact.js?v=2"></script>
 </body>
 </html>

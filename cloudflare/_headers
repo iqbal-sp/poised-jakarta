@@ -1,0 +1,16 @@
+# Cache rules for poisedjakarta.com (Cloudflare static assets; copied into dist/ by deploy.sh).
+# Pages (HTML) are not listed: they keep Cloudflare's default "max-age=0, must-revalidate", so a deploy shows at once.
+# Patterns must not overlap: when two rules match, Cloudflare joins their values.
+
+# Scripts and stylesheets: every page links them with ?v=..., and the ?v is bumped whenever a file changes,
+# so a browser may keep them for a year without asking again.
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images and fonts: fresh for 7 days without a request; after that the cached copy is shown at once while the
+# browser checks for a newer one in the background (up to 30 more days). Changing an image in place? Give it a
+# new ?v= (or a new name) wherever it is used, so returning visitors get it straight away.
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

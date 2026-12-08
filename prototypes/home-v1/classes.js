@@ -74,7 +74,10 @@
     const el = document.createElement('div');
     el.className = 'cls__card';
     el.setAttribute('aria-hidden', 'true');          // imagery only — the header / arrows are the accessible controls
-    el.innerHTML = `<div class="cls__media"><img class="cls__img" src="${c.img}" alt="" draggable="false"></div>`;
+    // the big card is ~43vw of photo (cover, height-bound): a 1× screen gets the 800w copy, a 2× one the 1600w file
+    const md = c.img.match(/^(assets\/classes\/card-(?:barre|pilates|yoga))\.webp/);
+    const src = md ? `src="${md[1]}-md.webp?v=3" srcset="${md[1]}-md.webp?v=3 800w, ${c.img} 1600w" sizes="43vw"` : `src="${c.img}"`;
+    el.innerHTML = `<div class="cls__media"><img class="cls__img" ${src} alt="" draggable="false"></div>`;
     cardsEl.appendChild(el);
     return el;
   });

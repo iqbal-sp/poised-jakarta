@@ -37,13 +37,14 @@
     ['Uul', 'Raks Sharki'],
     ['Karina', 'Mat Pilates · Reformer Pilates'],   // added 2026-12-07 (classes from the user)
   ];
-  // real photos from the studio (2026-12-07), 440×584 (2× the active card), cropped to the arch — ungraded (the user
-  // preferred the original colours). Amanda's (2026-12-08) is a JPEG at 2× that size (no WebP encoder here).
+  // real photos from the studio, cropped to the arch, original colours. Two sizes of each: <name>-sm.webp (560w, the
+  // wheel's cards, ≤260 design px) and <name>.webp (990w, the profile popup). The browser picks through srcset.
   // A teacher without a photo falls back to the placeholder.
   const PHOTOS = { Windy: 'windy', Miyane: 'miyane', Natalia: 'natalia', Tari: 'tari', Nu: 'nu',
-    Anne: 'anne', Stephanie: 'stephanie', Nadiah: 'nadiah', Uul: 'uul', Karina: 'karina', Amanda: 'amanda.jpg' };
+    Anne: 'anne', Stephanie: 'stephanie', Nadiah: 'nadiah', Uul: 'uul', Karina: 'karina', Amanda: 'amanda' };
   const PLACEHOLDER = 'assets/teachers/teacher-placeholder-toned.webp';
-  const photoOf = name => !PHOTOS[name] ? PLACEHOLDER : PHOTOS[name].includes('.') ? `assets/teachers/${PHOTOS[name]}?v=2` : `assets/teachers/${PHOTOS[name]}.webp?v=5`;
+  const photoTag = name => !PHOTOS[name] ? `src="${PLACEHOLDER}"`
+    : `src="assets/teachers/${PHOTOS[name]}-sm.webp?v=6" srcset="assets/teachers/${PHOTOS[name]}-sm.webp?v=6 560w, assets/teachers/${PHOTOS[name]}.webp?v=6 990w" sizes="18vw"`;
   const N = TEACHERS.length;
 
   /* ---------------- geometry (design px) ---------------- */
@@ -85,7 +86,7 @@
     el.type = 'button';
     el.className = 'ch5__card';
     el.setAttribute('aria-label', classes ? `${name} — ${classes}` : name);
-    el.innerHTML = `<img src="${photoOf(name)}" alt="" draggable="false" decoding="async"><span class="ch5__veil" aria-hidden="true"></span><span class="ch5__tone" aria-hidden="true"></span>`;
+    el.innerHTML = `<img ${photoTag(name)} alt="" draggable="false" decoding="async"><span class="ch5__veil" aria-hidden="true"></span><span class="ch5__tone" aria-hidden="true"></span>`;
     const tag = document.createElement('span');
     tag.className = 'ch5__tag';
     tag.setAttribute('aria-hidden', 'true');

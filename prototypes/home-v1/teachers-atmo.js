@@ -17,6 +17,7 @@
 (() => {
   const cv = document.querySelector('[data-ch5-atmo]');
   if (!cv || typeof gsap === 'undefined') return;
+  if (document.documentElement.classList.contains('lite')) return;                 // lite mode (style.css): the baked haze image stays
   const sec = cv.closest('section');
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'low-power' });

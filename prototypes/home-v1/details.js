@@ -37,7 +37,17 @@
   const rich = t => esc(t).replace(/&lt;3/g, HEART);
 
   /* ---------------- classes (the document's order) ---------------- */
-  const C = (id, name, img, text, more = {}) => ({ id, name, img: `assets/ch4/${img}`, text, ...more });
+  // each class photo exists twice: <name>.webp (720w, the schedule's class sheet) and <name>-sm.webp (360w, the guide's
+  // square thumbnails)
+  const C = (id, name, img, text, more = {}) => {
+    const b = `assets/ch4/${img.replace(/\.(jpe?g|webp)$/, '')}`;
+    return { id, name, img: `${b}.webp?v=2`, thumb: `${b}-sm.webp?v=2`, text, ...more };
+  };
+  // the class cards (1600w) have an 800w copy (-md): small slots get that, the drawer's large photo picks by width
+  const cardImg = (src, sizes) => {
+    const m = src.match(/^(assets\/classes\/card-(?:barre|pilates|yoga))\.webp/);
+    return m ? `src="${m[1]}-md.webp?v=3" srcset="${m[1]}-md.webp?v=3 800w, ${m[1]}.webp?v=2 1600w" sizes="${sizes}"` : `src="${src}"`;
+  };
   const GRIP = 'Please wear grip socks when you join our Pilates class.';
   const CATS = [
     { id: 'barre', tab: 'Barre', title: 'Poised Barre', img: 'assets/classes/card-barre.webp?v=2', pos: '50% 40%',
@@ -73,7 +83,7 @@
         C('raks-sharki', 'Raks Sharki', 'raks-sharki.webp', ['A structured feminine fitness class provided through traditional Middle Eastern dance movements. It teaches the expressive, torso-driven movements and focuses on isolating muscles in the hips, pelvis, chest, and arms to build core stability, coordination, and rhythm.'], { alt: 'Belly Dance' }),
         C('ballet-fitness', 'Ballet Fitness', 'ballet-fitness.jpg', ['Our adult ballet fitness class is a low-impact exercise session that combines foundational classical ballet movements with strength and flexibility, taught by a professional ballerina who has an extensive ballet repertoire; nevertheless, this class doesn’t require prior dance experience.'], { notes: ['Please wear socks or indoor ballet soft shoes when you join our ballet class.'] }),
       ] },
-    { id: 'express', tab: 'Express', title: 'Express Class', img: 'assets/ch4/poised-the-upper-edit.jpg', pos: '50% 30%',
+    { id: 'express', tab: 'Express', title: 'Express Class', img: 'assets/ch4/poised-the-upper-edit.webp?v=2', pos: '50% 30%',
       text: ['Short on time? Our 45-minute express classes make it easy to fit movement into your day. Join us Monday through Friday for a refreshing lunchtime session designed to help you move, reset, and get back to your day feeling energized.'],
       week: [
         ['Monday', 'Express Barre the Upper Edit', 'Windy', 'poised-the-upper-edit'],
@@ -82,7 +92,7 @@
         ['Thursday', 'Express Barre the Lower Edit', 'Windy', 'poised-the-lower-edit'],
         ['Friday', 'Express Gentle Flow Yoga', 'Nu', 'gentle-flow'],
       ] },
-    { id: 'private', tab: 'Private', title: 'Private Class', img: 'assets/ch4/private-class.jpg', pos: '50% 50%',
+    { id: 'private', tab: 'Private', title: 'Private Class', img: 'assets/ch4/private-class.webp?v=2', pos: '50% 50%',
       text: ['Make any Poised class your own. Book a private session for yourself or a group, and let us know what you need. We can tailor the class around your goals, including gentle, rehabilitative movement after an injury, or create a fun experience for a special gathering—such as a company wellness class, bridal shower, or birthday celebration.'] },
   ];
   const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
@@ -163,8 +173,9 @@
     ['Schedule & studio updates', 'From time to time, adjustments to class schedules, teachers or pricing may be necessary. Poised reserves the right to make these changes to keep the studio operating. We will do our best to communicate any updates in advance.'],
   ];
 
-  // portraits as on the wheel (teachers.js); Amanda's is a JPEG
-  const photoOf = n => n === 'Amanda' ? 'assets/teachers/amanda.jpg?v=2' : `assets/teachers/${n.toLowerCase()}.webp?v=5`;
+  // portraits as on the wheel (teachers.js)
+  const photoOf = n => `assets/teachers/${n.toLowerCase()}.webp?v=6`;          // the profile's portrait (990w)
+  const photoSm = n => `assets/teachers/${n.toLowerCase()}-sm.webp?v=6`;       // the small round faces (560w)
 
   /* ---------------- markup ---------------- */
   const roll = t => `<span class="roll" data-text="${esc(t)}">${esc(t)}</span>`;
@@ -172,7 +183,7 @@
       <span class="cta__sheen" aria-hidden="true"></span><span class="cta__inner"><span class="cta__label">${roll(label)}</span></span></a>`;
   const lineBtn = label => `<a class="pd-btn pd-btn--line" href="#schedule" data-pd-schedule><span class="pd-btn__label">${roll(label)}</span></a>`;
   const person = n => `<button type="button" class="pd-person" data-pd-teacher="${esc(n)}" aria-haspopup="dialog" aria-label="${esc(n)}, teacher profile">
-      <img src="${photoOf(n)}" alt="" loading="lazy" decoding="async" draggable="false"><span>${esc(n)}</span></button>`;
+      <img src="${photoSm(n)}" alt="" loading="lazy" decoding="async" draggable="false"><span>${esc(n)}</span></button>`;
   const closeBtn = '<button type="button" class="pd-close" aria-label="Close" data-pd-close><i></i><i></i></button>';
 
   function classHTML(c) {
@@ -181,7 +192,7 @@
       c.express ? `<button type="button" class="pd-express" data-pd-tab="express">Express · ${esc(c.express)}</button>` : '',
     ].join('');
     return `<article class="pd-class" id="pd-${c.id}" data-pd-in>
-      <figure class="pd-class__photo"><img src="${c.img}" alt="" loading="lazy" decoding="async" draggable="false"></figure>
+      <figure class="pd-class__photo"><img src="${c.thumb}" alt="" loading="lazy" decoding="async" draggable="false"></figure>
       <div class="pd-class__body">
         <h3 class="pd-class__name">${esc(c.name)}${c.alt ? ` <span class="pd-class__alt">(${esc(c.alt)})</span>` : ''}</h3>
         <div class="pd-class__text">${c.text.map(p => `<p>${esc(p)}</p>`).join('')}</div>
@@ -200,7 +211,7 @@
         <h2 class="pd-title" id="pd-class-title" data-pd-in>${esc(cat.title)}</h2>
         ${cat.lead ? `<p class="pd-lead" data-pd-in>${esc(cat.lead)}</p>` : ''}
         ${(cat.text || []).map(p => `<p class="pd-text" data-pd-in>${esc(p)}</p>`).join('')}
-        <figure class="pd-intro__photo" data-pd-in><img src="${cat.img}" alt="" decoding="async" draggable="false" style="object-position:${cat.pos}"></figure>
+        <figure class="pd-intro__photo" data-pd-in><img ${cardImg(cat.img, '(max-width: 1024px) 100vw, 600px')} alt="" decoding="async" draggable="false" style="object-position:${cat.pos}"></figure>
         ${cat.classes ? `<nav class="pd-index" aria-label="Classes in ${esc(cat.title)}" data-pd-in>${cat.classes.map(c =>
           `<button type="button" class="pd-chip" data-pd-jump="${c.id}">${esc(c.name)}</button>`).join('')}</nav>` : ''}
       </div>`;
@@ -219,7 +230,7 @@
         <div class="pd-more" data-pd-in>
           <h3 class="pd-eyebrow">Our classes</h3>
           <div class="pd-tiles">${CATS.filter(c => c.classes).map(c => `<button type="button" class="pd-tile" data-pd-tab="${c.id}">
-            <span class="pd-tile__photo"><img src="${c.img}" alt="" loading="lazy" decoding="async" draggable="false" style="object-position:${c.pos}"></span>
+            <span class="pd-tile__photo"><img ${cardImg(c.img, '(max-width: 1024px) 50vw, 160px')} alt="" loading="lazy" decoding="async" draggable="false" style="object-position:${c.pos}"></span>
             <span class="pd-tile__name">${esc(c.tab)}</span><span class="pd-tile__count">${c.classes.length} classes</span></button>`).join('')}</div>
         </div>`;
     }

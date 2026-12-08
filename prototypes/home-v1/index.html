@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* lite mode (style.css): weaker devices — ≤ 4 CPU cores, ≤ 4 GB memory or Save-Data on — skip the costliest GPU effects */
+(() => { const n = navigator, c = n.connection; if ((n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || (c && c.saveData) || /[?&]lite=1/.test(location.search)) document.documentElement.classList.add('lite'); })();</script>
 <title>Poised — Home</title>
 <script>
   // phones and tablets (< 1025px) get the mobile page (m.html, Figma "MOBILE · 390 — Home", widened for tablets);
@@ -27,7 +29,7 @@
 <link rel="modulepreload" href="vendor/three.core.js">
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-policy">
+<link rel="stylesheet" href="style.css?v=1208-perf2">
 </head>
 <body>
 
@@ -451,7 +453,7 @@
           </ul>
         </div>
       </div>
-      <span class="studio__clip-at" aria-hidden="true"><img loading="lazy" decoding="async" class="studio__clip" src="assets/studio/paperclip.png" alt="" draggable="false" data-st-clip></span>
+      <span class="studio__clip-at" aria-hidden="true"><img loading="lazy" decoding="async" class="studio__clip" src="assets/studio/paperclip.webp" alt="" draggable="false" data-st-clip></span>
     </div></div>
 
     <div class="studio__dots" role="tablist" aria-label="Studio photos" data-st-dots>
@@ -530,7 +532,7 @@
     <div class="pr__deck" role="tabpanel" aria-live="polite" data-pr-deck>
       <article class="pr-card" data-pr-card hidden>
         <div class="pr-card__paper" data-cursor-hover>
-          <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
+          <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.webp" alt="" aria-hidden="true">
           <img loading="lazy" decoding="async" class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <i class="pr-card__sheen" aria-hidden="true"></i>
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind"></span><span class="pr-card__no" data-f="no"></span></div>
@@ -551,7 +553,7 @@
       </article>
       <article class="pr-card" data-pr-card hidden>
         <div class="pr-card__paper" data-cursor-hover>
-          <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
+          <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.webp" alt="" aria-hidden="true">
           <img loading="lazy" decoding="async" class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <i class="pr-card__sheen" aria-hidden="true"></i>
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind"></span><span class="pr-card__no" data-f="no"></span></div>
@@ -572,7 +574,7 @@
       </article>
       <article class="pr-card" data-pr-card hidden>
         <div class="pr-card__paper" data-cursor-hover>
-          <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
+          <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.webp" alt="" aria-hidden="true">
           <img loading="lazy" decoding="async" class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <i class="pr-card__sheen" aria-hidden="true"></i>
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind"></span><span class="pr-card__no" data-f="no"></span></div>
@@ -593,7 +595,7 @@
       </article>
       <article class="pr-card" data-pr-card hidden>
         <div class="pr-card__paper" data-cursor-hover>
-          <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.png" alt="" aria-hidden="true">
+          <img loading="lazy" decoding="async" class="pr-card__shadow" src="assets/pricing/ticket-shadow.webp" alt="" aria-hidden="true">
           <img loading="lazy" decoding="async" class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true">
           <i class="pr-card__sheen" aria-hidden="true"></i>
           <div class="pr-card__top"><span class="pr-card__kind" data-f="kind"></span><span class="pr-card__no" data-f="no"></span></div>
@@ -867,7 +869,7 @@
           <div class="vs-card__text"><p class="vs-card__title">MRT Istora Mandiri</p><p class="vs-card__sub">Start here · ≈ 11 min walk</p></div>
         </div>
         <div class="vs-card" style="left:790px;top:120px" data-vs-card="poised">
-          <div class="vs-card__photo"><img src="assets/visit/tower-hover.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__photo"><img src="assets/visit/tower-hover.webp?v=3" alt="" loading="lazy" decoding="async"></div>
           <div class="vs-card__text"><p class="vs-card__title">Poised · Treasury Tower</p><p class="vs-card__sub">Your studio is here</p></div>
         </div>
         <div class="vs-card" style="left:584px;top:600px" data-vs-card="car">
@@ -911,7 +913,7 @@
           <span class="vs__small">Your studio</span>
           <span class="vs__studio-name"><span class="vs__studio-title">Poised Jakarta</span><span class="vs__studio-sub">Barre · Pilates · Yoga · Movements</span></span>
         </span>
-        <span class="vs__studio-photo"><img src="assets/visit/studio-card.jpg" alt="" loading="lazy" decoding="async"></span>
+        <span class="vs__studio-photo"><img src="assets/visit/studio-card.webp" alt="" loading="lazy" decoding="async"></span>
       </button>
     </div>
   </div>
@@ -1062,12 +1064,12 @@
 <script src="vendor/lenis.min.js?v=1207-opt"></script>
 <script src="cursor.js?v=1207-opt"></script>
 <script src="main.js?v=1207-opt"></script>
-<script src="sand.js?v=1207-opt"></script>
-<script src="classes.js?v=1208-pd"></script>
-<script src="classes-mesh.js?v=1207-opt"></script>
-<script src="classes-ink.js?v=1207-opt"></script>
-<script src="teachers.js?v=1208-bells"></script>
-<script src="teachers-atmo.js?v=1207-opt"></script>
+<script src="sand.js?v=1208-perf"></script>
+<script src="classes.js?v=1208-perf"></script>
+<script src="classes-mesh.js?v=1208-perf"></script>
+<script src="classes-ink.js?v=1208-perf"></script>
+<script src="teachers.js?v=1208-perf"></script>
+<script src="teachers-atmo.js?v=1208-perf"></script>
 <script src="studio.js?v=1208-rooms"></script>
 <script src="schedule.js?v=1208-bells"></script>
 <script src="pricing-data.js?v=1208-credits"></script>
@@ -1076,7 +1078,7 @@
 <script src="you.js?v=1207-opt"></script>
 <script src="visit.js?v=1207-opt"></script>
 <script src="footer.js?v=1207-opt"></script>
-<script src="details.js?v=1208-bells"></script>
+<script src="details.js?v=1208-perf"></script>
 <script>
   // previous hero (Rotunda linen) only when asked for with ?hero=rotunda; otherwise the arc hero
   if (document.documentElement.classList.contains('hero-rotunda')) {

@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* lite mode (style.css): weaker devices — ≤ 4 CPU cores, ≤ 4 GB memory or Save-Data on — skip the costliest GPU effects */
+(() => { const n = navigator, c = n.connection; if ((n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || (c && c.saveData) || /[?&]lite=1/.test(location.search)) document.documentElement.classList.add('lite'); })();</script>
+<script>/* arrivals (m-arrive.js): hide the hero until its intro is set up */ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('m-anim');</script>
 <title>Poised — Home</title>
 <!--
   Poised — Home, MOBILE + TABLET (< 1025px). Figma: section "MOBILE · 390 — Home" (1432:1821), frames M01–M12, 390 wide;
@@ -17,8 +20,8 @@
 </script>
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-policy">
-<link rel="stylesheet" href="m.css?v=46">
+<link rel="stylesheet" href="style.css?v=1208-perf2">
+<link rel="stylesheet" href="m.css?v=51">
 </head>
 <body class="m">
 
@@ -35,13 +38,16 @@
 
 <main>
 
+<!-- hero + manifesto share this wrapper: the hero sticks to the top while the manifesto rises over it (m.css, m.js) -->
+<div class="m-intro">
+
 <!-- ============ M01 · HERO — arc wall ============
      Plaster wall, hairline arcs, POISED / JAKARTA, five round photos on an arc (3 on screen), dots, tagline + CTA.
      Swipe the arc (or tap a dot) to turn it; tap a photo → that class in Classes. -->
 <section class="m-hero" aria-label="Poised">
   <div class="m-hero__wall" aria-hidden="true"></div>
   <div class="m-leaf m-leaf--r" aria-hidden="true"><img src="assets/hero-arc/leaf-right.webp" alt=""></div>
-  <div class="m-leaf m-leaf--l" aria-hidden="true"><img src="assets/hero-arc/leaf-left.webp" alt=""></div>
+  <div class="m-leaf m-leaf--l" aria-hidden="true"><img src="assets/hero-arc/leaf-left-m.webp" srcset="assets/hero-arc/leaf-left-m.webp 900w, assets/hero-arc/leaf-left.webp 1650w" sizes="(min-width: 768px) 115vw, 76vw" alt=""></div>
 
   <div class="m-hero__body">
     <img class="m-hero__arcs" src="assets/hero-arc/arcs-flat.svg" alt="" aria-hidden="true">
@@ -65,12 +71,16 @@
       <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
     </a>
   </div>
+  <div class="m-hero__veil" aria-hidden="true" data-hero-veil></div>
 </section>
 
 <!-- ============ M02 · MANIFESTO ============
-     The lines light up one by one as they cross the middle of the screen; the rail fills to the lit line. -->
+     As on the desktop: it rises over the hero like a warm liquid (a soft top edge, no hard line) while the hero sinks
+     back and softens; its lines float up with it. Then the reading: every word darkens from mist to ink as it passes
+     the reading line, a soft band of contrast travelling through the text, and the rail fills behind it. -->
 <section class="m-man" id="manifesto" aria-label="Manifesto">
-  <img class="m-man__leaf" src="assets/leaf-shadow.webp" alt="" aria-hidden="true">
+  <div class="m-man__lip" aria-hidden="true"></div>
+  <img class="m-man__leaf" src="assets/leaf-shadow-m.webp" srcset="assets/leaf-shadow-m.webp 1080w, assets/leaf-shadow.webp 1800w" sizes="(min-width: 768px) 139vw, 92vw" alt="" aria-hidden="true" loading="lazy" decoding="async">
   <p class="m-man__count" aria-hidden="true"><span data-man-count>01</span> / 05</p>
   <div class="m-man__wrap">
     <div class="m-man__rail" aria-hidden="true"><i class="m-man__fill" data-man-fill></i></div>
@@ -88,6 +98,8 @@
   </div>
 </section>
 
+</div><!-- /.m-intro -->
+
 <!-- ============ M03 · CLASSES ============
      Categories = tabs. Swipe the photo (or the arrows) for the next class; the next one peeks in at the right. -->
 <section class="m-cls" id="classes" data-tone="dark" aria-label="Classes" aria-roledescription="carousel">
@@ -97,9 +109,9 @@
   </p>
   <p class="m-cls__word" aria-hidden="true">Classes</p>
   <div class="m-cls__stage" data-cls-stage>
-    <div class="m-cls__main"><img data-cls-main src="assets/classes/card-barre.webp?v=2" alt="" draggable="false"></div>
-    <div class="m-cls__next" aria-hidden="true"><img data-cls-thumb src="assets/classes/card-pilates.webp?v=2" alt="" draggable="false"></div>
-    <div class="m-cls__next m-cls__next--2" aria-hidden="true"><img data-cls-thumb2 src="assets/classes/card-yoga.webp?v=2" alt="" draggable="false"></div>
+    <div class="m-cls__main"><img data-cls-main src="assets/classes/card-barre-md.webp?v=3" alt="" draggable="false" loading="lazy" decoding="async"></div>
+    <div class="m-cls__next" aria-hidden="true"><img data-cls-thumb src="assets/classes/card-pilates-md.webp?v=3" alt="" draggable="false" loading="lazy" decoding="async"></div>
+    <div class="m-cls__next m-cls__next--2" aria-hidden="true"><img data-cls-thumb2 src="assets/classes/card-yoga-md.webp?v=3" alt="" draggable="false" loading="lazy" decoding="async"></div>
   </div>
   <div class="m-cls__text" aria-live="polite">
     <h2 class="m-cls__name" data-cls-name>Barre</h2>
@@ -166,7 +178,7 @@
       <li><img src="assets/studio/rooms/changing-room.webp" alt="Changing room" loading="lazy" draggable="false"></li>
       <li><img src="assets/studio/rooms/shelf.webp" alt="Little details on the shelf" loading="lazy" draggable="false"></li>
     </ul>
-    <img class="m-st__clip" src="assets/studio/paperclip.png" alt="" aria-hidden="true" loading="lazy">
+    <img class="m-st__clip" src="assets/studio/paperclip.webp" alt="" aria-hidden="true" loading="lazy">
   </div>
   <div class="m-st__dots" role="tablist" aria-label="Studio photos" data-st-dots></div>
 </section>
@@ -399,7 +411,7 @@
           <div class="vs-card__text"><p class="vs-card__title">MRT Istora Mandiri</p><p class="vs-card__sub">Start here · ≈ 11 min walk</p></div>
         </div>
         <div class="vs-card" style="left:790px;top:120px" data-vs-card="poised">
-          <div class="vs-card__photo"><img src="assets/visit/tower-hover.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
+          <div class="vs-card__photo"><img src="assets/visit/tower-hover.webp?v=3" alt="" loading="lazy" decoding="async"></div>
           <div class="vs-card__text"><p class="vs-card__title">Poised · Treasury Tower</p><p class="vs-card__sub">Your studio is here</p></div>
         </div>
         <div class="vs-card" style="left:584px;top:600px" data-vs-card="car">
@@ -519,8 +531,10 @@
 <script src="vendor/gsap.min.js?v=1207-opt"></script>
 <script src="vendor/ScrollTrigger.min.js?v=1207-opt"></script>
 <script src="schedule.js?v=1208-bells"></script>
-<script src="details.js?v=1208-bells"></script>
+<script src="details.js?v=1208-perf"></script>
 <script src="pricing-data.js?v=1208-credits"></script>
-<script src="m.js?v=19"></script>
+<script src="m-menu.js?v=1"></script>
+<script src="m.js?v=24"></script>
+<script src="m-arrive.js?v=2"></script>
 </body>
 </html>
