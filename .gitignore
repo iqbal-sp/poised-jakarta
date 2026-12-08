@@ -10,3 +10,6 @@ node_modules/
 # large working files kept out of the repo
 /*.png
 docs/references/
+
+# deploy output (copy of prototypes/home-v1, deployed with wrangler)
+/dist/
