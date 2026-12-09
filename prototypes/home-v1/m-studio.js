@@ -54,6 +54,10 @@
     k = Math.min(vw / 390, vh / 844);
     kc = Math.min(vw / 390, 1.75);
     root.style.setProperty('--k', k.toFixed(5));
+    /* the hero frame spans the whole screen width (in design px): text on the left gutter, oval on the right edge,
+       gilded frame centred — no empty side bands on tablets */
+    root.style.setProperty('--cw', (vw / k).toFixed(2));
+    root.style.setProperty('--tx', (vw >= 768 ? 40 / k : 24).toFixed(2));
     root.style.setProperty('--kc', kc.toFixed(5));
   };
   fit();
