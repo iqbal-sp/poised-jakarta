@@ -235,6 +235,7 @@ html:has(body.m){scroll-behavior:smooth}
 .m .sched__day-name{font-size:11px;letter-spacing:.14em}
 .m .sched__day--week{margin-left:12px}
 .m .sched__list{margin-top:24px}
+.m .m-sched__all{margin-top:24px;align-self:flex-start}               /* → the full Schedule page (m-schedule.html) */
 /* a session on the phone: only what's needed to choose a class —
      12:10  to 12:55                          4 of 11 spots left
      Express Barre the Upper Edit
@@ -250,7 +251,7 @@ html:has(body.m){scroll-behavior:smooth}
 .m .sched__end{font-size:12px;line-height:1}
 .m .sched__cat,.m .sched__meta,.m .sched__row .sched__meter,.m .sched__detail{display:none}
 .m .sched__class{grid-area:class;margin-top:10px;white-space:normal}
-.m .sched__name{font:400 23px/27px var(--serif)}
+.m .sched__name{font:300 21px/26px var(--sans);font-stretch:90%}   /* as the desktop rows (Schedule page A, 2026-12-09) */
 .m .sched__spots{grid-area:spots;width:auto;justify-self:end}
 .m .sched__spots-text{font-size:12px;line-height:1}
 .m .sched__action{grid-area:action;width:auto;margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -306,7 +307,8 @@ html:has(body.m){scroll-behavior:smooth}
 .m-sd__wait:empty{display:none}
 .m-sd__wait .sched__panel{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:8px;background:#FDEEF2}
 .m-sd__wait .sched__waitlist{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.m-sd__wait .sched__wl-label{width:100%;font-size:11px;letter-spacing:.12em}
+.m-sd__wait .sched__wl-label{width:100%;font-size:13px}
+.m-sd__wait .sched__wl-names{flex-wrap:wrap}
 .m-sd__wait .sched__wl-name{font-size:12px}
 .m-sd__wait .sched__next{flex-direction:column;align-items:flex-start;gap:10px;white-space:normal;font-size:13px;line-height:19px}
 .m-sd__foot{flex:none;padding:14px 24px calc(16px + env(safe-area-inset-bottom));border-top:.5px solid #EFE6E2;background:#FFFDFB}
@@ -570,7 +572,7 @@ html.m-lock,html.m-lock body{overflow:hidden}
   .m .sched__list{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;column-gap:48px;align-items:start}
   .m .sched__list > .sched__empty{grid-column:1 / -1}
   .m .sched__start{font-size:24px}
-  .m .sched__name{font-size:26px;line-height:30px}
+  .m .sched__name{font-size:24px;line-height:30px}
   .m .sched__note{margin-top:28px;font-size:13px}
 
   /* pricing: whole tickets (400×520) */

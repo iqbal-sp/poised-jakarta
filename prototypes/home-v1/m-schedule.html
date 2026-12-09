@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- favicon: the studio logo's four-petal mark (Figma 1355:5732), oxblood on cream -->
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<script>/* lite mode (style.css): weaker devices — ≤ 4 CPU cores, ≤ 4 GB memory or Save-Data on — skip the costliest GPU effects */
+(() => { const n = navigator, c = n.connection; if ((n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || (c && c.saveData) || /[?&]lite=1/.test(location.search)) document.documentElement.classList.add('lite'); })();</script>
+<title>Class schedule — Poised Jakarta</title>
+<meta name="description" content="This week's classes at Poised Jakarta — barre, Pilates, yoga and more at Treasury Tower, District 8, SCBD. Book via WhatsApp.">
+<!--
+  Poised — Schedule, PHONE + TABLET (< 1025px): the desktop Schedule page (schedule.html) for touch screens, with the
+  same header, menu and footer as m.html. schedule.html sends phones + tablets here; this page sends wider screens back.
+  Data + rows: schedule-data.js (shared with the Home). Class guide + booking policies: details.js (as sheets).
+  Layout: m-schedule.css (+ style.css, m.css); filters, sticky bar / day headers, motion: m-schedule.js.
+-->
+<script>
+  // wider than a tablet → the desktop Schedule page
+  if (matchMedia('(min-width: 1025px)').matches) location.replace('schedule.html' + location.search + location.hash);
+</script>
+<link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/acumin-variable-concept-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1210-btn">
+<link rel="stylesheet" href="m.css?v=53">
+<link rel="stylesheet" href="m-schedule.css?v=1210-g">
+</head>
+<body class="m" id="top">
+
+<!-- ============ HEADER: Menu, sticky top-right; light over the dark sections ============ -->
+<header class="m-header" data-m-header>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="m-menu" data-m-menu-open>
+    <span class="menu__label"><span class="roll" data-text="Menu">Menu</span></span>
+    <span class="menu__icon" aria-hidden="true">
+      <img class="menu__dots menu__dots--v" src="assets/menu-dots-v.svg" alt="" width="3.5" height="17">
+      <img class="menu__dots menu__dots--h" src="assets/menu-dots-h.svg" alt="" width="16.6108" height="3.5">
+    </span>
+  </button>
+</header>
+
+<main>
+
+<!-- ============ SCHEDULE (phone + tablet) ============
+     The desktop Schedule page (schedule.html · Figma /schedule hi-fi A 1572:2286) in one column: crumbs, title, intro,
+     the filter bar (stays under the Menu while the list scrolls), then one block per released day
+     whose header stays under the bar while its day passes. Same data and rows as the Home (schedule-data.js).
+     Phones: each session is a compact card-row (time + type, class, spots + Book). Tablets (768px+): desktop-like rows. -->
+<div class="m-sp" id="schedule">
+  <nav class="ct__crumbs m-sp__crumbs" aria-label="Breadcrumb" data-m-in>
+    <a href="m.html">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Schedule</span>
+  </nav>
+  <h1 class="m-sp__title" data-m-in>Class schedule</h1>
+  <p class="m-sp__sub" data-m-in>Choose a class and book with us on WhatsApp. Short on time? Join <span class="nb">a 45-minute</span> Express class at lunchtime, Monday to Friday. All times in WIB.</p>
+
+  <!-- filters: class type + teacher (kept in the URL: ?class=barre&teacher=windy) -->
+  <div class="m-sp__bar" data-sp-bar>
+    <div class="m-sp__cats" role="radiogroup" aria-label="Class type" data-sp-cats></div>
+    <label class="m-sp__teacher">
+      <span class="m-sp__teacher-label">Teacher</span>
+      <span class="m-sp__teacher-value" data-sp-teacher-value>All</span>
+      <svg class="m-sp__chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <select class="m-sp__select" aria-label="Teacher" data-sp-teacher></select>
+    </label>
+  </div>
+
+  <div class="m-sp__days" aria-live="polite" data-sp-days></div>
+
+  <div class="m-sp__foot">
+    <p class="sched__note">Availability is updated by our team. We’ll confirm your spot on WhatsApp.</p>
+    <button type="button" class="m-sp__policy" data-pd-policy aria-haspopup="dialog">Booking policies <span aria-hidden="true">→</span></button>
+  </div>
+</div>
+
+</main>
+
+<!-- ============ M11 · FOOTER ============ -->
+<footer class="m-ft" id="footer" data-tone="dark" aria-label="Footer">
+  <div class="m-ft__slab">
+    <span class="m-ft__glow" aria-hidden="true"></span>
+    <p class="m-ft__label">Poised Jakarta</p>
+    <p class="m-ft__tagline">Movement with <em>intention.</em></p>
+    <div class="m-ft__actions">
+      <a class="cta cta--glaze cta--porcelain m-ft__book" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener">
+        <span class="cta__sheen" aria-hidden="true"></span>
+        <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
+      </a>
+      <a class="m-ft__link" href="https://wa.me/628138854545" target="_blank" rel="noopener">Chat on WhatsApp <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
+    </div>
+    <span class="m-ft__rule" aria-hidden="true"></span>
+    <div class="m-ft__col m-ft__col--visit">
+      <p class="m-ft__label">Visit</p>
+      <address class="m-ft__text">Treasury Tower, District 8 Lot 28<br>Jl. Tulodong Atas 2 No. 28, SCBD<br>Senayan, Jakarta Selatan</address>
+      <a class="m-ft__link m-ft__link--more" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">Open in Maps <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
+    </div>
+    <div class="m-ft__col m-ft__col--hours">
+      <p class="m-ft__label">Hours</p>
+      <p class="m-ft__text">Opening December 2026</p>
+      <p class="m-ft__text m-ft__text--dim">Opening hours — TBD</p>
+    </div>
+    <div class="m-ft__col m-ft__col--connect">
+      <p class="m-ft__label">Connect</p>
+      <a class="m-ft__row" href="https://wa.me/628138854545" target="_blank" rel="noopener"><span class="m-ft__key">WhatsApp</span>+62 813 8854 545</a>
+      <a class="m-ft__row" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span class="m-ft__key">Instagram</span>@poisedjakarta</a>
+    </div>
+    <span class="m-ft__rule" aria-hidden="true"></span>
+    <div class="m-ft__meta">
+      <span>© 2026 Poised Jakarta</span>
+      <a class="m-ft__link m-ft__link--sm" href="#top" data-m-top>Back to top <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--up" aria-hidden="true"></i></span></a>
+    </div>
+    <p class="m-ft__classes">Barre · Pilates · Yoga · Movements</p>
+    <p class="m-ft__mark" aria-hidden="true">POISED</p>
+  </div>
+</footer>
+
+<!-- Back to top, floating: shows while scrolling back up from a screen and a half down; steps aside when the footer's
+     own "Back to top" is on screen or a sheet / the menu is open (m.js, m.css) -->
+<a class="m-totop" href="#top" data-m-top data-m-totop aria-label="Back to top" tabindex="-1"><i class="m-ico m-ico--up" aria-hidden="true"></i></a>
+
+<!-- ============ M12 · MENU (full screen, frosted glass) ============ -->
+<div class="m-menu" id="m-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-m-menu>
+  <button class="menu-close m-menu__close" type="button" data-m-menu-close>
+    <span class="menu-close__label"><span class="roll" data-text="Close">Close</span></span><span class="menu-close__icon"><img src="assets/menu/close.svg" alt=""></span>
+  </button>
+  <nav class="m-menu__body">
+    <p class="m-menu__group">Menu</p>
+    <a class="m-menu__link" href="m.html"><span>01</span>Home</a>
+    <a class="m-menu__link" href="m.html#classes"><span>02</span>Classes</a>
+    <a class="m-menu__link" href="#top" aria-current="page" data-m-menu-close><span>03</span>Schedule</a>
+    <a class="m-menu__link" href="m-studio.html"><span>04</span>Studio</a>
+    <a class="m-menu__link" href="m-contact.html"><span>05</span>Contact</a>
+    <span class="m-menu__rule" aria-hidden="true"></span>
+    <p class="m-menu__group">Social media</p>
+    <a class="m-menu__link" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span>01</span>Instagram</a>
+  </nav>
+  <a class="cta cta--glaze m-menu__cta" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener">
+    <span class="cta__sheen" aria-hidden="true"></span>
+    <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
+  </a>
+</div>
+
+<script src="details.js?v=1208-perf"></script>
+<script src="schedule-data.js?v=1210-g"></script>
+<script src="m-menu.js?v=1"></script>
+<script src="m-schedule.js?v=1210-g"></script>
+</body>
+</html>

@@ -34,10 +34,10 @@
 <link rel="modulepreload" href="vendor/three.module.js">
 <link rel="modulepreload" href="vendor/three.core.js">
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-perf2">
+<link rel="preload" href="assets/fonts/acumin-variable-concept-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1210-btn">
 </head>
-<body>
+<body id="top">
 
 <!-- edge-safe blurs for the Ch3 hover (style.css .ch3__blur): the blur is renormalised at the photo's edges and kept
      fully opaque, so it never fades out along the border (a plain CSS blur would, and the sharp photo would peek through) -->
@@ -484,12 +484,13 @@
     <header class="sched__head">
       <div class="sched__intro">
         <h2 class="sched__title"><span class="sched__line"><span data-sc-line>Make time for yourself</span></span></h2>
-        <p class="sched__sub" data-sc-in>Choose a class and book with us on WhatsApp. Short on time? Join a 45-minute Express class at lunchtime, Monday to Friday.</p>
+        <p class="sched__sub" data-sc-in>Choose a class and book with us on WhatsApp. Short on time? Join <span class="nb">a 45-minute</span> Express class at lunchtime, Monday to Friday.</p>
       </div>
       <div class="sched__week" data-sc-in>
         <p class="sched__week-label" data-sc-week-label>This week</p>
         <p class="sched__week-range" data-sc-range></p>
         <p class="sched__week-note">The week ahead is posted every weekend.</p>
+        <a class="sched__link" href="schedule.html"><span class="sched__link-label"><span class="roll" data-text="View full schedule">View full schedule</span></span><span class="sched__arrow" aria-hidden="true"><span class="arw"></span></span></a>
       </div>
     </header>
 
@@ -978,7 +979,7 @@
             <li><a class="ft__link" href="#classes" data-ft-jump><span class="ft__roll"><span class="roll" data-text="Classes">Classes</span></span></a></li>
             <li><a class="ft__link" href="#teachers" data-ft-jump><span class="ft__roll"><span class="roll" data-text="Teachers">Teachers</span></span></a></li>
             <li><a class="ft__link" href="studio.html"><span class="ft__roll"><span class="roll" data-text="Studio">Studio</span></span></a></li>
-            <li><a class="ft__link" href="#schedule" data-ft-jump><span class="ft__roll"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
+            <li><a class="ft__link" href="schedule.html"><span class="ft__roll"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
             <li><a class="ft__link" href="#pricing" data-ft-jump><span class="ft__roll"><span class="roll" data-text="Pricing">Pricing</span></span></a></li>
             <li><a class="ft__link" href="#faq" data-ft-jump><span class="ft__roll"><span class="roll" data-text="FAQ">FAQ</span></span></a></li>
           </ul>
@@ -1034,10 +1035,11 @@
         <div class="menu-group">
           <p class="menu-group__title" data-menu-item>Menu</p>
           <ul class="menu-nav">
-          <li><a class="menu-link" href="#classes" data-menu-item><span class="menu-link__num">01</span><span class="menu-link__label"><span class="roll" data-text="Classes">Classes</span></span></a></li>
-          <li><a class="menu-link" href="#schedule" data-menu-item><span class="menu-link__num">02</span><span class="menu-link__label"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
-          <li><a class="menu-link" href="studio.html" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Studio">Studio</span></span></a></li>
-          <li><a class="menu-link" href="contact.html" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="Contact">Contact</span></span></a></li>
+          <li><a class="menu-link" href="#top" aria-current="page" data-menu-item><span class="menu-link__num">01</span><span class="menu-link__label"><span class="roll" data-text="Home">Home</span></span></a></li>
+          <li><a class="menu-link" href="#classes" data-menu-item><span class="menu-link__num">02</span><span class="menu-link__label"><span class="roll" data-text="Classes">Classes</span></span></a></li>
+          <li><a class="menu-link" href="schedule.html" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
+          <li><a class="menu-link" href="studio.html" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="Studio">Studio</span></span></a></li>
+          <li><a class="menu-link" href="contact.html" data-menu-item><span class="menu-link__num">05</span><span class="menu-link__label"><span class="roll" data-text="Contact">Contact</span></span></a></li>
           </ul>
         </div>
         <img loading="lazy" decoding="async" class="menu-divider" src="assets/menu/divider.svg" alt="" aria-hidden="true" data-menu-item>
@@ -1077,7 +1079,8 @@
 <script src="teachers.js?v=1208-perf"></script>
 <script src="teachers-atmo.js?v=1208-perf"></script>
 <script src="studio.js?v=1208-rooms"></script>
-<script src="schedule.js?v=1208-bells"></script>
+<script src="schedule-data.js?v=1210-g"></script>
+<script src="schedule.js?v=1209-a"></script>
 <script src="pricing-data.js?v=1208-credits"></script>
 <script src="pricing.js?v=1208-smooth"></script>
 <script src="faq.js?v=1207-opt"></script>

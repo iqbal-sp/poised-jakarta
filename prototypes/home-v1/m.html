@@ -25,11 +25,11 @@
   if (matchMedia('(min-width: 1025px)').matches) location.replace('./' + location.search + location.hash);
 </script>
 <link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1208-perf2">
-<link rel="stylesheet" href="m.css?v=51">
+<link rel="preload" href="assets/fonts/acumin-variable-concept-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1210-btn">
+<link rel="stylesheet" href="m.css?v=53">
 </head>
-<body class="m">
+<body class="m" id="top">
 
 <!-- ============ HEADER: Menu, sticky top-right; light over the dark sections ============ -->
 <header class="m-header" data-m-header>
@@ -195,7 +195,7 @@
     <header class="sched__head">
       <div class="sched__intro">
         <h2 class="sched__title"><span class="sched__line"><span data-sc-line>Make time for yourself</span></span></h2>
-        <p class="sched__sub" data-sc-in>Choose a class and book with us on WhatsApp. Short on time? Join a 45-minute Express class at lunchtime, Monday to Friday.</p>
+        <p class="sched__sub" data-sc-in>Choose a class and book with us on WhatsApp. Short on time? Join <span class="nb">a 45-minute</span> Express class at lunchtime, Monday to Friday.</p>
       </div>
       <div class="sched__week" data-sc-in>
         <p class="sched__week-label" data-sc-week-label>This week</p>
@@ -207,6 +207,7 @@
       <span class="sched__day-ind" data-sc-ind aria-hidden="true"></span>
     </div>
     <div class="sched__list" role="tabpanel" aria-live="polite" data-sc-list></div>
+    <a class="sched__link m-sched__all" href="m-schedule.html" data-sc-in><span class="sched__link-label">View full schedule</span><span class="sched__arrow" aria-hidden="true"><span class="arw"></span></span></a>
     <p class="sched__note" data-sc-in>Availability is updated by our team. We’ll confirm your spot on WhatsApp. <button type="button" class="policy-link" data-pd-policy aria-haspopup="dialog">Booking policies</button></p>
   </div>
 </section>
@@ -520,10 +521,11 @@
   </button>
   <nav class="m-menu__body">
     <p class="m-menu__group">Menu</p>
-    <a class="m-menu__link" href="#classes" data-m-menu-close><span>01</span>Classes</a>
-    <a class="m-menu__link" href="#schedule" data-m-menu-close><span>02</span>Schedule</a>
-    <a class="m-menu__link" href="m-studio.html"><span>03</span>Studio</a>
-    <a class="m-menu__link" href="m-contact.html"><span>04</span>Contact</a>
+    <a class="m-menu__link" href="#top" aria-current="page" data-m-menu-close><span>01</span>Home</a>
+    <a class="m-menu__link" href="#classes" data-m-menu-close><span>02</span>Classes</a>
+    <a class="m-menu__link" href="m-schedule.html"><span>03</span>Schedule</a>
+    <a class="m-menu__link" href="m-studio.html"><span>04</span>Studio</a>
+    <a class="m-menu__link" href="m-contact.html"><span>05</span>Contact</a>
     <span class="m-menu__rule" aria-hidden="true"></span>
     <p class="m-menu__group">Social media</p>
     <a class="m-menu__link" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span>01</span>Instagram</a>
@@ -536,7 +538,8 @@
 
 <script src="vendor/gsap.min.js?v=1207-opt"></script>
 <script src="vendor/ScrollTrigger.min.js?v=1207-opt"></script>
-<script src="schedule.js?v=1208-bells"></script>
+<script src="schedule-data.js?v=1210-g"></script>
+<script src="schedule.js?v=1209-a"></script>
 <script src="details.js?v=1208-perf"></script>
 <script src="pricing-data.js?v=1208-credits"></script>
 <script src="m-menu.js?v=1"></script>

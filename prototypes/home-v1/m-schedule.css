@@ -1,0 +1,156 @@
+/* Poised — Schedule, PHONE + TABLET (m-schedule.html, < 1025px). Loaded after style.css (the schedule rows, the
+   glazed pill, the class guide / policy sheets) and m.css (header, menu, footer and the phone schedule rows of m.html).
+   The desktop page's look (schedule.html · Figma A 1572:2286): white ground, Svetze title / day names / times,
+   Acumin text, oxblood accents, no outer shadows on buttons (inner glaze only). Phones: 24px margins. Tablets: --pad. */
+
+.m-sp{--bar-top:58px;background:#fff;padding:24px 24px 0}
+
+/* ---------- head: crumbs · title · intro (no released-week block here, user 2026-12-10) ---------- */
+.m-sp__crumbs{display:flex;align-items:center;gap:10px;margin-top:56px;font:400 13px/1.2 var(--sans);color:#8B817C}
+.m-sp__crumbs a{color:#8B817C}
+.m-sp__crumbs [aria-current]{color:#1A1A1A}
+.m-sp__title{margin-top:16px;font:400 52px/1.02 var(--serif);color:#1A1A1A}
+.m-sp__sub{margin-top:16px;font:400 16px/1.5 var(--sans);color:#6B6B6B}
+
+/* ---------- filter bar: type chips (scroll sideways) + teacher select; stays under the Menu while the list scrolls ---------- */
+.m-sp__bar{position:sticky;top:var(--bar-top);z-index:6;display:flex;align-items:center;gap:10px;margin:32px -24px 0;padding:14px 24px;
+  background:#fff;border-top:1px solid #EEE6E4;border-bottom:1px solid #EEE6E4}
+/* the white band between the top of the screen and the stuck bar (behind the Menu), only while stuck */
+.m-sp__bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--bar-top);background:#fff;opacity:0;pointer-events:none;
+  transition:opacity .25s ease}
+.m-sp__bar.is-stuck::before{opacity:1}
+.m-sp__cats{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px 0;padding:4px 0;
+  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.m-sp__cats::-webkit-scrollbar{display:none}
+.m-sp__cat{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 15px;border:1px solid #E6DCDA;border-radius:999px;
+  background:#fff;font:400 14px/1 var(--sans);color:#1A1A1A;white-space:nowrap;cursor:pointer;transition:color .3s ease,border-color .3s ease}
+.m-sp__cat:last-child{margin-right:24px}
+.m-sp__cat[aria-checked="true"]{color:#FFF6F0;border-color:transparent;
+  background:#770E17 url(assets/museum/oxblood-glaze.webp) 50% 50%/cover;
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.3)}
+.m-sp__cat:active{transform:scale(.97)}
+.m-sp__cat:focus-visible{outline:1px solid #742128;outline-offset:3px}
+.m-sp__teacher{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 14px;
+  border:1px solid #E6DCDA;border-radius:999px;background:#fff}
+.m-sp__teacher:focus-within{outline:1px solid #742128;outline-offset:3px}
+.m-sp__teacher-label{display:none;font:400 12px/1 var(--sans);text-transform:uppercase;color:#8B817C}
+.m-sp__teacher-value{max-width:88px;overflow:hidden;text-overflow:ellipsis;font:400 14px/1 var(--sans);color:#1A1A1A;white-space:nowrap}
+.m-sp__chev{flex:none;color:#1A1A1A}
+.m-sp__select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none}
+
+/* ---------- the week: one block per released day; the header stays under the bar while its day passes ---------- */
+.m-sp__days{display:flex;flex-direction:column;gap:44px;padding-top:28px}
+.m-sp__day-head{position:sticky;top:calc(var(--bar-top) + var(--bar-h,65px));z-index:4;display:flex;align-items:flex-end;justify-content:space-between;
+  gap:12px;padding:10px 0 12px;background:#fff;border-bottom:1px solid rgba(26,26,26,.85)}
+.m-sp__day-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:400}
+.m-sp__day-name{font:400 24px/1.2 var(--serif);color:#1A1A1A}
+.m-sp__day-date{font:400 13px/normal var(--sans);color:#8B817C}
+.m-sp__day-count{flex:none;font:400 12px/normal var(--sans);color:#8B817C}
+.m-sp__empty{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:32px 0 8px;font:400 16px/1.5 var(--sans);color:#8B817C}
+.m-sp__reset{font:500 14px/1.2 var(--sans);color:#742128;padding-bottom:4px;border-bottom:1px solid currentColor}
+
+/* ---------- a session on the phone: hierarchy (user 2026-12-10) ----------
+     day (Svetze, the section)  >  class name  >  time  >  teacher · duration · type  >  Book
+     17:00   Toning by Poised
+     to 18:00 Nadiah · 60 min · Movements
+             (        Book via WhatsApp        )
+   Times sit in their own left column so they scan down the day; they're Acumin (not Svetze) so they don't compete with
+   the day name. The type is a word in the meta line, not a chip. Spots meter hidden on the phone; tablets show it. */
+.m-sp .sched__row{grid-template-columns:64px 1fr;grid-template-areas:"time class" ". action";column-gap:12px;row-gap:0;
+  align-items:start;padding:18px 0}
+.m-sp .sched__time{grid-area:time;flex-direction:column;align-items:flex-start;gap:4px;padding-top:2px}
+.m-sp .sched__start{font:500 16px/1.2 var(--sans);color:#1A1A1A;font-variant-numeric:tabular-nums}
+.m-sp .sched__end{font-size:12px;line-height:1.2}
+.m-sp .sched__cat{display:none}
+.m-sp .sched__class{margin-top:0;gap:4px}
+.m-sp .sched__name{font:400 19px/24px var(--sans);font-stretch:90%;color:#1A1A1A}
+.m-sp .sched__meta{display:block;font-size:13px;line-height:18px}
+/* the whole session (time, type, class, spots) is one tap target that opens the class guide (user 2026-12-10): the class
+   name's button stretches over the row; the Book / waitlist button sits above it and keeps its own tap */
+.m-sp .sched__name-btn{text-align:left;background-image:none;-webkit-tap-highlight-color:transparent}
+.m-sp .sched__name-btn::after{content:"";position:absolute;inset:0 -12px;border-radius:12px;transition:background-color .25s ease}
+.m-sp .sched__name-btn:active::after{background-color:rgba(119,14,23,.045)}
+.m-sp .sched__name-btn:focus-visible{outline:none}
+.m-sp .sched__name-btn:focus-visible::after{outline:1px solid #742128;outline-offset:-1px}
+.m-sp .sched__action{position:relative;z-index:1}
+.m-sp .sched__spots{grid-area:spots;display:none;justify-self:start;flex-direction:column;align-items:flex-start;gap:7px;margin-top:16px}
+.m-sp .sched__row .sched__meter{display:flex;gap:4px}
+.m-sp .sched__meter i{width:7px;height:7px}
+.m-sp .sched__spots-text{font-size:12px}
+.m-sp .sched__action{grid-area:action;display:flex;margin-top:14px}
+.m-sp .sched__action > *{width:100%;justify-content:center}
+.m-sp .cta.cta--glaze.sched__book{width:100%;height:42px;padding:0 16px;font-size:14px}
+.m-sp .sched__btn{height:42px;padding:0 16px;font-size:14px}
+/* a full session: its waitlist + the next session with room, under the row */
+.m-sp .sched__session.is-full{padding-bottom:20px}
+.m-sp .sched__detail{display:block;padding:0 0 0 76px}           /* under the class column */
+.m-sp .sched__panel{gap:12px;padding:14px;border-radius:8px}
+.m-sp .sched__waitlist{flex-wrap:wrap;gap:8px}
+.m-sp .sched__wl-label{width:100%;font-size:13px}
+.m-sp .sched__wl-names{flex-wrap:wrap}
+.m-sp .sched__wl-name{font-size:13px}
+.m-sp .sched__next{flex-direction:column;align-items:flex-start;gap:10px;white-space:normal;font-size:13px;line-height:19px}
+
+/* ---------- foot: availability note + booking policies ---------- */
+.m-sp__foot{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:36px 0 72px}
+.m-sp .sched__note{font-size:13px;line-height:1.5}
+.m-sp__policy{display:inline-flex;gap:8px;padding:0 0 4px;border:0;border-bottom:1px solid currentColor;background:none;
+  font:500 14px/1.2 var(--sans);color:#742128;cursor:pointer}
+
+/* buttons on this page: no outer shadow, the inner glaze stays (as schedule.html) */
+.m-sp .cta.cta--glaze.sched__book,.m-sp .cta.cta--glaze.sched__book:active{box-shadow:inset 0 -3px 6px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.32)}
+.cta.cta--glaze.m-menu__cta{box-shadow:inset 0 -4px 8px rgba(0,0,0,.32),inset 0 3px 4px rgba(255,255,255,.38)}
+
+/* arrival: parts and rows rise softly as they come into view (m-schedule.js adds .is-in) */
+.js-in [data-m-in],.js-in .m-sp__day-title,.js-in .m-sp__day-count,.js-in .sched__session{opacity:0;transform:translateY(14px);
+  transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.js-in .is-in{opacity:1!important;transform:none!important}
+.js-in .sched__meter i.is-taken{transform:scale(0);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.js-in .is-in .sched__meter i.is-taken{transform:scale(1)}
+.m-sp__days.is-out > *{opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease}
+
+/* ---------- tablets (768–1024px): desktop-like rows ---------- */
+@media (min-width:768px){
+  .m-sp{--bar-top:72px;padding:36px var(--pad) 0}
+  .m-sp__crumbs{margin-top:72px;font-size:14px}
+  .m-sp__title{margin-top:20px;font-size:88px}
+  .m-sp__sub{max-width:620px;font-size:18px;line-height:27px}
+  .m-sp__bar{margin:44px calc(-1 * var(--pad)) 0;padding:16px var(--pad)}
+  .m-sp__cats{-webkit-mask:none;mask:none}
+  .m-sp__cat{height:39px;padding:0 18px}
+  .m-sp__cat:last-child{margin-right:0}
+  .m-sp__teacher{height:39px;gap:10px;padding:0 14px 0 18px}
+  .m-sp__teacher-label{display:none}                /* the row of chips + the select fits one line without it */
+  .m-sp__teacher-value{max-width:none}
+  .m-sp__days{gap:56px;padding-top:36px}
+  .m-sp__day-head{padding:12px 0 16px}
+  .m-sp__day-name{font-size:32px}
+  .m-sp__day-date{font-size:16px}
+  .m-sp__day-count{font-size:14px}
+  /* time | class (+ type under it) | spots | action */
+  .m-sp .sched__row{grid-template-columns:110px 1fr 150px 180px;grid-template-areas:"time class spots action";
+    column-gap:16px;row-gap:10px;align-items:center;padding:24px 0}
+  .m-sp .sched__time{flex-direction:column;align-items:flex-start;gap:4px;align-self:start}
+  .m-sp .sched__start{font:400 28px/1 var(--serif)}
+  .m-sp .sched__end{font-size:15px}
+  .m-sp .sched__class{margin-top:0}
+  .m-sp .sched__name{font:300 22px/27px var(--sans);font-stretch:90%}
+  .m-sp .sched__meta{font-size:14px}
+  .m-sp .sched__spots{display:flex;margin-top:0;align-self:center}
+  .m-sp .sched__meter i{width:8px;height:8px}
+  .m-sp .sched__spots-text{font-size:13px}
+  .m-sp .sched__action{margin-top:0;align-self:center}
+  .m-sp .sched__action > *{width:100%}                /* Book and Join waitlist the same width (the 180px column) */
+  .m-sp .cta.cta--glaze.sched__book{width:100%;height:42px;padding:0 20px;font-size:14px}
+  .m-sp .sched__btn{height:42px;padding:0 20px;font-size:14px}
+  .m-sp .sched__detail{padding-left:126px}
+  .m-sp .sched__panel{padding:20px 24px}
+  .m-sp .sched__wl-label{width:auto;font-size:14px}
+  .m-sp .sched__next{flex-direction:row;align-items:center;justify-content:space-between;font-size:14px}
+  .m-sp__foot{padding:48px 0 100px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .js-in [data-m-in],.js-in .m-sp__day-title,.js-in .m-sp__day-count,.js-in .sched__session,.js-in .sched__meter i.is-taken{opacity:1;transform:none;transition:none}
+  .m-sp__bar::before,.m-sp__cat{transition:none}
+}

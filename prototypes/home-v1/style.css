@@ -3,8 +3,8 @@
    Acumin Variable Concept (Adobe), from the files in ~/Library/Fonts, subset to Latin + punctuation, woff2.
    Acumin is cut to the axes the site uses: weight 300–700, width 100–115% (slant pinned to 0). */
 @font-face{font-family:"Svetze";src:url(assets/fonts/svetze.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Acumin Variable Concept";src:url(assets/fonts/acumin-variable-concept.woff2) format("woff2");
-  font-weight:300 700;font-stretch:100% 115%;font-style:normal;font-display:swap}
+@font-face{font-family:"Acumin Variable Concept";src:url(assets/fonts/acumin-variable-concept-2.woff2) format("woff2");
+  font-weight:300 700;font-stretch:90% 115%;font-style:normal;font-display:swap}
 :root{
   --bg:#FBF5EE;
   --ink:#181716;
@@ -568,6 +568,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .studio__dot.is-on:hover::before{background:#FFF}
 .studio__dot:focus-visible{outline:1px solid #FFE3E5;outline-offset:2px;border-radius:2px}
 
+/* keeps a short phrase on one line ("a 45-minute": the hyphen must not break it) */
+.nb{white-space:nowrap}
+
 /* ---------- CH7 · SCHEDULE (restyled 2026-12-06 to the live style; layout from Figma 1355:1460) ----------
    1440 wide, auto height (schedule.js sets --sc-h from the content), scaled to the viewport width (--s).
    Plain white ground like Studio, no eyebrow, Svetze + Acumin, oxblood accents and the glazed booking pill.
@@ -580,11 +583,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sched__title{font:400 60px/1.15 var(--serif);color:#1A1A1A;white-space:nowrap}
 .sched__line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .sched__line > span{display:inline-block}
-.sched__sub{width:520px;font:400 16px/1.5 var(--sans);color:#6B6B6B}
-/* the released week: date range + when the next one comes out */
+.sched__sub{width:585px;font:400 18px/27px var(--sans);color:#6B6B6B}
+/* the released week: date range + when the next one comes out (+ the link to the full Schedule page)
+   2026-12-09: type follows the Schedule page (Figma /schedule A 1572:2286) — label without tracking, range 36 */
 .sched__week{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
-.sched__week-label{font:400 12px/normal var(--sans);font-stretch:115%;letter-spacing:2.4px;text-transform:uppercase;color:#742128}
-.sched__week-range{font:400 32px/1.1 var(--serif);color:#1A1A1A;white-space:nowrap}
+.sched__week-label{font:400 12px/normal var(--sans);text-transform:uppercase;color:#742128}
+.sched__week-range{font:400 36px/1.1 var(--serif);color:#1A1A1A;white-space:nowrap}
+.sched__week .sched__link{margin-top:10px}
 .sched__week-note{font:400 14px/1.5 var(--sans);color:#8B817C;white-space:nowrap}
 
 /* text link (Book <day> via WhatsApp): underline wipes out to the right and back in from the left, the label rolls,
@@ -622,7 +627,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sched__day--week{margin-left:20px}
 .sched__days[hidden]{display:none}
 
-/* session list */
+/* session list — row type as the Schedule page (Figma /schedule A, 2026-12-09): Svetze times, class names in Acumin
+   SemiCondensed Light (wdth 90), sentence-case chip, 11-dot meter 9px / 5px */
 .sched__list{position:relative;width:100%;border-top:.5px solid #E6DCDA;overflow:hidden}
 .sched__session{position:relative;width:100%;border-bottom:.5px solid #EEE6E4}
 .sched__session.is-full{padding-bottom:24px}
@@ -630,27 +636,35 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sched__session:hover::before{opacity:1}
 .sched__row{position:relative;display:flex;align-items:center;padding:28px 0}
 .sched__time{width:150px;flex:none;display:flex;flex-direction:column;gap:4px}
-.sched__start{font:400 30px/1 var(--serif);color:#1A1A1A;font-variant-numeric:tabular-nums}
-.sched__end{font:400 13px/normal var(--sans);color:#8B817C;font-variant-numeric:tabular-nums}
+.sched__start{font:400 32px/1 var(--serif);color:#1A1A1A;font-variant-numeric:tabular-nums}
+.sched__end{font:400 18px/normal var(--sans);color:#8B817C;font-variant-numeric:tabular-nums}
 .sched__class{flex:1 1 0;min-width:1px;display:flex;flex-direction:column;gap:6px;white-space:nowrap}
-.sched__name{font:400 26px/1.15 var(--serif);color:#1A1A1A;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.sched__name{font:300 24px/1.2 var(--sans);font-stretch:90%;color:#1A1A1A;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+/* Schedule page: the class name opens the class guide (details.js) */
+.sched__name-btn{font:inherit;color:inherit;text-align:left;cursor:pointer;background-image:linear-gradient(currentColor,currentColor);
+  background-size:0 1px;background-position:0 100%;background-repeat:no-repeat;transition:background-size .5s cubic-bezier(.65,0,.15,1)}
+.sched__name-btn:hover,.sched__name-btn:focus-visible{background-size:100% 1px}
+.sched__name-btn:focus-visible{outline:1px solid #742128;outline-offset:4px}
 .sched__session:hover .sched__name{transform:translateX(4px)}
 .sched__meta{font:400 14px/normal var(--sans);color:#8B817C}
-.sched__cat{width:160px;flex:none;display:flex}
+.sched__cat{width:150px;flex:none;display:flex}
 .sched__chip{display:inline-flex;align-items:center;padding:6px 12px;border:.5px solid rgba(116,33,40,.35);border-radius:999px;
-  font:400 13px/1 var(--sans);color:#742128;white-space:nowrap}   /* sentence case, no tracking (user 2026-12-08: every badge / pill) */
-/* 11 dots (capacity 11): 8px dots, 4px apart, so meter + "10 of 11 spots left" fit the 290px column */
-.sched__spots{width:290px;flex:none;display:flex;align-items:center;gap:10px}
-.sched__meter{display:flex;gap:4px}
-.sched__meter i{width:8px;height:8px;border-radius:50%;border:1px solid #DCCDCA;transform-origin:50% 50%}
+  font:400 12px/1 var(--sans);color:#742128;white-space:nowrap}   /* sentence case, no tracking (user 2026-12-08: every badge / pill) */
+/* 11 dots (capacity 11): 9px dots, 5px apart (149px), so meter + "10 of 11 spots left" fit the 300px column */
+.sched__spots{width:300px;flex:none;display:flex;align-items:center;gap:10px}
+.sched__meter{display:flex;gap:5px}
+.sched__meter i{width:9px;height:9px;border-radius:50%;border:.75px solid rgba(116,33,40,.35);transform-origin:50% 50%}
 .sched__meter i.is-taken{border:0;background:#770E17}
 .sched__spots-text{font:400 14px/normal var(--sans);color:#6B6B6B;white-space:nowrap}
 .sched__spots-text.is-low{color:#770E17}
-.sched__action{width:200px;flex:none;display:flex;justify-content:flex-end}
+.sched__action{width:190px;flex:none;display:flex;justify-content:flex-end}
+/* Book and Join waitlist are the same size: both fill the action column (user 2026-12-10) */
+.sched__action .cta.cta--glaze.sched__book,.sched__action .sched__btn{width:100%;height:42px;justify-content:center}
+.sched__action .sched__btn{padding:0 20px}
 
 /* booking: the same oxblood glaze pill as the hero (sheen follows the cursor, schedule.js);
    waitlist: an outline pill like Studio's (border firms up, label rolls, arrow passes through) */
-.cta.cta--glaze.sched__book{width:auto;height:42px;padding:0 22px;font-size:14px}
+.cta.cta--glaze.sched__book{width:auto;height:42px;padding:0 22px;font-size:14px;flex:none;white-space:nowrap}
 .sched__btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border:.5px solid rgba(24,23,22,.4);border-radius:999px;
   color:#181716;font:500 14px/normal var(--sans);white-space:nowrap;transition:border-color .45s ease,background-color .45s ease}
 .sched__btn:hover,.sched__btn:focus-visible{border-color:#181716;background-color:rgba(24,23,22,.03)}
@@ -663,9 +677,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* full session: waitlist + the next session of the same class this week */
 .sched__detail{padding-left:150px}
 .sched__panel{display:flex;flex-direction:column;gap:16px;padding:24px 28px;border-radius:4px;background:#FBF6F4}
-.sched__waitlist{display:flex;align-items:center;gap:12px}
-.sched__wl-label{font:400 12px/normal var(--sans);font-stretch:115%;letter-spacing:1.8px;text-transform:uppercase;color:#742128}
-.sched__wl-name{display:inline-flex;padding:6px 12px;border-radius:999px;background:#fff;font:400 13px/1 var(--sans);color:#1A1A1A}
+.sched__waitlist{display:flex;align-items:center;gap:16px}
+.sched__wl-label{font:400 14px/normal var(--sans);color:#742128}
+.sched__wl-names{display:flex;align-items:center;gap:8px}
+.sched__wl-name{display:inline-flex;padding:6px 12px;border-radius:999px;background:#fff;font:400 14px/1.2 var(--sans);color:#1A1A1A}
 .sched__next{display:flex;align-items:center;justify-content:space-between;gap:24px;font:400 14px/normal var(--sans);color:#6B6B6B;white-space:nowrap}
 .sched__empty{padding:40px 0;font:400 16px/1.5 var(--sans);color:#8B817C}
 .sched__note{font:400 13px/normal var(--sans);color:#8B817C}

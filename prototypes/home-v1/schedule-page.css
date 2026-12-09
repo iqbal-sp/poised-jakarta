@@ -1,0 +1,84 @@
+/* Poised — Schedule page (schedule.html). Loaded after style.css, which supplies the tokens, the header / menu panel,
+   the glazed pill, the schedule rows (.sched__*), the class guide / policy drawers (.pd-*) and the footer.
+   Figma: 02 Schedule — /schedule · hi-fi A "Week agenda" (1572:2286), as the user adjusted it on 2026-12-09:
+   white ground, 60px side margins (1320 content), Svetze title / day names / times, Acumin text, oxblood accents. */
+
+/* ---------- the section: 1440 wide, auto height (schedule-page.js sets --sp-h), scaled to the viewport width (--s) ---------- */
+.sec--sp{height:calc(var(--sp-h,2600px) * var(--s));background:#FFFFFF;z-index:2}
+.canvas--sp{display:flex;flex-direction:column;padding:172px 60px 0;background:#FFFFFF}
+
+/* ---------- head: crumbs · title + intro · the released week ---------- */
+.sp__head{display:flex;flex-direction:column;gap:28px}
+.sp__crumbs{display:flex;align-items:center;gap:10px;font:400 14px/normal var(--sans);color:#8B817C}
+.sp__crumbs [aria-current]{color:#1A1A1A}
+.sp__crumb{display:block;overflow:hidden;line-height:1.2}
+.sp__crumb:hover .roll,.sp__crumb:focus-visible .roll{transform:translateY(-100%)}
+.sp__crumb:focus-visible{outline:1px solid #742128;outline-offset:3px}
+.sp__title-row{display:flex;align-items:flex-end;justify-content:space-between}
+.sp__intro{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.sp__title{font:400 112px/112px var(--serif);color:#1A1A1A;white-space:nowrap}
+.sp__line{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.sp__line > span{display:inline-block;will-change:transform}
+.sp__sub{width:610px;font:400 18px/27px var(--sans);color:#6B6B6B}
+
+/* ---------- filter bar: class type chips (a glaze tile glides to the chosen one) + teacher select ----------
+   While the list scrolls it stays under the Menu (schedule-page.js moves .sp__bar-in down; the white band above it
+   covers the rows passing behind, up to the top of the screen). */
+.sp__bar{position:relative;z-index:6;margin-top:56px}
+.sp__bar-in{position:relative;display:flex;align-items:center;justify-content:space-between;padding:18px 0;
+  border-top:1px solid #EEE6E4;border-bottom:1px solid #EEE6E4;background:#FFFFFF}
+.sp__bar-in::before{content:"";position:absolute;left:-60px;right:-60px;bottom:100%;height:120px;background:#FFFFFF;
+  opacity:0;pointer-events:none;transition:opacity .3s ease}
+.sp__bar.is-stuck .sp__bar-in::before{opacity:1}
+.sp__cats{position:relative;display:flex;align-items:center;gap:10px}
+.sp__cat-ind{position:absolute;left:0;top:0;width:100px;height:39px;border-radius:999px;pointer-events:none;will-change:transform,width;
+  background:#770E17 url(assets/museum/oxblood-glaze.webp) 50% 50%/cover;
+  box-shadow:0 8px 14px -6px rgba(59,41,28,.28),inset 0 -3px 6px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.3)}
+.sp__cat{position:relative;display:inline-flex;align-items:center;height:39px;padding:0 18px;border:1px solid #E6DCDA;border-radius:999px;
+  font:400 14px/1 var(--sans);color:#1A1A1A;white-space:nowrap;cursor:pointer;
+  transition:color .4s ease,border-color .4s ease,transform .45s cubic-bezier(.16,1,.3,1)}
+.sp__cat:hover{border-color:#C9A9A6;transform:translateY(-2px)}
+.sp__cat[aria-checked="true"]{color:#FFF6F0;border-color:transparent;transform:none}
+.sp__cat:focus-visible{outline:1px solid #742128;outline-offset:3px}
+.sp__cat:active{transform:scale(.97)}
+
+.sp__teacher{position:relative;display:inline-flex;align-items:center;gap:10px;height:39px;padding:0 14px 0 18px;border:1px solid #E6DCDA;
+  border-radius:999px;cursor:pointer;transition:border-color .4s ease}
+.sp__teacher:hover{border-color:#C9A9A6}
+.sp__teacher:focus-within{outline:1px solid #742128;outline-offset:3px}
+.sp__teacher-label{font:400 12px/1 var(--sans);text-transform:uppercase;color:#8B817C}
+.sp__teacher-value{font:400 14px/1 var(--sans);color:#1A1A1A;white-space:nowrap}
+.sp__chev{flex:none;color:#1A1A1A;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.sp__teacher:hover .sp__chev{transform:translateY(2px)}
+/* the native select sits invisibly over the pill: it opens the system list and works with the keyboard */
+.sp__select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:400 14px var(--sans);-webkit-appearance:none;appearance:none}
+
+/* ---------- the week: one block per released day ---------- */
+.sp__days{display:flex;flex-direction:column;gap:64px;padding-top:40px}
+.sp__day{position:relative}
+/* the day header stays under the filter bar while its day scrolls (schedule-page.js) */
+.sp__day-head{position:relative;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;padding:12px 0 18px;
+  border-bottom:1px solid rgba(26,26,26,.85);background:#FFFFFF}
+.sp__day-title{display:flex;align-items:baseline;gap:16px;font-weight:400}
+.sp__day-name{font:400 32px/1.25 var(--serif);color:#1A1A1A}
+.sp__day-date{font:400 16px/normal var(--sans);color:#8B817C}
+.sp__day-count{font:400 14px/normal var(--sans);color:#8B817C}
+.sp__list{position:relative}
+.sp__empty{display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:40px 0 8px;font:400 18px/1.5 var(--sans);color:#8B817C}
+.sp__reset{font:500 14px/normal var(--sans);color:#742128}
+
+/* ---------- foot: availability note + booking policies ---------- */
+.sp__foot{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:48px 0 120px}
+button.sched__link{background:none;border:0;cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){
+  .sp__cat,.sp__teacher,.sp__chev,.sp__bar-in::before{transition:none}
+}
+
+/* buttons on this page: no outer (drop) shadow, the inner glaze shading stays (user 2026-12-10) — also on hover / press */
+.cta,.cta:hover,.cta:focus-visible{box-shadow:none}
+.cta.cta--glaze:not(.cta--porcelain),.cta.cta--glaze:not(.cta--porcelain):hover,.cta.cta--glaze:not(.cta--porcelain):focus-visible{
+  box-shadow:inset 0 -4px 8px rgba(0,0,0,.32),inset 0 3px 4px rgba(255,255,255,.38)}
+.cta.cta--glaze:not(.cta--porcelain):active{box-shadow:inset 0 -2px 5px rgba(0,0,0,.28),inset 0 4px 8px rgba(0,0,0,.26),inset 0 1px 2px rgba(255,255,255,.18)}
+.sp__cat-ind{box-shadow:inset 0 -3px 6px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.3)}
+.cta .roll,.cta:hover .roll,.cta:focus-visible .roll{text-shadow:none}
