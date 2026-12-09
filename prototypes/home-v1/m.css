@@ -262,6 +262,36 @@ html:has(body.m){scroll-behavior:smooth}
   border:.5px solid rgba(24,23,22,.4);border-radius:999px;font:400 13px/1 var(--sans);color:#181716;background:none}
 .m-sd-open:active,.m .sched__btn:active{transform:scale(.97)}
 .m .sched__btn .sched__arrow{display:none}                /* Join waitlist: text only on the phone */
+/* phones (< 768px): the session laid out as on the Schedule page (user 2026-12-10) — hierarchy:
+     class name  >  time (own left column, Acumin)  >  teacher · duration · type  >  Book (full width under the class)
+   The whole session is one tap target: the "View detail" button (m.js) is stretched invisibly over the row and opens the
+   drawer; the Book / Join waitlist pill sits above it. Spots are in the drawer; a full session shows its waitlist. */
+@media (max-width:767px){
+  .m .sched__row{grid-template-columns:64px 1fr;grid-template-areas:"time class" ". action";column-gap:12px;align-items:start;padding:18px 0}
+  .m .sched__time{flex-direction:column;align-items:flex-start;gap:4px;padding-top:2px}
+  .m .sched__start{font:500 16px/1.2 var(--sans);color:#1A1A1A;font-variant-numeric:tabular-nums}
+  .m .sched__end{font-size:12px;line-height:1.2}
+  .m .sched__spots{display:none}
+  .m .sched__class{margin-top:0;display:flex;flex-direction:column;gap:4px}
+  .m .sched__name{font:400 19px/24px var(--sans);font-stretch:90%;color:#1A1A1A}
+  .m .sched__meta{display:block;font-size:13px;line-height:18px}
+  .m .sched__action{display:flex;margin-top:14px}
+  .m .sched__action > :not(.m-sd-open){position:relative;z-index:1;width:100%;justify-content:center}
+  .m .cta.cta--glaze.sched__book{height:42px;font-size:14px;box-shadow:inset 0 -3px 6px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.32)}
+  .m .sched__btn{height:42px;font-size:14px}
+  .m .m-sd-open{position:absolute;inset:0 -12px;width:auto;height:auto;padding:0;border:0;border-radius:12px;background:none;
+    font-size:0;color:transparent;-webkit-tap-highlight-color:transparent;transition:background-color .25s ease}
+  .m .m-sd-open:active{transform:none;background-color:rgba(119,14,23,.045)}
+  .m .m-sd-open:focus-visible{outline:1px solid #742128;outline-offset:-1px}
+  .m .sched__session.is-full{padding-bottom:18px}
+  .m .sched__detail{display:block;padding-left:76px}
+  .m .sched__panel{gap:12px;padding:14px;border-radius:8px}
+  .m .sched__waitlist{flex-wrap:wrap;gap:8px}
+  .m .sched__wl-label{width:100%;font-size:13px}
+  .m .sched__wl-names{flex-wrap:wrap}
+  .m .sched__wl-name{font-size:13px}
+  .m .sched__next{flex-direction:column;align-items:flex-start;gap:10px;white-space:normal;font-size:13px;line-height:19px}
+}
 
 /* ---------- class drawer (View detail): a sheet from the bottom with the whole class ---------- */
 .m-sd{position:fixed;inset:0;z-index:70}

@@ -435,7 +435,9 @@
       const act = ses.querySelector('.sched__action');
       if (!act || act.querySelector('.m-sd-open')) return;
       const bk = act.querySelector('.sched__book');
-      if (bk) { label(bk, 'Book now'); bk.setAttribute('aria-label', 'Book now via WhatsApp'); }
+      // phones: the whole session opens the drawer and the pill keeps "Book via WhatsApp" (as the Schedule page);
+      // tablets: "View detail" + "Book now" side by side
+      if (bk && matchMedia('(min-width: 768px)').matches) { label(bk, 'Book now'); bk.setAttribute('aria-label', 'Book now via WhatsApp'); }
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'm-sd-open';
       b.setAttribute('aria-label', `View detail — ${(ses.querySelector('.sched__name') || {}).textContent || 'class'}`);
