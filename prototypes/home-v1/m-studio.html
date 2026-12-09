@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- favicon: the studio logo's four-petal mark (Figma 1355:5732), oxblood on cream -->
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#61070F">
+<script>/* lite mode (style.css): weaker devices — ≤ 4 CPU cores, ≤ 4 GB memory or Save-Data on — skip the costliest GPU effects */
+(() => { const n = navigator, c = n.connection; if ((n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || (c && c.saveData) || /[?&]lite=1/.test(location.search)) document.documentElement.classList.add('lite'); })();</script>
+<title>The Studio — Poised Jakarta</title>
+<meta name="description" content="Inside Poised Jakarta at Treasury Tower, District 8, SCBD: a barre room, a yoga space and a reformer area.">
+<!--
+  Poised — The Studio, PHONE + TABLET (< 1025px). Figma: "MOBILE · 390 — Studio · vertical scroll" (1561:2280).
+  studio.html sends phones + tablets here; this page sends wider screens back. Same header, menu and footer as m.html.
+  The hero is the desktop one in a 390 × 844 frame (fitted to the screen); the gallery rises over it inside a dome and
+  is a normal vertical scroll: the room's name stays in the middle of the screen while its photos pass.
+  Layout: m-studio.css (+ m.css); motion: m-studio.js (GSAP + SplitText for the title's letters).
+-->
+<script>
+  // wider than a tablet → the desktop Contact page
+  if (matchMedia('(min-width: 1025px)').matches) location.replace('studio.html' + location.search + location.hash);
+</script>
+<link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1208-perf2">
+<link rel="stylesheet" href="m.css?v=51">
+<link rel="preload" href="assets/studio-page/wall.jpg" as="image">
+<link rel="preload" href="assets/studio-page/frame-gilded.jpg" as="image">
+<link rel="stylesheet" href="m-studio.css?v=5">
+</head>
+<body class="m" id="top">
+
+<!-- ============ HEADER: Menu, sticky top-right; light over the dark sections ============ -->
+<header class="m-header" data-m-header>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="m-menu" data-m-menu-open>
+    <span class="menu__label"><span class="roll" data-text="Menu">Menu</span></span>
+    <span class="menu__icon" aria-hidden="true">
+      <img class="menu__dots menu__dots--v" src="assets/menu-dots-v.svg" alt="" width="3.5" height="17">
+      <img class="menu__dots menu__dots--h" src="assets/menu-dots-h.svg" alt="" width="16.6108" height="3.5">
+    </span>
+  </button>
+</header>
+
+<main>
+
+<!-- ============ MS01 · HERO — framed wall + picture light (Figma 1561:2281) ============
+     Stays put (sticky) while the gallery rises over it. The 390 × 844 frame is fitted to the screen (--k, m-studio.js);
+     the wallpaper fills the whole screen behind it. Light: CSS only on phones and tablets (no WebGL). -->
+<section class="ms-hero" id="studio-hero" aria-label="The studio" data-ms-hero>
+  <div class="ms-hero__wall" aria-hidden="true" data-ms-wall></div>
+  <div class="ms-hero__canvas" data-ms-canvas>
+    <div class="ms-frame ms-frame--oval" aria-hidden="true" data-ms-frame data-depth="1.4">
+      <div class="ms-frame__in" data-ms-in><img class="ms-frame__img" src="assets/studio-page/frame-oval.jpg" alt="" decoding="async">
+        <span class="ms-ph ms-ph--oval"><img src="assets/studio-page/photo-yoga.jpg" alt="" decoding="async"></span></div>
+    </div>
+    <figure class="ms-frame ms-frame--focus" data-ms-frame data-depth=".6">
+      <div class="ms-frame__in" data-ms-in><img class="ms-frame__img" src="assets/studio-page/frame-gilded.jpg" alt="" decoding="async">
+        <span class="ms-ph ms-ph--focus"><img src="assets/studio-page/photo-walk.jpg" alt="A member walking past the studio's tall doors" decoding="async" data-ms-pic><i class="ms-veil" aria-hidden="true" data-ms-veil></i></span></div>
+    </figure>
+    <span class="ms-cone" aria-hidden="true" data-ms-cone></span>
+  </div>
+  <div class="ms-hero__vignette" aria-hidden="true"></div>
+  <div class="ms-hero__dusk" aria-hidden="true" data-ms-dusk></div>
+  <div class="ms-hero__canvas ms-hero__canvas--text" data-ms-text>
+    <nav class="ms-crumbs" aria-label="Breadcrumb" data-ms-up><a href="m.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Studio</span></nav>
+    <h1 class="ms-title-h"><span class="ms-line"><span>The</span></span><span class="ms-line"><span>Studio</span></span></h1>
+    <p class="ms-sub" data-ms-up>A barre room, a yoga space, and a reformer area — perfect for chilling out and discovering your happy spot on the mat.</p>
+  </div>
+</section>
+
+<!-- ============ MS02–MS07 · INSIDE THE STUDIO — the gallery rises in a dome, then scrolls (Figma 1561:2392, 1563:2286) ============
+     The cap above the gallery is its dome: a half circle as it comes up from the bottom, flattening as it covers the
+     hero (m-studio.js). Inside, a normal vertical scroll: the room's name stays in the middle of the screen (sticky)
+     and swaps letter by letter as the next room's photos reach the centre; the big photo sits behind the name, the
+     small one over it, the sides alternate. Column: 390 design px, up to 1.75× wide on tablets (--kc). -->
+<section class="ms-gal" id="inside" aria-label="Inside the studio" data-ms-gal>
+  <span class="ms-cap" aria-hidden="true" data-ms-cap></span>
+  <div class="ms-gal__sticky" aria-hidden="true">
+    <div class="ms-title" data-ms-title>
+        <span class="ms-title__word" data-ms-tword><span class="ms-title__name" data-ms-tname>Entrance</span></span>
+        <span class="ms-title__word" data-ms-tword><span class="ms-title__name" data-ms-tname>Barre</span></span>
+        <span class="ms-title__word" data-ms-tword><span class="ms-title__name" data-ms-tname>Yoga</span></span>
+        <span class="ms-title__word" data-ms-tword><span class="ms-title__name" data-ms-tname>Reformer</span></span>
+        <span class="ms-title__word" data-ms-tword><span class="ms-title__name" data-ms-tname>Changing</span></span>
+    </div>
+  </div>
+  <div class="ms-gal__col">
+    <p class="ms-eyebrow">Inside the studio</p>
+    <!-- 01 · Entrance — big photo left, behind the title; small photo over it, on the other side -->
+    <div class="ms-room" data-ms-room>
+      <h2 class="ms-room__name">Entrance</h2>
+      <figure class="ms-photo ms-photo--big" style="--x:24;--y:75;--w:300;--h:225" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/01-entrance.jpg" alt="The Poised sign and the front desk" loading="lazy" decoding="async"></span></figure>
+      <figure class="ms-photo ms-photo--small" style="--x:216;--y:364;--w:150;--h:200" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/01-members-sign.jpg" alt="Three members under the Poised sign" loading="lazy" decoding="async"></span></figure>
+    </div>
+    <!-- 02 · Barre — big photo right, behind the title; small photo over it, on the other side -->
+    <div class="ms-room" data-ms-room>
+      <h2 class="ms-room__name">Barre</h2>
+      <figure class="ms-photo ms-photo--big" style="--x:146;--y:7;--w:220;--h:293" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/02-barre-window-pose.jpg" alt="A barre stretch by the window" loading="lazy" decoding="async"></span></figure>
+      <figure class="ms-photo ms-photo--small" style="--x:24;--y:364;--w:210;--h:140" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/02-barre-mat-window.jpg" alt="A lunge on the mat by the window barre" loading="lazy" decoding="async"></span></figure>
+    </div>
+    <!-- 03 · Yoga — big photo left, behind the title; small photo over it, on the other side -->
+    <div class="ms-room" data-ms-room>
+      <h2 class="ms-room__name">Yoga</h2>
+      <figure class="ms-photo ms-photo--big" style="--x:24;--y:75;--w:300;--h:225" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/03-yoga-mirror.jpg" alt="The mirror wall and its warm round lamp" loading="lazy" decoding="async"></span></figure>
+      <figure class="ms-photo ms-photo--small" style="--x:216;--y:364;--w:150;--h:200" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/03-yoga-tree.jpg" alt="Tree pose on a Poised mat" loading="lazy" decoding="async"></span></figure>
+    </div>
+    <!-- 04 · Reformer — big photo right, behind the title; small photo over it, on the other side -->
+    <div class="ms-room" data-ms-room>
+      <h2 class="ms-room__name">Reformer</h2>
+      <figure class="ms-photo ms-photo--big" style="--x:66;--y:75;--w:300;--h:225" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/04-reformer-wide.jpg" alt="Merrithew reformers in the reformer room" loading="lazy" decoding="async"></span></figure>
+      <figure class="ms-photo ms-photo--small" style="--x:24;--y:364;--w:150;--h:200" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/04-reformer-standing.jpg" alt="Standing on the reformer" loading="lazy" decoding="async"></span></figure>
+    </div>
+    <!-- 05 · Changing — big photo left, behind the title; small photo over it, on the other side -->
+    <div class="ms-room" data-ms-room>
+      <h2 class="ms-room__name">Changing</h2>
+      <figure class="ms-photo ms-photo--big" style="--x:24;--y:7;--w:220;--h:293" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/05-lockers.jpg" alt="Lockers and a bench" loading="lazy" decoding="async"></span></figure>
+      <figure class="ms-photo ms-photo--small" style="--x:216;--y:364;--w:150;--h:200" data-ms-photo><span class="ms-photo__in"><img src="assets/studio-page/rooms/05-changing-1.jpg" alt="A changing room" loading="lazy" decoding="async"></span></figure>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ M11 · FOOTER ============ -->
+<footer class="m-ft" id="footer" data-tone="dark" aria-label="Footer">
+  <div class="m-ft__slab">
+    <span class="m-ft__glow" aria-hidden="true"></span>
+    <p class="m-ft__label">Poised Jakarta</p>
+    <p class="m-ft__tagline">Movement with <em>intention.</em></p>
+    <div class="m-ft__actions">
+      <a class="cta cta--glaze cta--porcelain m-ft__book" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener">
+        <span class="cta__sheen" aria-hidden="true"></span>
+        <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
+      </a>
+      <a class="m-ft__link" href="https://wa.me/628138854545" target="_blank" rel="noopener">Chat on WhatsApp <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
+    </div>
+    <span class="m-ft__rule" aria-hidden="true"></span>
+    <div class="m-ft__col m-ft__col--visit">
+      <p class="m-ft__label">Visit</p>
+      <address class="m-ft__text">Treasury Tower, District 8 Lot 28<br>Jl. Tulodong Atas 2 No. 28, SCBD<br>Senayan, Jakarta Selatan</address>
+      <a class="m-ft__link m-ft__link--more" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">Open in Maps <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--ne" aria-hidden="true"></i></span></a>
+    </div>
+    <div class="m-ft__col m-ft__col--hours">
+      <p class="m-ft__label">Hours</p>
+      <p class="m-ft__text">Opening December 2026</p>
+      <p class="m-ft__text m-ft__text--dim">Opening hours — TBD</p>
+    </div>
+    <div class="m-ft__col m-ft__col--connect">
+      <p class="m-ft__label">Connect</p>
+      <a class="m-ft__row" href="https://wa.me/628138854545" target="_blank" rel="noopener"><span class="m-ft__key">WhatsApp</span>+62 813 8854 545</a>
+      <a class="m-ft__row" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span class="m-ft__key">Instagram</span>@poisedjakarta</a>
+    </div>
+    <span class="m-ft__rule" aria-hidden="true"></span>
+    <div class="m-ft__meta">
+      <span>© 2026 Poised Jakarta</span>
+      <a class="m-ft__link m-ft__link--sm" href="#top" data-m-top>Back to top <span class="m-ft__arrow" aria-hidden="true"><i class="m-ico m-ico--up" aria-hidden="true"></i></span></a>
+    </div>
+    <p class="m-ft__classes">Barre · Pilates · Yoga · Movements</p>
+    <p class="m-ft__mark" aria-hidden="true">POISED</p>
+  </div>
+</footer>
+
+<!-- Back to top, floating: shows while scrolling back up from a screen and a half down; steps aside when the footer's
+     own "Back to top" is on screen or a sheet / the menu is open (m.js, m.css) -->
+<a class="m-totop" href="#top" data-m-top data-m-totop aria-label="Back to top" tabindex="-1"><i class="m-ico m-ico--up" aria-hidden="true"></i></a>
+
+<!-- ============ M12 · MENU (full screen, frosted glass) ============ -->
+<div class="m-menu" id="m-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-m-menu>
+  <button class="menu-close m-menu__close" type="button" data-m-menu-close>
+    <span class="menu-close__label"><span class="roll" data-text="Close">Close</span></span><span class="menu-close__icon"><img src="assets/menu/close.svg" alt=""></span>
+  </button>
+  <nav class="m-menu__body">
+    <p class="m-menu__group">Menu</p>
+    <a class="m-menu__link" href="m.html#classes"><span>01</span>Classes</a>
+    <a class="m-menu__link" href="m.html#schedule"><span>02</span>Schedule</a>
+    <a class="m-menu__link" href="#top" aria-current="page" data-m-menu-close><span>03</span>Studio</a>
+    <a class="m-menu__link" href="m-contact.html"><span>04</span>Contact</a>
+    <span class="m-menu__rule" aria-hidden="true"></span>
+    <p class="m-menu__group">Social media</p>
+    <a class="m-menu__link" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span>01</span>Instagram</a>
+  </nav>
+  <a class="cta cta--glaze m-menu__cta" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener">
+    <span class="cta__sheen" aria-hidden="true"></span>
+    <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span></span>
+  </a>
+</div>
+
+<script src="vendor/gsap.min.js?v=1207-opt"></script>
+<script src="vendor/SplitText.min.js?v=1207-opt"></script>
+<script src="m-menu.js?v=1"></script>
+<script src="m-studio.js?v=2"></script>
+</body>
+</html>

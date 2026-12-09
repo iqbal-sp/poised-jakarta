@@ -109,10 +109,8 @@
   const OUT = 110;                                                     // yPercent that clears a letter's mask
   const WAVE = .00034;                                                 // s per design px across the title
   const D_OUT = .5, D_IN = 1.05, GAP = .03;
-  const nos = tWords.map(w => w.querySelector('.sg-title__no'));
   const names = tWords.map(w => w.querySelector('[data-sg-tname]'));
   gsap.set(tWords, { xPercent: -50 });
-  gsap.set(nos, { opacity: 0 });
   let letters = [];                                                    // per name: [{ el, x0, x1 }] (title coords, 0 = centre)
   const splits = [];
   const split = () => {
@@ -149,7 +147,6 @@
     const up = dir >= 0 ? 1 : -1;                                      // 1: out downwards, in from above
     if (REDUCED_SG) {
       letters.forEach((ls, i) => ls.forEach(l => { gsap.killTweensOf(l.el); l.outEnd = 0; gsap.set(l.el, { yPercent: i === to ? 0 : -OUT, rotation: 0 }); }));
-      nos.forEach((n, i) => gsap.set(n, { opacity: i === to ? 1 : 0 }));
       shown = to; return;
     }
     // fast scrolling (changes coming close together): a quicker, flatter wave so the title keeps up with the rooms
@@ -174,7 +171,6 @@
           onComplete: () => { l.outTween = null; gsap.set(l.el, { yPercent: -OUT, rotation: 0 }); } });
         gone.push({ x0: l.x0, x1: l.x1, t: delay + dOut });
       });
-      gsap.to(nos[i], { opacity: 0, duration: .25, ease: 'power1.out', overwrite: true });
     });
     // the new name comes in as one even wave: every letter keeps the same stagger (so no letter shows up alone, e.g. a
     // long name's first letter beside a short old name), and the whole wave starts just late enough that no letter
@@ -194,7 +190,6 @@
       gsap.to(l.el, { yPercent: 0, rotation: 0, duration: dIn, ease: 'expo.out', delay: inView ? 0 : base + shift,
         onComplete: () => gsap.set(l.el, { clearProps: 'transform' }) });   // landed: plain text again, crisp
     });
-    gsap.to(nos[to], { opacity: 1, duration: .6, ease: 'power2.out', delay: fast ? .2 : .45, overwrite: true });
     shown = to;
   };
 

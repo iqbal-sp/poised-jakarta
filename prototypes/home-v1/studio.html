@@ -17,12 +17,12 @@
   Studio page (Figma: Work-area-iqbal · Hero 1519:2333 "Classic wall + framed photos"). Built section by section:
   the hero, the Inside-the-studio gallery (Figma 1522:2448), then the footer (as the Home). Desktop, drawn on the 1440×847 canvas and fitted to the screen like
   the Home hero. Reuses the sticky Menu + menu panel and the footer (footer.js); studio-page.js carries the rest.
-  Phones / tablets (< 1025px): no phone version of this page yet, so they go to the Home's studio section (m.html#studio).
+  Phones / tablets (< 1025px): m-studio.html (the vertical phone + tablet version); it sends wider screens back.
 -->
 <script>
   // phones and tablets (< 1025px): no phone Studio page yet — the Home's studio section on m.html
-  if (matchMedia('(max-width: 1024px)').matches) location.replace('m.html#studio');
-  else matchMedia('(max-width: 1024px)').addEventListener('change', e => { if (e.matches) location.replace('m.html#studio'); });
+  if (matchMedia('(max-width: 1024px)').matches) location.replace('m-studio.html' + location.search + location.hash);
+  else matchMedia('(max-width: 1024px)').addEventListener('change', e => { if (e.matches) location.replace('m-studio.html' + location.search + location.hash); });
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="style.css?v=1208-perf2">
 <link rel="preload" href="assets/studio-page/wall.jpg" as="image">
 <link rel="preload" href="assets/studio-page/frame-gilded.jpg" as="image">
-<link rel="stylesheet" href="studio-page.css?v=1209-dome3">
+<link rel="stylesheet" href="studio-page.css?v=1209-nono">
 </head>
 <body>
 
@@ -166,11 +166,11 @@
       </div>
       <div class="sg-title" aria-hidden="true" data-sg-title>
         <div class="sg-title__mask">
-          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">01</i><span class="sg-title__name" data-sg-tname>Entrance</span></span>
-          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">02</i><span class="sg-title__name" data-sg-tname>Barre</span></span>
-          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">03</i><span class="sg-title__name" data-sg-tname>Yoga</span></span>
-          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">04</i><span class="sg-title__name" data-sg-tname>Reformer</span></span>
-          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">05</i><span class="sg-title__name" data-sg-tname>Changing</span></span>
+          <span class="sg-title__word" data-sg-tword><span class="sg-title__name" data-sg-tname>Entrance</span></span>
+          <span class="sg-title__word" data-sg-tword><span class="sg-title__name" data-sg-tname>Barre</span></span>
+          <span class="sg-title__word" data-sg-tword><span class="sg-title__name" data-sg-tname>Yoga</span></span>
+          <span class="sg-title__word" data-sg-tword><span class="sg-title__name" data-sg-tname>Reformer</span></span>
+          <span class="sg-title__word" data-sg-tword><span class="sg-title__name" data-sg-tname>Changing</span></span>
         </div>
       </div>
       <div class="sg-track sg-track--front" style="width:7620px" data-sg-track>
@@ -331,7 +331,7 @@
 <!-- the picture light in WebGL: lights the wall + frames and flickers slightly (skipped for lite / reduced motion) -->
 <script src="studio-light.js?v=1209-gl5"></script>
 <script src="vendor/SplitText.min.js?v=1207-opt"></script>
-<script src="studio-gallery.js?v=1209-dome3"></script>
+<script src="studio-gallery.js?v=1209-nono"></script>
 <script src="footer.js?v=1207-opt"></script>
 </body>
 </html>

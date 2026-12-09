@@ -116,7 +116,6 @@
 .sg-title__name{display:inline-block;white-space:nowrap}
 .sg-title__name > *{padding:0 .06em;margin:0 -.06em}
 .sg-ch{display:inline-block}   /* no will-change: the letters stay crisp text, not a bitmap */
-.sg-title__no{position:absolute;left:0;top:-24px;font:500 12px/normal var(--sans);font-style:normal;letter-spacing:2.4px;color:#742128}
 
 /* fixed over the wall */
 .sg-ui{position:absolute;inset:0;z-index:4;pointer-events:none}
