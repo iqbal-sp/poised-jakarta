@@ -99,25 +99,26 @@
   const heroFrames = $$('[data-ms-frame]').map(f => ({ el: f, d: parseFloat(f.dataset.depth) || 1 }));
   const heroText = $('[data-ms-text]');
   if (G && !REDUCED) {
-    gsap.set(dusk, { opacity: .9 });
-    gsap.set(cone, { opacity: 0, scaleY: .55, scaleX: .8 });
-    gsap.set(veil, { opacity: .85 });
-    gsap.set(pic, { scale: 1.07 });
-    gsap.set(heroWall, { scale: 1.03 });
+    // a shorter arrival (≈2s instead of ≈5s, user 2026-12-10), as studio-page.js
+    gsap.set(dusk, { opacity: .55 });
+    gsap.set(cone, { opacity: 0, scaleY: .7, scaleX: .88 });
+    gsap.set(veil, { opacity: .6 });
+    gsap.set(pic, { scale: 1.04 });
+    gsap.set(heroWall, { scale: 1.015 });
     gsap.set(accents, { opacity: 0 });
     gsap.set(lines, { yPercent: 108 });
     gsap.set(ups, { y: 14, opacity: 0 });
     const breathe = () => gsap.to(cone, { opacity: .7, duration: 5.5, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-    document.fonts.ready.then(() => {
-      gsap.timeline({ delay: .2, onComplete: breathe })
-        .to(cone, { opacity: .95, scaleY: 1, scaleX: 1, duration: 2.6, ease: 'sine.inOut' }, 0)
-        .to(veil, { opacity: 0, duration: 3, ease: 'sine.inOut' }, .5)
-        .to(pic, { scale: 1, duration: 4.2, ease: 'power2.out' }, .3)
-        .to(dusk, { opacity: 0, duration: 3.2, ease: 'sine.inOut' }, 1.1)
-        .to(heroWall, { scale: 1, duration: 4.4, ease: 'power2.out' }, .4)
-        .to(lines, { yPercent: 0, duration: 1.9, ease: 'expo.out', stagger: .16 }, 1.5)
-        .to(ups, { y: 0, opacity: 1, duration: 1.6, ease: 'power3.out', stagger: .12 }, 1.9)
-        .to(accents, { opacity: 1, duration: 2.6, ease: 'sine.inOut', stagger: .35 }, 2.1);
+    Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 600))]).then(() => {
+      gsap.timeline({ onComplete: breathe })
+        .to(cone, { opacity: .95, scaleY: 1, scaleX: 1, duration: 1.4, ease: 'sine.inOut' }, 0)
+        .to(veil, { opacity: 0, duration: 1.3, ease: 'sine.inOut' }, .1)
+        .to(pic, { scale: 1, duration: 2, ease: 'power2.out' }, 0)
+        .to(dusk, { opacity: 0, duration: 1.3, ease: 'sine.inOut' }, .15)
+        .to(heroWall, { scale: 1, duration: 2.2, ease: 'power2.out' }, 0)
+        .to(lines, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: .1 }, .3)
+        .to(ups, { y: 0, opacity: 1, duration: 1, ease: 'power3.out', stagger: .08 }, .5)
+        .to(accents, { opacity: 1, duration: 1.4, ease: 'sine.inOut', stagger: .2 }, .6);
     });
   }
 
