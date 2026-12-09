@@ -1,0 +1,154 @@
+/* Poised — Studio page (studio.html). Loaded after style.css, which supplies the tokens, the header / menu panel, the
+   glazed pill and the footer.
+   Hero: Figma 1519:2333 "Classic wall + framed photos" — an oxblood (#61070F) wallpaper wall with a diamond trellis and
+   four-pointed stars, one big gilded frame under a brass picture light holding the focus photo, two small dimmed accent
+   frames (oval gilt, walnut) cut by the screen's edges, and a vignette that keeps the light on the focus frame. */
+
+/* ---------- HERO (exactly one screen; fitted like the Home hero: --hs, --hw × --hh from studio-page.js) ---------- */
+.sec--sh{height:100vh;height:100dvh;background:#61070F;z-index:1}
+.canvas--sh{width:var(--hw,1440px);height:var(--hh,847px);transform:scale(var(--hs,1));background:#61070F;overflow:hidden}
+
+/* the wall fills the whole canvas, so wide or tall screens just see more wallpaper */
+.sh-wall{position:absolute;inset:-12px;background:#61070F url(assets/studio-page/wall.jpg) 50% 50%/cover;will-change:transform}
+
+/* a frame = the Figma AI frame image feathered into the wall (the Figma radial mask), with a photo in its opening.
+   .sh-frame takes the scroll drift, .sh-frame__in the arrival + the cursor drift (studio-page.js) */
+.sh-frame{position:absolute;margin:0}
+.sh-frame__in{position:absolute;inset:0;will-change:transform}
+.sh-frame__img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.sh-frame--focus{left:641.6px;top:-23px;width:716.8px;height:1075.2px}
+.sh-frame--focus .sh-frame__in{-webkit-mask:radial-gradient(376.3px 564.5px at 50% 41.6%,#000 72%,transparent 97%);
+  mask:radial-gradient(376.3px 564.5px at 50% 41.6%,#000 72%,transparent 97%)}
+.sh-frame--oval{left:1235px;top:330px;width:326.4px;height:435.2px;opacity:.85}
+.sh-frame--oval .sh-frame__in{-webkit-mask:radial-gradient(163.2px 217.6px at 50% 47.3%,#000 62%,transparent 90%);
+  mask:radial-gradient(163.2px 217.6px at 50% 47.3%,#000 62%,transparent 90%)}
+.sh-frame--walnut{left:350px;top:560px;width:307.2px;height:409.6px;opacity:.85}
+.sh-frame--walnut .sh-frame__in{-webkit-mask:radial-gradient(145.9px 194.6px at 50% 45.9%,#000 62%,transparent 90%);
+  mask:radial-gradient(145.9px 194.6px at 50% 45.9%,#000 62%,transparent 90%)}
+
+/* the photo in the opening: inner shadow + a faint glass sheen on top; the accents are dimmed (oxblood-black 50%) */
+.sh-photo{position:absolute;overflow:hidden;background:#2A0206}
+.sh-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.sh-photo::after{content:"";position:absolute;inset:0;box-shadow:inset 0 3px 8px rgba(0,0,0,.45);
+  background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,0) 50%)}
+.sh-photo--focus{left:184.8px;top:264.6px;width:340.9px;height:497px}
+.sh-photo--walnut{left:87.68px;top:90.88px;width:131.84px;height:199.68px}
+.sh-photo--oval{left:81.26px;top:76.84px;width:165.58px;height:257.38px;border-radius:50%}
+.sh-photo--walnut::before,.sh-photo--oval::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(42,2,6,.5);
+  transition:opacity 1.2s cubic-bezier(.22,1,.36,1)}
+.sh-photo--oval::after{border-radius:50%}
+/* a hovered accent comes a little out of the shade (brightness only, no colour change) */
+.sh-frame.is-near .sh-photo--walnut::before,.sh-frame.is-near .sh-photo--oval::before{opacity:.55}
+.sh-photo--focus img{will-change:transform}
+/* the focus photo surfaces from the dark as the light comes on */
+.sh-veil{position:absolute;inset:0;z-index:1;background:#1A0104;opacity:0;pointer-events:none}
+/* glare on the glass: a soft diagonal band that glides after the cursor (studio-page.js sets --gx, 0 → 1) */
+.sh-glare{position:absolute;top:-20%;bottom:-20%;left:-60%;width:60%;z-index:2;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,244,228,.18) 46%,rgba(255,244,228,.05) 62%,rgba(255,255,255,0) 100%);
+  transform:translateX(calc(var(--gx,.5) * 266%)) skewX(-10deg);transition:opacity .9s ease}
+.sh-frame--focus.is-near .sh-glare{opacity:1}
+
+/* ---- the WebGL light (studio-light.js): when it runs (section.is-gl) the canvas draws the wall + frames lit by the
+   lamp, so their HTML images step aside (they keep their boxes, which the canvas reads) and the CSS pool goes ---- */
+.sh-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.sec--sh.is-gl .canvas--sh{background:transparent}
+.sec--sh.is-gl .sh-wall,.sec--sh.is-gl .sh-frame__img{visibility:hidden}
+.sec--sh.is-gl .sh-cone{display:none}
+/* the lamp's light on the photo's glass (opacity follows the flicker) */
+.sh-lux{position:absolute;inset:0;z-index:2;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(180deg,rgba(255,214,160,.16),rgba(255,214,160,.04) 38%,rgba(255,214,160,0) 62%)}
+
+/* the room before the lights are up (studio-page.js fades it out on arrival) */
+.sh-dusk{position:absolute;inset:0;background:#0C0002;opacity:0;pointer-events:none}
+/* the picture light's pool: pours down from the brass lamp over the gilded frame; breathes slowly once it's on */
+.stage--light{pointer-events:none}
+.sh-cone{position:absolute;left:733px;top:92px;width:520px;height:720px;transform-origin:50% 0;mix-blend-mode:screen;
+  background:radial-gradient(58% 72% at 50% 0%,rgba(255,200,140,.36),rgba(255,176,110,.12) 48%,rgba(255,170,100,0) 76%)}
+
+/* the vignette: dark oxblood towards the edges, centred on the focus frame (Figma: centre 69.4% / 47%, radius 62.5%) */
+.sh-vignette{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(900px 529.4px at calc(50% + 279.4px) calc(50% - 25.4px),rgba(42,2,6,0) 0%,rgba(42,2,6,0) 42%,rgba(42,2,6,.62) 100%)}
+
+/* text (front stage) */
+.sh-crumbs{position:absolute;left:80px;top:100px;display:flex;align-items:center;gap:8px;font:400 14px/normal var(--sans);color:#FFFFFF}
+.sh-crumbs > span[aria-hidden]{font-size:12px}
+.sh-crumb{display:block;overflow:hidden;line-height:1.2;color:#CC969B;text-decoration:none}
+.sh-crumb:hover .roll,.sh-crumb:focus-visible .roll{transform:translateY(-100%)}
+.sh-crumb:focus-visible{outline:1px solid #FFFFFF;outline-offset:3px}
+.sh-title{position:absolute;left:80px;top:145px;margin:0;font:400 200px/.95 var(--serif);color:#FFFFFF;letter-spacing:0;white-space:nowrap}
+/* each line rises out of its own mask; the padding keeps the ascenders / descenders inside it */
+.sh-line{display:block;overflow:hidden;padding:.08em 0 .06em;margin:-.08em 0 -.06em}
+.sh-line > span{display:block}
+.sh-sub{position:absolute;left:80px;top:537px;width:372px;margin:0;font:400 18px/1.5 var(--sans);color:#E1BEC1}
+
+/* ---------- INSIDE THE STUDIO · horizontal exhibition (Figma 1522:2448) ----------
+   Pinned for its length (studio-gallery.js). The stage is 900 design px tall, scaled by --gs = min(vw/1440, vh/900)
+   and centred; its width is the screen in design px (--gw), so the wall runs edge to edge on any screen. The wall is
+   two tracks that slide together (width set inline in studio.html): the photos behind the title, then the fixed
+   title, then the photos over it. */
+.sec--sg{background:#FEF6EB;z-index:2}
+.sg-pin{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#FEF6EB}
+.sg-stage{position:absolute;left:0;top:var(--gt,0px);width:var(--gw,1440px);height:900px;transform:scale(var(--gs,1));transform-origin:0 0}
+.sg-track{position:absolute;left:0;top:0;width:7620px;height:900px;will-change:transform;pointer-events:none}
+.sg-track--back{z-index:1}
+.sg-track--front{z-index:3}
+
+.sg-photo{position:absolute;margin:0;overflow:hidden;background:#EFE4D8;pointer-events:auto}
+.sg-photo__in{position:absolute;inset:0;display:block;will-change:transform}
+.sg-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+.sg-photo:hover img{transform:scale(1.04)}
+
+/* each room's heading, on the wall where its word is drawn: invisible (the title shows the word), read by screen
+   readers, and measured by studio-gallery.js as the room's middle */
+.sg-anchor{position:absolute;top:370px;margin:0;font:400 200px/1.25 var(--serif);white-space:nowrap;letter-spacing:0;opacity:0;pointer-events:none}
+
+/* the title: one fixed name in the middle of the screen (200px Svetze, the box centred on Figma's y 495). The names are
+   stacked in a mask; studio-gallery.js drops the old one out downwards and the new one in from above. */
+.sg-title{position:absolute;left:0;right:0;top:330px;height:290px;z-index:2;pointer-events:none}
+.sg-title__mask{position:absolute;inset:0;overflow:hidden}
+/* GSAP owns the transform (xPercent −50 centres it, yPercent drops it); hidden until the script has placed them */
+.sg-title__word{position:absolute;left:50%;top:40px;height:250px;visibility:hidden;
+  font:400 200px/1.25 var(--serif);color:#1A1A1A;white-space:nowrap;letter-spacing:0}
+.sg-title.is-ready .sg-title__word{visibility:visible}
+/* the letters (GSAP SplitText, studio-gallery.js): each sits in its own mask (the name's direct children). The masks get
+   a little room either side so Svetze's serifs and tails aren't clipped; the negative margins keep the spacing (the
+   script adds its kerning nudge on top of that margin) */
+.sg-title__name{display:inline-block;white-space:nowrap}
+.sg-title__name > *{padding:0 .06em;margin:0 -.06em}
+.sg-ch{display:inline-block}   /* no will-change: the letters stay crisp text, not a bitmap */
+.sg-title__no{position:absolute;left:0;top:-24px;font:500 12px/normal var(--sans);font-style:normal;letter-spacing:2.4px;color:#742128}
+
+/* fixed over the wall */
+.sg-ui{position:absolute;inset:0;z-index:4;pointer-events:none}
+.sg-eyebrow{position:absolute;left:120px;top:96px;margin:0;font:500 12px/normal var(--sans);letter-spacing:2.4px;text-transform:uppercase;color:#742128}
+
+/* the run: the hero and the gallery share one pinned screen (studio-gallery.js slides them sideways); the gallery
+   waits just off the right edge until the scroll brings it in */
+.sh-run{position:relative;z-index:1;height:100vh;height:100dvh;overflow:hidden;background:#61070F}   /* the hero wall's colour, never seen bare */
+.sh-run > .sec{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+.sh-run > .sec--sh{z-index:1}
+.sh-run > .sec--sg{z-index:2;transform:translate3d(100%,0,0);background:transparent}   /* the dome paints the cream */
+/* the hand-over without a hard line: the gallery comes in inside a dome, as Studio rises over Teachers on the Home
+   (style.css .studio__dome), turned on its side. The box's left corners are half its height, so its left edge is a half
+   circle; studio-gallery.js scales it up from its left middle while the inner layer scales down by the same amount, so
+   the content stays put and only the curve grows — arched at first, nearly flat as it covers the screen. Compositor
+   only: no clip-path, no repaint. A soft light rides the edge and fades as it flattens. The hero's wall stays put. */
+.sg-dome{position:absolute;inset:0;overflow:hidden;transform-origin:0 50%;will-change:transform;
+  border-radius:var(--sg-dome,424px) 0 0 var(--sg-dome,424px) / var(--sg-dome,424px) 0 0 var(--sg-dome,424px)}
+.sg-dome-in{position:absolute;inset:0;transform-origin:0 50%;will-change:transform}
+.sg-dome.is-open{overflow:visible;border-radius:0;transform:none!important}
+.sg-dome.is-open > .sg-dome-in{transform:none!important}
+.sg-rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;will-change:opacity;
+  box-shadow:inset 0 0 26px rgba(255,236,232,.75),inset 0 0 3px rgba(255,255,255,.7)}
+.sg-dome.is-open > .sg-rim{display:none}
+/* and the run hands over to the footer */
+.sh-run + .sec--ft{z-index:3}
+.sec--sh + .sec--ft{z-index:2}
+
+/* ---------- phones & tablets: this page is desktop-only for now (they're sent to m.html#studio) ---------- */
+.notice__link{display:inline-flex;margin-top:24px;padding:12px 22px;border-radius:999px;color:#fff;font:500 15px/1 var(--sans);
+  background:#770E17 url(assets/museum/oxblood-glaze.webp) 50% 50%/cover}
+
+@media (prefers-reduced-motion:reduce){
+  .sh-wall,.sh-frame__in{will-change:auto}
+}

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- favicon: the studio logo's four-petal mark (Figma 1355:5732), oxblood on cream -->
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#61070F">
+<script>/* lite mode (style.css): weaker devices — ≤ 4 CPU cores, ≤ 4 GB memory or Save-Data on — skip the costliest GPU effects */
+(() => { const n = navigator, c = n.connection; if ((n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 4 || (c && c.saveData) || /[?&]lite=1/.test(location.search)) document.documentElement.classList.add('lite'); })();</script>
+<title>The Studio — Poised Jakarta</title>
+<meta name="description" content="Inside Poised Jakarta at Treasury Tower, District 8, SCBD: a barre room, a yoga space and a reformer area.">
+<!--
+  Studio page (Figma: Work-area-iqbal · Hero 1519:2333 "Classic wall + framed photos"). Built section by section:
+  the hero, the Inside-the-studio gallery (Figma 1522:2448), then the footer (as the Home). Desktop, drawn on the 1440×847 canvas and fitted to the screen like
+  the Home hero. Reuses the sticky Menu + menu panel and the footer (footer.js); studio-page.js carries the rest.
+  Phones / tablets (< 1025px): no phone version of this page yet, so they go to the Home's studio section (m.html#studio).
+-->
+<script>
+  // phones and tablets (< 1025px): no phone Studio page yet — the Home's studio section on m.html
+  if (matchMedia('(max-width: 1024px)').matches) location.replace('m.html#studio');
+  else matchMedia('(max-width: 1024px)').addEventListener('change', e => { if (e.matches) location.replace('m.html#studio'); });
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="vendor/lenis.css?v=1.3.29">
+<link rel="preload" href="assets/fonts/svetze.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/acumin-variable-concept.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1208-perf2">
+<link rel="preload" href="assets/studio-page/wall.jpg" as="image">
+<link rel="preload" href="assets/studio-page/frame-gilded.jpg" as="image">
+<link rel="stylesheet" href="studio-page.css?v=1209-dome3">
+</head>
+<body>
+
+<!-- ============ PHONES / TABLETS without JavaScript (with it, they go to m-contact.html) ============ -->
+<div class="notice" role="status">
+  <div class="notice__inner">
+    <p class="notice__logo">POISED</p>
+    <img class="notice__star" src="assets/marker-active.svg" alt="">
+    <h1 class="notice__title">This page needs<br>JavaScript.</h1>
+    <p class="notice__body">The phone &amp; tablet version opens on its own. Turn on JavaScript, or chat with us on WhatsApp: +62 813 8854 545.</p>
+    <a class="notice__link" href="https://wa.me/628138854545" target="_blank" rel="noopener">Chat on WhatsApp</a>
+    <p class="notice__meta">Phones &amp; tablets &lt; 1025px · desktop ≥ 1025px · width now <span data-vw>—</span>px</p>
+  </div>
+</div>
+
+
+<!-- ============ HEADER (sticky) ============
+     Fixed to the top-right over every section, text only (Figma 1174:1406). Over the dark sections
+     (data-nav-tone="dark") the text turns light; main.js toggles .is-light. -->
+<header class="header">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-open>
+    <span class="menu__label"><span class="roll" data-text="Menu">Menu</span></span>
+    <!-- Figma 1174:1406: two dot pairs (3.5px dots) crossed in a 20px frame -->
+    <span class="menu__icon" aria-hidden="true">
+      <img class="menu__dots menu__dots--v" src="assets/menu-dots-v.svg" alt="" width="3.5" height="17">
+      <img class="menu__dots menu__dots--h" src="assets/menu-dots-h.svg" alt="" width="16.6108" height="3.5">
+    </span>
+  </button>
+</header>
+
+<!-- ============ HERO · Classic wall + framed photos (Figma 1519:2333) ============
+     One screen, like the Home hero: studio-page.js sets --hs = min(vw/1440, vh/847) and grows the canvas (--hw × --hh)
+     so the oxblood wall fills any screen while the 1440×847 stage stays centred. The wall, the frames and the picture
+     light are Figma AI images (docs/references/hero-classic-wall/); each frame is feathered into the wall with a radial
+     mask (the Figma mask), and the studio's own photos sit in the frames' openings behind a hint of glass.
+     One photo is the focus (gilded frame, lit); the two accents (oval, walnut) are small, dimmed and cut by the edges.
+     Motion (studio-page.js) — soft and gradual, like walking into a gallery before the lights are up:
+     arriving: the room is dark; the brass picture light warms up and pours down onto the gilded frame, then the room
+     comes up around it, the focus photo surfaces from the dark, the title rises line by line, the accents last.
+     The light keeps breathing slowly. Cursor: over the focus photo a glare glides across the glass after the
+     cursor; a hovered accent comes a little out of the shade. Scroll: the frames sink at their own speeds as the
+     hero leaves. -->
+<main id="top">
+<!-- ============ THE RUN: hero → gallery, one horizontal journey ============
+     The hero and the gallery share one pinned screen (studio-gallery.js). Scrolling down from the hero, the gallery's
+     cream wall comes in from the right inside a dome (a half-circle edge that flattens as it covers the screen, as
+     Studio rises over Teachers on the Home) while what hangs on the hero's wall drifts left — the wall itself stays and
+     fills the screen; the same scroll then carries on along the gallery's rooms. One eased value drives it all. -->
+<div class="sh-run" data-run>
+<section class="sec sec--sh" id="studio-hero" aria-label="The studio" data-nav-tone="dark">
+  <div class="canvas canvas--sh" data-sh>
+    <div class="sh-wall" aria-hidden="true" data-sh-wall></div>
+    <div class="stage">
+      <!-- accents first (behind), then the focus frame -->
+      <div class="sh-frame sh-frame--oval" aria-hidden="true" data-sh-frame data-depth="1.6">
+        <div class="sh-frame__in" data-sh-in>
+          <img class="sh-frame__img" src="assets/studio-page/frame-oval.jpg" alt="" decoding="async">
+          <span class="sh-photo sh-photo--oval"><img src="assets/studio-page/photo-yoga.jpg" alt="" decoding="async"></span>
+        </div>
+      </div>
+      <div class="sh-frame sh-frame--walnut" aria-hidden="true" data-sh-frame data-depth="1.3">
+        <div class="sh-frame__in" data-sh-in>
+          <img class="sh-frame__img" src="assets/studio-page/frame-walnut.jpg" alt="" decoding="async">
+          <span class="sh-photo sh-photo--walnut"><img src="assets/studio-page/photo-member.jpg" alt="" decoding="async"></span>
+        </div>
+      </div>
+      <figure class="sh-frame sh-frame--focus" data-sh-frame data-depth=".55">
+        <div class="sh-frame__in" data-sh-in>
+          <img class="sh-frame__img" src="assets/studio-page/frame-gilded.jpg" alt="" decoding="async">
+          <span class="sh-photo sh-photo--focus">
+            <img src="assets/studio-page/photo-walk.jpg" alt="A member walking past the studio's tall doors" decoding="async" data-sh-pic>
+            <i class="sh-lux" aria-hidden="true" data-sh-lux></i>
+            <i class="sh-veil" aria-hidden="true" data-sh-veil></i>
+            <i class="sh-glare" aria-hidden="true" data-sh-glare></i>
+          </span>
+        </div>
+      </figure>
+    </div>
+    <div class="sh-vignette" aria-hidden="true"></div>
+    <!-- the room's darkness before the lights come up (only while arriving; without JS it isn't there) -->
+    <div class="sh-dusk" aria-hidden="true" data-sh-dusk></div>
+    <!-- the picture light's pool, over the dusk so the lamp can light the frame while the room is still dark -->
+    <div class="stage stage--light" aria-hidden="true"><span class="sh-cone" data-sh-cone></span></div>
+    <div class="stage stage--front">
+      <nav class="sh-crumbs" aria-label="Breadcrumb" data-sh-up>
+        <a class="sh-crumb" href="index.html"><span class="roll" data-text="Home">Home</span></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Studio</span>
+      </nav>
+      <h1 class="sh-title"><span class="sh-line"><span>The</span></span><span class="sh-line"><span>Studio</span></span></h1>
+      <p class="sh-sub" data-sh-up>A barre room, a yoga space, and a reformer area — perfect for chilling out and discovering your happy spot on the mat.</p>
+    </div>
+  </div>
+</section>
+<!-- ============ INSIDE THE STUDIO · Horizontal exhibition (Figma 1522:2448 "Studio gallery · E3", re-laid out) ============
+     A long cream wall of five rooms (12 photos), one screen apart. The section pins and scrolling down slides the
+     wall to the left (studio-gallery.js; the stage is fitted by --gs = min(vw/1440, vh/900)); the first room starts in the
+     middle of the screen and the last one ends there.
+     The room's name is one fixed title in the middle (200px Svetze) that swaps as the rooms pass: the old name drops out
+     downwards and the new one drops in from above (mirrored when scrolling back).
+     Each room follows one calm system around the title: a big photo behind it, above, its lower edge meeting the top of
+     the letters; a small photo over it, below, meeting their bottom; sometimes a little third one high on the other
+     side. The side alternates room by room. Two tracks move together (photos behind the title / over it).
+     Motion: the wall glides with a little inertia; the photos sit at two depths, open like blinds as they come in,
+     lean with the speed, grow a touch at the middle and float. The title comes in letter by letter (GSAP SplitText). -->
+<section class="sec sec--sg" id="inside" aria-label="Inside the studio">
+  <!-- the hand-over: the gallery comes in inside a dome (as Studio rises over Teachers on the Home, turned on its side):
+       its left edge is a half circle that flattens as it covers the screen, with a soft light riding the edge -->
+  <div class="sg-dome" data-sg-dome><div class="sg-dome-in" data-sg-dome-in>
+  <div class="sg-pin" data-sg-pin>
+    <div class="sg-stage" data-sg-stage>
+      <div class="sg-track sg-track--back" style="width:7620px" data-sg-track>
+        <!-- 01 · Entrance (middle 720) -->
+        <h2 class="sg-anchor" style="left:310px" data-sg-word data-sg-room="0" data-sg-center="720">Entrance</h2>
+        <figure class="sg-photo sg-photo--big" style="left:220px;top:90px;width:440px;height:330px" data-sg-item data-sg-layer="back" data-sg-room="0" data-cursor="label" data-cursor-label="Entrance"><span class="sg-photo__in"><img src="assets/studio-page/rooms/01-entrance.jpg" alt="The Poised sign and the front desk" loading="lazy" decoding="async"></span></figure>
+        <!-- 02 · Barre (middle 2220) -->
+        <h2 class="sg-anchor" style="left:1958px" data-sg-word data-sg-room="1" data-sg-center="2220">Barre</h2>
+        <figure class="sg-photo sg-photo--big" style="left:2280px;top:20px;width:300px;height:400px" data-sg-item data-sg-layer="back" data-sg-room="1" data-cursor="label" data-cursor-label="Barre"><span class="sg-photo__in"><img src="assets/studio-page/rooms/02-barre-window-pose.jpg" alt="A barre stretch by the window" loading="lazy" decoding="async"></span></figure>
+        <figure class="sg-photo sg-photo--far" style="left:1690px;top:110px;width:150px;height:200px" data-sg-item data-sg-layer="back" data-sg-room="1" data-cursor="label" data-cursor-label="Barre"><span class="sg-photo__in"><img src="assets/studio-page/rooms/02-barre-sun.jpg" alt="Morning sun along the barres" loading="lazy" decoding="async"></span></figure>
+        <!-- 03 · Yoga (middle 3720) -->
+        <h2 class="sg-anchor" style="left:3502px" data-sg-word data-sg-room="2" data-sg-center="3720">Yoga</h2>
+        <figure class="sg-photo sg-photo--big" style="left:3220px;top:90px;width:440px;height:330px" data-sg-item data-sg-layer="back" data-sg-room="2" data-cursor="label" data-cursor-label="Yoga"><span class="sg-photo__in"><img src="assets/studio-page/rooms/03-yoga-mirror.jpg" alt="The mirror wall and its warm round lamp" loading="lazy" decoding="async"></span></figure>
+        <!-- 04 · Reformer (middle 5220) -->
+        <h2 class="sg-anchor" style="left:4790px" data-sg-word data-sg-room="3" data-sg-center="5220">Reformer</h2>
+        <figure class="sg-photo sg-photo--big" style="left:5280px;top:90px;width:440px;height:330px" data-sg-item data-sg-layer="back" data-sg-room="3" data-cursor="label" data-cursor-label="Reformer"><span class="sg-photo__in"><img src="assets/studio-page/rooms/04-reformer-wide.jpg" alt="Merrithew reformers in the reformer room" loading="lazy" decoding="async"></span></figure>
+        <figure class="sg-photo sg-photo--far" style="left:4690px;top:110px;width:150px;height:200px" data-sg-item data-sg-layer="back" data-sg-room="3" data-cursor="label" data-cursor-label="Reformer"><span class="sg-photo__in"><img src="assets/studio-page/rooms/04-reformer-mirror.jpg" alt="Reformers before the arched mirror" loading="lazy" decoding="async"></span></figure>
+        <!-- 05 · Changing (middle 6720) -->
+        <h2 class="sg-anchor" style="left:6308px" data-sg-word data-sg-room="4" data-sg-center="6720">Changing</h2>
+        <figure class="sg-photo sg-photo--big" style="left:6390px;top:60px;width:270px;height:360px" data-sg-item data-sg-layer="back" data-sg-room="4" data-cursor="label" data-cursor-label="Changing"><span class="sg-photo__in"><img src="assets/studio-page/rooms/05-lockers.jpg" alt="Lockers and a bench" loading="lazy" decoding="async"></span></figure>
+      </div>
+      <div class="sg-title" aria-hidden="true" data-sg-title>
+        <div class="sg-title__mask">
+          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">01</i><span class="sg-title__name" data-sg-tname>Entrance</span></span>
+          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">02</i><span class="sg-title__name" data-sg-tname>Barre</span></span>
+          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">03</i><span class="sg-title__name" data-sg-tname>Yoga</span></span>
+          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">04</i><span class="sg-title__name" data-sg-tname>Reformer</span></span>
+          <span class="sg-title__word" data-sg-tword><i class="sg-title__no">05</i><span class="sg-title__name" data-sg-tname>Changing</span></span>
+        </div>
+      </div>
+      <div class="sg-track sg-track--front" style="width:7620px" data-sg-track>
+        <!-- 01 · Entrance -->
+        <figure class="sg-photo sg-photo--small" style="left:920px;top:560px;width:180px;height:240px" data-sg-item data-sg-layer="front" data-sg-room="0" data-cursor="label" data-cursor-label="Entrance"><span class="sg-photo__in"><img src="assets/studio-page/rooms/01-members-sign.jpg" alt="Three members under the Poised sign" loading="lazy" decoding="async"></span></figure>
+        <!-- 02 · Barre -->
+        <figure class="sg-photo sg-photo--small" style="left:1720px;top:560px;width:300px;height:200px" data-sg-item data-sg-layer="front" data-sg-room="1" data-cursor="label" data-cursor-label="Barre"><span class="sg-photo__in"><img src="assets/studio-page/rooms/02-barre-mat-window.jpg" alt="A lunge on the mat by the window barre" loading="lazy" decoding="async"></span></figure>
+        <!-- 03 · Yoga -->
+        <figure class="sg-photo sg-photo--small" style="left:3920px;top:560px;width:180px;height:240px" data-sg-item data-sg-layer="front" data-sg-room="2" data-cursor="label" data-cursor-label="Yoga"><span class="sg-photo__in"><img src="assets/studio-page/rooms/03-yoga-tree.jpg" alt="Tree pose on a Poised mat" loading="lazy" decoding="async"></span></figure>
+        <!-- 04 · Reformer -->
+        <figure class="sg-photo sg-photo--small" style="left:4840px;top:560px;width:180px;height:240px" data-sg-item data-sg-layer="front" data-sg-room="3" data-cursor="label" data-cursor-label="Reformer"><span class="sg-photo__in"><img src="assets/studio-page/rooms/04-reformer-standing.jpg" alt="Standing on the reformer" loading="lazy" decoding="async"></span></figure>
+        <!-- 05 · Changing -->
+        <figure class="sg-photo sg-photo--small" style="left:6920px;top:560px;width:180px;height:240px" data-sg-item data-sg-layer="front" data-sg-room="4" data-cursor="label" data-cursor-label="Changing"><span class="sg-photo__in"><img src="assets/studio-page/rooms/05-changing-1.jpg" alt="A changing room" loading="lazy" decoding="async"></span></figure>
+      </div>
+      <!-- fixed over the wall: the eyebrow -->
+      <div class="sg-ui">
+        <p class="sg-eyebrow" data-sg-ui>Inside the studio</p>
+      </div>
+    </div>
+  </div>
+  </div><div class="sg-rim" aria-hidden="true" data-sg-rim></div></div>
+</section>
+</div>
+</main>
+
+<!-- ============ FOOTER ============
+     A rounded oxblood slab (24px inset, r 28, like the Visit map window above it): the tagline + booking CTAs, then
+     Visit / Hours / Explore / Connect, a meta line, and the POISED wordmark across the bottom. footer.js runs the motion:
+     the content rises in, the wordmark's letters lift out of their mask, and a soft light glides over the wordmark
+     after the cursor (like the glazed CTA's sheen). Facts: address + WhatsApp from linktr.ee/poisedjakarta, opening
+     month + class list from the Instagram bio; opening hours are still TBD. -->
+<footer class="sec sec--ft" id="footer" aria-label="Footer">
+  <div class="canvas canvas--ft">
+    <div class="ft" data-nav-tone="dark" data-ft>
+      <div class="ft__glow" aria-hidden="true"></div>
+      <div class="noise noise--full ft__grain" aria-hidden="true"></div>
+
+      <div class="ft__top">
+        <div class="ft__lead" data-ft-in>
+          <p class="ft__eyebrow">Poised Jakarta</p>
+          <p class="ft__tagline">Movement with <em>intention.</em></p>
+        </div>
+        <div class="ft__actions" data-ft-in>
+          <a class="cta cta--glaze cta--porcelain ft__book" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener" data-cursor="blend">
+            <span class="cta__sheen" aria-hidden="true"></span>
+            <span class="cta__inner">
+              <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
+            </span>
+          </a>
+          <a class="ft__wa" href="https://wa.me/628138854545" target="_blank" rel="noopener">
+            <span class="ft__roll"><span class="roll" data-text="Chat on WhatsApp">Chat on WhatsApp</span></span>
+            <span class="ft__arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
+          </a>
+        </div>
+      </div>
+
+      <span class="ft__rule" aria-hidden="true" data-ft-in></span>
+
+      <div class="ft__cols">
+        <div class="ft__col ft__col--visit" data-ft-in>
+          <p class="ft__label">Visit</p>
+          <address class="ft__text">Treasury Tower, District 8 Lot 28<br>Jl. Tulodong Atas 2 No. 28, SCBD<br>Senayan, Jakarta Selatan</address>
+          <a class="ft__link ft__link--more" href="https://www.google.com/maps/search/?api=1&amp;query=Treasury+Tower+District+8+SCBD+Jakarta" target="_blank" rel="noopener">
+            <span class="ft__roll"><span class="roll" data-text="Open in Maps">Open in Maps</span></span>
+            <span class="ft__arrow" aria-hidden="true"><span class="arw arw--ne"></span></span>
+          </a>
+        </div>
+        <div class="ft__col ft__col--hours" data-ft-in>
+          <p class="ft__label">Hours</p>
+          <p class="ft__text">Opening December 2026</p>
+          <p class="ft__text ft__text--dim">Opening hours — TBD</p>
+        </div>
+        <nav class="ft__col ft__col--explore" aria-label="Explore" data-ft-in>
+          <p class="ft__label">Explore</p>
+          <ul class="ft__list">
+            <li><a class="ft__link" href="index.html#classes"><span class="ft__roll"><span class="roll" data-text="Classes">Classes</span></span></a></li>
+            <li><a class="ft__link" href="index.html#teachers"><span class="ft__roll"><span class="roll" data-text="Teachers">Teachers</span></span></a></li>
+            <li><a class="ft__link" href="studio.html" aria-current="page"><span class="ft__roll"><span class="roll" data-text="Studio">Studio</span></span></a></li>
+            <li><a class="ft__link" href="index.html#schedule"><span class="ft__roll"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
+            <li><a class="ft__link" href="index.html#pricing"><span class="ft__roll"><span class="roll" data-text="Pricing">Pricing</span></span></a></li>
+            <li><a class="ft__link" href="index.html#faq"><span class="ft__roll"><span class="roll" data-text="FAQ">FAQ</span></span></a></li>
+          </ul>
+        </nav>
+        <div class="ft__col ft__col--connect" data-ft-in>
+          <p class="ft__label">Connect</p>
+          <ul class="ft__list ft__list--one">
+            <li><a class="ft__link" href="https://wa.me/628138854545" target="_blank" rel="noopener"><span class="ft__key">WhatsApp</span><span class="ft__roll"><span class="roll" data-text="+62 813 8854 545">+62 813 8854 545</span></span></a></li>
+            <li><a class="ft__link" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener"><span class="ft__key">Instagram</span><span class="ft__roll"><span class="roll" data-text="@poisedjakarta">@poisedjakarta</span></span></a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ft__meta" data-ft-in>
+        <p>© 2026 Poised Jakarta</p>
+        <p class="ft__classes">Barre · Pilates · Yoga · Movements</p>
+        <a class="ft__top-btn" href="#top" data-ft-top>
+          <span class="ft__roll"><span class="roll" data-text="Back to top">Back to top</span></span>
+          <span class="ft__arrow ft__arrow--up" aria-hidden="true"><span class="arw arw--up"></span></span>
+        </a>
+      </div>
+
+      <p class="ft__mark" aria-hidden="true" data-ft-mark><span>P</span><span>O</span><span>I</span><span>S</span><span>E</span><span>D</span></p>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ MENU PANEL (Figma 1220:2259) ============
+     Opens over the Menu button: 40px from the top and 40px from the right,
+     scaled with the hero so it always fits the screen. Social media: Instagram only. -->
+<div class="menu-panel" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
+  <div class="menu-panel__scrim" data-menu-close></div>
+  <aside class="menu-panel__card" data-menu-card>
+    <div class="menu-panel__inner">
+      <div class="menu-panel__bg" aria-hidden="true"></div>
+      <div class="menu-panel__frost" aria-hidden="true"></div>
+
+      <button class="menu-close" type="button" data-menu-close data-menu-item>
+        <span class="menu-close__label"><span class="roll" data-text="Close">Close</span></span><span class="menu-close__icon"><img loading="lazy" decoding="async" src="assets/menu/close.svg" alt=""></span>
+      </button>
+
+      <div class="menu-panel__body">
+        <div class="menu-group">
+          <p class="menu-group__title" data-menu-item>Menu</p>
+          <ul class="menu-nav">
+          <li><a class="menu-link" href="index.html#classes" data-menu-item><span class="menu-link__num">01</span><span class="menu-link__label"><span class="roll" data-text="Classes">Classes</span></span></a></li>
+          <li><a class="menu-link" href="index.html#schedule" data-menu-item><span class="menu-link__num">02</span><span class="menu-link__label"><span class="roll" data-text="Schedule">Schedule</span></span></a></li>
+          <li><a class="menu-link" href="studio.html" aria-current="page" data-menu-item><span class="menu-link__num">03</span><span class="menu-link__label"><span class="roll" data-text="Studio">Studio</span></span></a></li>
+          <li><a class="menu-link" href="contact.html" data-menu-item><span class="menu-link__num">04</span><span class="menu-link__label"><span class="roll" data-text="Contact">Contact</span></span></a></li>
+          </ul>
+        </div>
+        <img loading="lazy" decoding="async" class="menu-divider" src="assets/menu/divider.svg" alt="" aria-hidden="true" data-menu-item>
+        <div class="menu-group">
+          <p class="menu-group__title" data-menu-item>Social media</p>
+          <ul class="menu-nav">
+          <li><a class="menu-link" href="https://www.instagram.com/poisedjakarta/" target="_blank" rel="noopener" data-menu-item><span class="menu-link__num">01</span><span class="menu-link__label"><span class="roll" data-text="Instagram">Instagram</span></span></a></li>
+          </ul>
+        </div>
+        <div class="menu-panel__cta" data-menu-item>
+        <!-- same oxblood glaze pill as the hero CTA (sheen follows the cursor, main.js 1d) -->
+        <a class="cta cta--glaze cta--menu" href="https://wa.me/628138854545?text=Hi%20Poised!%20I%27d%20like%20to%20book%20a%20class." target="_blank" rel="noopener" data-cursor="blend">
+          <span class="cta__sheen" aria-hidden="true"></span>
+          <span class="cta__inner">
+            <span class="cta__label"><span class="roll" data-text="Book a Class">Book a Class</span></span>
+          </span>
+        </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- animation libraries: installed with npm (package.json), copied here by `npm run vendor` -->
+<script src="vendor/gsap.min.js?v=1207-opt"></script>
+<script src="vendor/ScrollTrigger.min.js?v=1207-opt"></script>
+<script src="vendor/lenis.min.js?v=1207-opt"></script>
+<script src="cursor.js?v=1207-opt"></script>
+<script src="studio-page.js?v=1209-run1"></script>
+<!-- the picture light in WebGL: lights the wall + frames and flickers slightly (skipped for lite / reduced motion) -->
+<script src="studio-light.js?v=1209-gl5"></script>
+<script src="vendor/SplitText.min.js?v=1207-opt"></script>
+<script src="studio-gallery.js?v=1209-dome3"></script>
+<script src="footer.js?v=1207-opt"></script>
+</body>
+</html>
