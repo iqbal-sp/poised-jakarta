@@ -7,8 +7,9 @@
    Booking stays on WhatsApp: every button opens a chat with a prefilled message.
 
    DATA: classes, teachers and times are the client's "Poised Schedule 10-13 Dec 26.docx" (opening week, Thu–Sun),
-   copied as written (times "12:10 - 12.55" tidied to 12:10–12:55). Categories follow the class list in the studio
-   docs. Capacity, spots taken and waitlist names are SAMPLE until the admin dashboard (Jadwal) feeds real sessions.
+   copied as written (times "12:10 - 12.55" tidied to 12:10–12:55), and the studio's poster for 14–20 Dec 2026 (start
+   times only: Express ends at :55 as before, the other classes run 60 min). Categories follow the class list in the
+   studio docs. Capacity, spots taken and waitlist names are SAMPLE until the admin dashboard (Jadwal) feeds real sessions.
 
    API: PoisedSchedule.rolling() → { days: [{ iso, date, ss, newWeek }], today, label, range }
         PoisedSchedule.sessionHTML(days, dayIdx, sIdx, { classLink, metaCat }) → one session row (article.sched__session);
@@ -49,6 +50,47 @@
         ['08:00', '09:15', 'Sunday Vinyasa Flow', 'Stephanie', 'Yoga', 11, 6],
         ['09:30', '10:45', 'Mindful Vinyasa Flow', 'Tari', 'Yoga', 11, 8],
         ['11:00', '12:00', 'Poised Barre Resistance', 'Windy', 'Barre', 11, 3],
+      ]],
+    ] },
+    { week: '14 – 20 Dec 2026', days: [
+      ['2026-12-14', [   // Monday
+        ['12:10', '12:55', 'Express Barre the Upper Edit', 'Windy', 'Express', 11, 6],
+        ['17:00', '18:00', 'Poised Mat Pilates', 'Karina', 'Pilates', 11, 4],
+        ['18:15', '19:15', 'Raks Sharki', 'Uul', 'Movements', 11, 8],
+        ['19:30', '20:30', 'Yoga After Hours', 'Stephanie', 'Yoga', 11, 5],
+      ]],
+      ['2026-12-15', [   // Tuesday
+        ['12:10', '12:55', 'Express Barre on the Ball', 'Windy', 'Express', 11, 3],
+        ['17:00', '18:00', 'Poised Barre', 'Windy', 'Barre', 11, 9],
+        ['18:15', '19:15', 'Mindful Vinyasa', 'Tari', 'Yoga', 11, 2],
+        ['19:30', '20:30', 'Yin Yoga', 'Anne', 'Yoga', 11, 6],
+      ]],
+      ['2026-12-16', [   // Wednesday
+        ['12:10', '12:55', 'Express Barre-bells', 'Miyane', 'Express', 11, 4],
+        ['18:15', '19:15', 'Poised Mat Pilates', 'Nat', 'Pilates', 11, 7],
+        ['19:30', '20:30', 'Poised Barre Unwind', 'Windy', 'Barre', 11, 3],
+      ]],
+      ['2026-12-17', [   // Thursday
+        ['12:10', '12:55', 'Express Barre the Lower Edit', 'Windy', 'Express', 11, 5],
+        ['17:00', '18:00', 'Poised Mat Pilates', 'Amanda', 'Pilates', 11, 8],
+        ['18:15', '19:15', 'Poised Barre-bells', 'Miyane', 'Barre', 11, 2],
+        ['19:30', '20:30', 'Poised Barreless', 'Miyane', 'Barre', 11, 6],
+      ]],
+      ['2026-12-18', [   // Friday
+        ['12:10', '12:55', 'Express Gentle Flow', 'Nu', 'Express', 11, 3],
+        ['17:00', '18:00', 'Toning by Poised', 'Nadiah', 'Movements', 11, 7],
+        ['18:15', '19:15', 'Toning by Poised', 'Nadiah', 'Movements', 11, 11, ['Rina A.', 'Sarah K.']],
+        ['19:30', '20:30', 'Poised Barre Unwind', 'Windy', 'Barre', 11, 5],
+      ]],
+      ['2026-12-19', [   // Saturday
+        ['12:10', '13:10', 'Qigong', 'Putri', 'Movements', 11, 2],
+        ['17:00', '18:00', 'Poised Mat Pilates', 'Amanda', 'Pilates', 11, 9],
+        ['18:15', '19:15', 'Toning by Poised', 'Nadiah', 'Movements', 11, 4],
+      ]],
+      ['2026-12-20', [   // Sunday
+        ['12:10', '13:10', 'Sunday Vinyasa Flow', 'Stephanie', 'Yoga', 11, 6],
+        ['17:00', '18:00', 'Mindful Vinyasa Yoga', 'Tari', 'Yoga', 11, 5],
+        ['18:15', '19:15', 'Poised Barre Resistance', 'Windy', 'Barre', 11, 3],
       ]],
     ] },
   ];
@@ -153,7 +195,7 @@
     }
     // on the Schedule page the class name opens the class guide (details.js)
     const nameHTML = opts.classLink
-      ? `<button type="button" class="sched__name-btn" data-sc-class="${esc(name)}" aria-haspopup="dialog">${esc(name)}</button>`
+      ? `<button type="button" class="sched__name-btn" data-sc-class="${esc(name)}" data-sc-cat="${esc(cat.toLowerCase())}" aria-haspopup="dialog">${esc(name)}</button>`
       : esc(name);
     return `<article class="sched__session${full ? ' is-full' : ''}">
         <div class="sched__row">

@@ -59,7 +59,7 @@
         C('poised-the-lower-edit', 'Poised the Lower Edit', 'poised-the-lower-edit.jpg', ['A barre or barreless class focusing on strengthening the lower body.'], { express: 'Thursday' }),
         C('poised-barre-unwind', 'Poised Barre Unwind', 'poised-barre-unwind.jpg', ['A softer barre session combining graceful, continuous movement with the gentle stretches your body deserves. Move, lengthen and release without the intensity of a traditional barre burn.']),
         C('barreless', 'Barreless', 'barreless.jpg', ['Take barre precision onto the centre floor. Using light weights, balance, and slow, deliberate tension, this class builds deep core stability, mobility, and clean alignment from the ground up.']),
-        C('barre-belles', 'Barre-bells', 'barre-belles.jpg', ['Barre mechanics meet heavier dumbbells and kettlebells. Pairing pliés and relevés with real external load, this class builds functional strength, power, and lasting joint resilience alongside intentional muscular control.']),
+        C('barre-belles', 'Barre-bells', 'barre-belles.jpg', ['Barre mechanics meet heavier dumbbells and kettlebells. Pairing pliés and relevés with real external load, this class builds functional strength, power, and lasting joint resilience alongside intentional muscular control.'], { express: 'Wednesday' }),
       ] },
     { id: 'pilates', tab: 'Pilates', title: 'Poised Pilates', img: 'assets/classes/card-pilates.webp?v=2', pos: '50% 50%',
       lead: 'Focus on control, core, and breath—whether on the mat or reformer.', classes: [
@@ -70,7 +70,7 @@
       lead: 'From laid-back Hatha to a chill evening flow into yin.', classes: [
         C('hatha-yoga', 'Hatha Yoga', 'hatha-yoga.jpg', ['A foundational, slower-paced branch of yoga that focuses on holding physical postures and practicing breathing exercises to align and calm the body and mind. Unlike flowing vinyasa classes, hatha encourages you to hold each posture for several slow breaths so you can focus on proper alignment and form.']),
         C('vinyasa-flow', 'Vinyasa Flow', 'vinyasa-flow.jpg', ['Vinyasa yoga is a dynamic, flowing style of yoga that links physical postures together seamlessly using rhythmic breathing. Often called “flow yoga,” it emphasizes smooth, continuous movement from one pose to the next rather than holding static positions for long periods.']),
-        C('gentle-flow', 'Gentle Flow', 'gentle-flow.jpg', ['A gentle flow of yoga poses to bring a little balance to busy days in Jakarta.'], { express: 'Wednesday & Friday' }),
+        C('gentle-flow', 'Gentle Flow', 'gentle-flow.jpg', ['A gentle flow of yoga poses to bring a little balance to busy days in Jakarta.'], { express: 'Friday' }),
         C('mindful-vinyasa', 'Mindful Vinyasa', 'mindful-vinyasa.webp', ['Mindful Vinyasa is an accessible, alignment-focused Vinyasa. Despite being a flowy class, our teacher will take time to break down the poses with detailed cues and hands-on support to show how your body works in them. The flow is designed to meet you exactly where you are—whether you’re brand new or have been practicing yoga for years.']),
         C('sunday-vinyasa-flow', 'Sunday Vinyasa Flow', 'sunday-vinyasa-flow.jpg', ['A gently paced class that blends movement, breath, and energy, accompanied by a refreshing playlist. This class is designed to awaken your body and leave you feeling refreshed.']),
         C('yoga-after-hours', 'Yoga After Hours', 'yoga-after-hours.jpg', ['An evening practice that moves from energizing vinyasa into calming yin. Build warmth and strength through a dynamic flow, then slow down with restful poses to unwind at the end of the day.']),
@@ -88,9 +88,9 @@
       week: [
         ['Monday', 'Express Barre the Upper Edit', 'Windy', 'poised-the-upper-edit'],
         ['Tuesday', 'Express Barre on the Ball', 'Windy', 'poised-barre-on-the-ball'],
-        ['Wednesday', 'Express Gentle Flow Yoga', 'Nu', 'gentle-flow'],
+        ['Wednesday', 'Express Barre-bells', 'Miyane', 'barre-belles'],
         ['Thursday', 'Express Barre the Lower Edit', 'Windy', 'poised-the-lower-edit'],
-        ['Friday', 'Express Gentle Flow Yoga', 'Nu', 'gentle-flow'],
+        ['Friday', 'Express Gentle Flow', 'Nu', 'gentle-flow'],
       ] },
     { id: 'private', tab: 'Private', title: 'Private Class', img: 'assets/ch4/private-class.webp?v=2', pos: '50% 50%',
       text: ['Make any Poised class your own. Book a private session for yourself or a group, and let us know what you need. We can tailor the class around your goals, including gentle, rehabilitative movement after an injury, or create a fun experience for a special gathering—such as a company wellness class, bridal shower, or birthday celebration.'] },
@@ -151,7 +151,7 @@
   const ALIAS = { 'Poised Barreless': 'barreless', 'Poised Barre-bells': 'barre-belles', 'Gentle Flow Yoga': 'gentle-flow',
     'Mindful Vinyasa Flow': 'mindful-vinyasa', 'Mat Pilates': 'poised-mat-pilates', 'Reformer Pilates': 'poised-reformer-pilates',
     'Raks Sharki (Belly Dance)': 'raks-sharki', 'Barre the Upper Edit': 'poised-the-upper-edit', 'Barre the Lower Edit': 'poised-the-lower-edit',
-    'Barre on the Ball': 'poised-barre-on-the-ball' };
+    'Barre on the Ball': 'poised-barre-on-the-ball', 'Mindful Vinyasa Yoga': 'mindful-vinyasa' };
   const BY_NAME = Object.fromEntries(Object.values(CLASS).map(({ c }) => [c.name.toLowerCase(), c.id]));
   function classFor(name) {
     const n = String(name).trim(), express = /^express\s+/i.test(n), base = n.replace(/^express\s+/i, '');

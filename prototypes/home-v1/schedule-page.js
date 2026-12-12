@@ -305,7 +305,7 @@ document.querySelectorAll('.cta--glaze').forEach(cta => {
     const name = e.target.closest('[data-sc-class]');
     if (name && window.PoisedDetails) {                              // the class guide at that class (Express → its tab)
       const raw = name.dataset.scClass, c = PoisedDetails.classFor(raw);
-      PoisedDetails.openClass(c && c.id ? c.id : /^express/i.test(raw) ? 'express' : 'barre', name);
+      PoisedDetails.openClass(c && c.id ? c.id : /^express/i.test(raw) ? 'express' : name.dataset.scCat || 'barre', name);
     }
   });
   // glazed booking pills are rendered here, so their sheen is driven by the list (as schedule.js)
