@@ -776,7 +776,8 @@ input[type="number"].input::-webkit-inner-spin-button { opacity: .4; }
   /* Kelas & Pengajar: rows as two lines */
   .kr--head { display: none; }
   .kr { padding: 12px 16px; }
-  .kr--kelas { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name num vis" "who who vis"; row-gap: 3px; column-gap: 14px; }
+  .kr--kelas { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name num vis" "who num vis"; row-gap: 3px; column-gap: 14px; }
+  .kr--kelas .kr__num, .kr__vis { align-self: center; }
   .kr--kelas .kr__name { grid-area: name; } .kr--kelas .kr__who { grid-area: who; font-size: 12px; } .kr--kelas .kr__vis { grid-area: vis; }
   .kr--kelas .kr__num { grid-area: num; font-size: 12px; color: var(--sub); font-weight: 500; }
   .kr--kelas .kr__num::before { content: 'Kuota '; font-weight: 400; color: var(--muted); }
