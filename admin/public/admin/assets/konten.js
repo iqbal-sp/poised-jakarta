@@ -40,6 +40,62 @@
     nav.innerHTML = group('home', 'Home') + '<span class="ct__gap"></span>' + group('pages', 'Halaman lain');
   }
 
+  // ---------------- phones and tablets: three tabs + "Lainnya", which opens every section in a bottom sheet
+  const tabsEl = $('ct-tabs'), sheetEl = $('ct-sheet');
+  const PRIMARY = ['hero', 'manifesto', 'classes'];
+  const sheetScrim = document.createElement('div');
+  sheetScrim.className = 'sheet-scrim'; document.body.append(sheetScrim);
+  const labelOf = s => (s.group === 'pages' ? `Halaman ${s.label}` : s.label);
+
+  function drawTabs(dirty) {
+    const isDirty = s => keysOf(s).some(k => dirty.has(k));
+    const mark = on => (on ? '<i class="tab__mark" title="Belum disimpan"></i>' : '');
+    const cur = sections.find(x => x.id === active);
+    const inPrimary = PRIMARY.includes(active);
+    const items = PRIMARY.map(id => { const x = sections.find(y => y.id === id); return { key: id, html: `${esc(x.label)}${mark(isDirty(x))}` }; });
+    const otherDirty = sections.some(x => !PRIMARY.includes(x.id) && isDirty(x));
+    items.push({ key: 'more', html: `${inPrimary ? 'Lainnya' : esc(labelOf(cur))}${mark(otherDirty)}${icon('chevron-down', 14)}` });
+    Admin.setTabs(tabsEl, items, inPrimary ? active : 'more', 'data-key');
+  }
+
+  function sheetHTML(dirty) {
+    const row = (s, no) => `<button type="button" class="ct-sheet__item${s.id === active ? ' is-active' : ''}" data-id="${s.id}">
+        <span class="ct-sheet__no">${no}</span><span class="ct-sheet__label">${esc(s.label)}</span>
+        ${keysOf(s).some(k => dirty.has(k)) ? '<i class="tab__mark" title="Belum disimpan"></i>' : ''}
+        <span class="ct-sheet__check">${s.id === active ? icon('check', 16) : ''}</span></button>`;
+    const home = sections.filter(s => s.group === 'home'), pages = sections.filter(s => s.group === 'pages');
+    return `<div class="ct-sheet__head"><h2 class="ct-sheet__title" id="ct-sheet-title">Bagian website</h2>
+        <button type="button" class="kp-close" data-close aria-label="Tutup">${icon('close', 18)}</button></div>
+      <p class="ct-sheet__group">Home</p>${home.map((s, i) => row(s, i + 1)).join('')}
+      <p class="ct-sheet__group">Halaman lain</p>${pages.map(s => row(s, '·')).join('')}`;
+  }
+  function openSections() {
+    sheetEl.innerHTML = sheetHTML(new Set(dirtyKeys()));
+    sheetEl.hidden = false; sheetEl.classList.remove('is-closing');
+    sheetScrim.classList.add('is-on'); document.documentElement.classList.add('is-locked');
+    sheetEl.querySelector('.is-active')?.scrollIntoView({ block: 'center' });
+  }
+  function closeSections(then) {
+    if (sheetEl.hidden) { then?.(); return; }
+    sheetScrim.classList.remove('is-on'); document.documentElement.classList.remove('is-locked');
+    const done = () => { sheetEl.hidden = true; sheetEl.classList.remove('is-closing'); then?.(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+    else { sheetEl.classList.add('is-closing'); setTimeout(done, 240); }
+  }
+  tabsEl.addEventListener('click', e => {
+    const b = e.target.closest('.tab'); if (!b) return;
+    if (b.dataset.key === 'more') openSections();
+    else if (b.dataset.key !== active) show(b.dataset.key);
+  });
+  sheetEl.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { closeSections(); return; }
+    const it = e.target.closest('.ct-sheet__item'); if (!it) return;
+    const id = it.dataset.id;
+    closeSections(() => { if (id !== active) { show(id); scrollTo({ top: 0, behavior: 'smooth' }); } });
+  });
+  sheetScrim.addEventListener('click', () => closeSections());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheetEl.hidden) closeSections(); });
+
   function refresh() {
     const dirty = new Set(dirtyKeys());
     nav.querySelectorAll('.ct__item').forEach(b => {
@@ -49,6 +105,7 @@
       b.classList.toggle('is-dirty', keysOf(s).some(k => dirty.has(k)));
     });
     saveBtn.disabled = !dirty.size || uploading > 0;
+    if (sections.length) drawTabs(dirty);
   }
 
   // ---------------- right: the form
@@ -134,7 +191,6 @@
     siteLink.href = SITE + (s.path || `/${s.anchor || ''}`);
     history.replaceState(null, '', `#${s.id}`);
     refresh();
-    if (Admin.compact()) nav.querySelector('.ct__item.is-active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: animate ? 'smooth' : 'auto' });
   }
 
   // ---------------- FAQ list
