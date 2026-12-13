@@ -29,7 +29,7 @@
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const G = typeof gsap !== 'undefined' ? gsap : null;
   const sheet = () => matchMedia('(max-width: 1024px)').matches;       // m.html: both popups rise as sheets
-  const WA_NUMBER = '628138854545';   // the studio's WhatsApp +62 813 8854 545, as in schedule.js (later admin › Pengaturan)
+  const WA_NUMBER = (window.PoisedSettings && window.PoisedSettings.wa) || '628138854545';   // the studio's WhatsApp +62 813 8854 545; admin › Pengaturan can change it (window.PoisedSettings)
   const wa = msg => WA_NUMBER ? `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}` : '#';
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   // Windy's bio ends with "<3": drawn as a small heart
@@ -143,6 +143,52 @@
     { name: 'Karina', bio: [],                                            // not in the document yet
       classes: [['Mat Pilates', 'poised-mat-pilates'], ['Reformer Pilates', 'poised-reformer-pilates']] },
   ];
+  TEACHERS.forEach(t => { t.id = t.name.toLowerCase(); });                 // as in the admin database (and the photo files)
+
+  /* ---------------- edits from the admin dashboard (menu Kelas & Pengajar) ----------------
+     The site Worker puts window.PoisedCatalog in <head> once an admin has changed a class or teacher; the lists above
+     stay the defaults. Classes and teachers are matched by id; new ones are added, hidden ones taken out. A teacher's
+     class labels are only rebuilt when the admin changed which classes they teach (relabel). */
+  (function applyCatalog(K) {
+    if (!K || !Array.isArray(K.classes) || !Array.isArray(K.teachers)) return;
+    const CAT_OF = { Barre: 'barre', Pilates: 'pilates', Yoga: 'yoga', Movements: 'movements' };
+    const byId = {};
+    CATS.forEach(cat => (cat.classes || []).forEach(c => { byId[c.id] = c; }));
+    K.classes.forEach(k => {
+      let c = byId[k.id];
+      if (!c) {
+        const cat = CAT[CAT_OF[k.category]];
+        if (!cat || !cat.classes) return;
+        c = byId[k.id] = { id: k.id, img: cat.img, thumb: cat.img };
+        cat.classes.push(c);
+      }
+      c.name = k.name;
+      c.text = k.text || [];
+      c.notes = k.notes && k.notes.length ? k.notes : undefined;
+      if (k.img) { c.img = k.img; c.thumb = k.img; }
+      c.hidden = !k.visible;
+    });
+    CATS.forEach(cat => { if (cat.classes) cat.classes = cat.classes.filter(c => !c.hidden); });
+    Object.keys(CLASS).forEach(id => { delete CLASS[id]; });
+    CATS.forEach(cat => (cat.classes || []).forEach(c => { c.teachers = []; CLASS[c.id] = { cat, c }; }));
+    const shown = id => byId[id] && !byId[id].hidden;
+
+    const renamed = {};
+    K.teachers.forEach(k => {
+      let t = TEACHERS.find(x => x.id === k.id);
+      if (!t) { if (!k.visible) return; t = { id: k.id, name: k.name, bio: [], classes: [] }; TEACHERS.push(t); }
+      if (t.name !== k.name) { renamed[t.name] = k.name; t.name = k.name; }
+      if (k.call) t.call = k.call;
+      t.bio = k.bio || [];
+      if (k.photo) t.photo = k.photo;
+      t.hidden = !k.visible;
+      if (k.relabel) t.classes = (k.classes || []).filter(shown).map(id => [byId[id].name, id]);
+      t.classes = t.classes.filter(([, id]) => shown(id));
+    });
+    for (let i = TEACHERS.length - 1; i >= 0; i--) if (TEACHERS[i].hidden) TEACHERS.splice(i, 1);
+    if (CAT.express) CAT.express.week.forEach(w => { if (renamed[w[2]]) w[2] = renamed[w[2]]; });
+  })(window.PoisedCatalog);
+
   const TEACHER = Object.fromEntries(TEACHERS.map(t => [t.name, t]));
   TEACHERS.forEach(t => t.classes.forEach(([, id]) => CLASS[id] && CLASS[id].c.teachers.push(t.name)));   // each class lists its teachers
   // a class as the schedule names it (schedule.js: "Poised Barreless", "Gentle Flow Yoga", "Express Barre the Upper
@@ -174,8 +220,10 @@
   ];
 
   // portraits as on the wheel (teachers.js)
-  const photoOf = n => `assets/teachers/${n.toLowerCase()}.webp?v=7`;          // the profile's portrait (990w)
-  const photoSm = n => `assets/teachers/${n.toLowerCase()}-sm.webp?v=7`;       // the small round faces (560w)
+  // (a photo uploaded in the dashboard is one file for both)
+  const photoBase = n => `assets/teachers/${(TEACHER[n] ? TEACHER[n].id : n.toLowerCase())}`;
+  const photoOf = n => (TEACHER[n] && TEACHER[n].photo) || `${photoBase(n)}.webp?v=7`;          // the profile's portrait (990w)
+  const photoSm = n => (TEACHER[n] && TEACHER[n].photo) || `${photoBase(n)}-sm.webp?v=7`;       // the small round faces (560w)
 
   /* ---------------- markup ---------------- */
   const roll = t => `<span class="roll" data-text="${esc(t)}">${esc(t)}</span>`;

@@ -5,9 +5,26 @@
   "name": "poised-jakarta",
   "account_id": "24ab972fc427a97f581f391293821339",
   "compatibility_date": "2026-12-03",
+
+  // The page URLs go through a small Worker that swaps in the text and photos changed in the admin dashboard
+  // (menu Konten); everything else (scripts, styles, images) is served straight from dist/.
+  "main": "cloudflare/site/worker.js",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/", "/index.html", "/m", "/m.html",
+      "/schedule", "/schedule.html", "/m-schedule", "/m-schedule.html",
+      "/studio", "/studio.html", "/m-studio", "/m-studio.html",
+      "/contact", "/contact.html", "/m-contact", "/m-contact.html"
+    ]
   },
+
+  // read-only here: the admin Worker (admin/wrangler.jsonc) owns this database and writes to it
+  "d1_databases": [
+    { "binding": "DB", "database_name": "poised-admin", "database_id": "276a1c84-b802-4290-a4a8-7ef97381eca5" }
+  ],
+
   "routes": [
     { "pattern": "poisedjakarta.com", "custom_domain": true },
     { "pattern": "www.poisedjakarta.com", "custom_domain": true }

@@ -18,7 +18,7 @@
 (() => {
   if (window.PoisedSchedule) return;
 
-  const WA_NUMBER = '628138854545';   // studio WhatsApp +62 813 8854 545 (linktr.ee/poisedjakarta; later admin › Pengaturan)
+  const WA_NUMBER = (window.PoisedSettings && window.PoisedSettings.wa) || '628138854545';   // studio WhatsApp +62 813 8854 545; admin › Pengaturan can change it (window.PoisedSettings, from the site Worker)
 
   /* ---------------- released weeks ----------------
      The studio posts each week at the weekend before it. Add every release here (newest last); an older release can

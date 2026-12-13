@@ -36,4 +36,4 @@ window.POISED_PRICING = {
 };
 // helpers both pages use
 window.POISED_PRICING.no = i => `No. ${String(i + 1).padStart(2, '0')}`;
-window.POISED_PRICING.wa = c => `https://wa.me/628138854545?text=${encodeURIComponent(c.msg || `Hi Poised! I'd like to buy: ${c.kind} · ${c.name}.`)}`;
+window.POISED_PRICING.wa = c => `https://wa.me/${(window.PoisedSettings && window.PoisedSettings.wa) || '628138854545'}?text=${encodeURIComponent(c.msg || `Hi Poised! I'd like to buy: ${c.kind} · ${c.name}.`)}`;

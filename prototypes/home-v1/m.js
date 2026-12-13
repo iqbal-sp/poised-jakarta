@@ -291,7 +291,20 @@
       ['Karina', 'Mat Pilates · Reformer Pilates'],
     ];
     // the card-size copy (560w) on a phone, the full one (990w) only if a tablet's card asks for it
-    const photo = n => { const b = `assets/teachers/${n.toLowerCase()}`;
+    // edits from the admin dashboard (menu Kelas & Pengajar; see details.js): hidden teachers leave the wheel, renamed
+    // ones keep their photo, new ones join at the end (an uploaded photo, else the placeholder)
+    const FILE = Object.fromEntries(T.map(([n]) => [n, n.toLowerCase()])), UP = {};
+    (function applyCatalog(K) {
+      if (!K || !Array.isArray(K.teachers)) return;
+      const label = Object.fromEntries(T.map(([n, l]) => [n.toLowerCase(), l]));
+      const list = K.teachers.filter(k => k.visible && (k.label || label[k.id] !== undefined)).map(k => [k.name, k.label || label[k.id]]);
+      K.teachers.forEach(k => { if (k.photo) UP[k.name] = k.photo; else if (label[k.id] !== undefined) FILE[k.name] = k.id; });
+      if (list.length) T.splice(0, T.length, ...list);
+    })(window.PoisedCatalog);
+    const photo = n => {
+      if (UP[n]) return `src="${UP[n]}"`;
+      if (!FILE[n]) return 'src="assets/teachers/teacher-placeholder-toned.webp"';
+      const b = `assets/teachers/${FILE[n]}`;
       return `src="${b}-sm.webp?v=7" srcset="${b}-sm.webp?v=7 560w, ${b}.webp?v=7 990w" sizes="(min-width: 768px) 320px, 37vw"`; };   // 37vw ≈ ⅔ of the card: capped at ~2× pixels on 3× phones
     const N = T.length, wrap = $('[data-tea-cards]');
     const cards = T.map(([n]) => {

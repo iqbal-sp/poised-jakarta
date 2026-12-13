@@ -43,7 +43,19 @@
   const PHOTOS = { Windy: 'windy', Miyane: 'miyane', Natalia: 'natalia', Tari: 'tari', Nu: 'nu',
     Anne: 'anne', Stephanie: 'stephanie', Nadiah: 'nadiah', Uul: 'uul', Karina: 'karina', Amanda: 'amanda' };
   const PLACEHOLDER = 'assets/teachers/teacher-placeholder-toned.webp';
-  const photoTag = name => !PHOTOS[name] ? `src="${PLACEHOLDER}"`
+  const UPLOADED = {};                 // photos uploaded in the admin dashboard (one file, any size)
+  // edits from the admin dashboard (menu Kelas & Pengajar; see details.js): the wheel follows the admin's list —
+  // hidden teachers leave, renamed ones keep their photo, new ones join at the end
+  (function applyCatalog(K) {
+    if (!K || !Array.isArray(K.teachers)) return;
+    const label = Object.fromEntries(TEACHERS.map(([n, l]) => [n.toLowerCase(), l]));
+    const file = Object.fromEntries(Object.entries(PHOTOS).map(([n, f]) => [n.toLowerCase(), f]));
+    const list = K.teachers.filter(k => k.visible && (k.label || label[k.id] !== undefined))
+      .map(k => [k.name, k.label || label[k.id]]);
+    K.teachers.forEach(k => { if (k.photo) UPLOADED[k.name] = k.photo; else if (file[k.id]) PHOTOS[k.name] = file[k.id]; });
+    if (list.length) TEACHERS.splice(0, TEACHERS.length, ...list);
+  })(window.PoisedCatalog);
+  const photoTag = name => UPLOADED[name] ? `src="${UPLOADED[name]}"` : !PHOTOS[name] ? `src="${PLACEHOLDER}"`
     : `src="assets/teachers/${PHOTOS[name]}-sm.webp?v=7" srcset="assets/teachers/${PHOTOS[name]}-sm.webp?v=7 560w, assets/teachers/${PHOTOS[name]}.webp?v=7 990w" sizes="18vw"`;
   const N = TEACHERS.length;
 

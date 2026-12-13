@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
-const WA = '628138854545';                                  // linktr.ee/poisedjakarta (same number as the Home)
+const WA = (window.PoisedSettings && window.PoisedSettings.wa) || '628138854545';   // linktr.ee/poisedjakarta; admin › Pengaturan can change it (window.PoisedSettings)
 
 /* ---- smooth scroll: Lenis on GSAP's ticker (as main.js); visit.js and footer.js pick it up ---- */
 const lenis = (REDUCED || typeof Lenis === 'undefined') ? null : new Lenis({ lerp: 0.06, wheelMultiplier: 0.9 });

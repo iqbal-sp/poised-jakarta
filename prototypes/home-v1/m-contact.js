@@ -5,7 +5,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const WA = '628138854545';
+  const WA = (window.PoisedSettings && window.PoisedSettings.wa) || '628138854545';   // admin › Pengaturan can change it (window.PoisedSettings)
 
   /* no hover effects on touch screens (m.js) */
   /* no hover effects on the phone (they also stick after a tap): every :hover selector in the stylesheets is dropped
