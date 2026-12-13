@@ -105,6 +105,7 @@
       <div class="kp-form__head">
         <h2 class="kp-form__title" id="form-title">${esc(title)}</h2>
         <label class="tg"><span>Tampil</span><input type="checkbox" class="tg__input" data-f="visible"${d.visible ? ' checked' : ''}><span class="tg__track" aria-hidden="true"></span></label>
+        <button type="button" class="kp-close" data-close aria-label="Tutup">${icon('chevron-down', 20)}</button>
       </div>
       <div class="kp-photo">
         <button type="button" class="kp-photo__img${d.photo ? '' : ' is-empty'}${kelas ? '' : ' is-portrait'}" data-photo aria-label="Ganti foto">${photo}</button>
@@ -150,6 +151,31 @@
     b.disabled = busy || uploading || (sel !== 'new' && !dirty()) || (sel === 'new' && !draft.name.trim());
   }
 
+  // ---------------- phones and tablets: the panel is a sheet that rises over the list when an item is picked
+  const scrim = document.createElement('div');
+  scrim.className = 'kp-scrim'; document.body.append(scrim);
+  function openSheet() {
+    if (!Admin.compact()) return;
+    panelEl.classList.add('is-open'); scrim.classList.add('is-on');
+    document.documentElement.classList.add('is-locked');
+    panelEl.scrollTop = 0;
+  }
+  function closeSheet() {
+    if (!panelEl.classList.contains('is-open')) return true;
+    if (dirty() && !confirm(`Perubahan di “${base.name || 'item baru'}” belum disimpan. Tutup tanpa menyimpan?`)) return false;
+    panelEl.classList.remove('is-open'); scrim.classList.remove('is-on');
+    document.documentElement.classList.remove('is-locked');
+    closePick();
+    sel = null; draft = base = null;                  // on a phone nothing stays "selected" behind the sheet
+    markSel(); writeHash();
+    setTimeout(() => { if (!sel) drawPanel(false); }, 420);
+    return true;
+  }
+  scrim.addEventListener('click', closeSheet);
+  panelEl.addEventListener('scroll', () => closePick(), { passive: true });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pickEl.hidden && panelEl.classList.contains('is-open')) closeSheet(); });
+  matchMedia('(max-width: 1024px)').addEventListener('change', e => { if (!e.matches) { panelEl.classList.remove('is-open'); scrim.classList.remove('is-on'); document.documentElement.classList.remove('is-locked'); } });
+
   // ---------------- selection
   function select(id, { animate = true } = {}) {
     if (dirty() && !confirm(`Perubahan di “${base.name || 'item baru'}” belum disimpan. Tinggalkan tanpa menyimpan?`)) return false;
@@ -177,7 +203,8 @@
     const opts = field === 'teachers'
       ? data.teachers.map(t => [t.id, t.name, t.visible ? '' : 'tidak tampil'])
       : data.classes.map(c => [c.id, c.name, c.category + (c.visible ? '' : ' · tidak tampil')]);
-    pickEl.innerHTML = `<div class="pick__list">${opts.map(([id, name, meta]) => `
+    pickEl.innerHTML = `<div class="pick__head"><span>${field === 'teachers' ? 'Pilih pengajar' : 'Pilih kelas'}</span>
+      <button type="button" class="btn btn--text" data-pick-done>Selesai</button></div><div class="pick__list">${opts.map(([id, name, meta]) => `
       <label class="pick__opt"><input type="checkbox" class="check" value="${id}"${draft[field].includes(id) ? ' checked' : ''}>
         <span class="pick__name">${esc(name)}</span>${meta ? `<span class="pick__meta">${esc(meta)}</span>` : ''}</label>`).join('')}</div>`;
     const r = btn.getBoundingClientRect();
@@ -186,7 +213,7 @@
     pickEl.style.top = `${r.bottom + scrollY + 6}px`;
     pickEl.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
-    pickEl.querySelector('input')?.focus();
+    if (!Admin.compact()) pickEl.querySelector('input')?.focus();
   }
   function closePick() {
     if (pickEl.hidden) return;
@@ -194,6 +221,7 @@
     Admin.hideSoft(pickEl);
     pickFor = null;
   }
+  pickEl.addEventListener('click', e => { if (e.target.closest('[data-pick-done]')) { const b = pickFor; closePick(); b?.focus(); } });
   pickEl.addEventListener('change', e => {
     if (!pickFor || !draft) return;
     const field = pickFor.dataset.pick, order = (field === 'teachers' ? data.teachers : data.classes).map(x => x.id);
@@ -271,26 +299,27 @@
     draft = base = null;
     tab = b.dataset.tab; chip = 'all';
     show();
-    select(K().list()[0]?.id || null);
+    select(Admin.compact() ? null : K().list()[0]?.id || null);
   });
   chipsEl.addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b || b.dataset.chip === chip) return;
     chip = b.dataset.chip;
     show();
     const inView = sel && sel !== 'new' && (chip === 'all' || item(sel)?.category === chip);
-    if (!inView) { if (!select(data.classes.find(c => chip === 'all' || c.category === chip)?.id || null)) return; }
+    if (!inView && !Admin.compact()) { if (!select(data.classes.find(c => chip === 'all' || c.category === chip)?.id || null)) return; }
     else writeHash();
   });
-  addBtn.addEventListener('click', () => { if (select('new')) panelEl.querySelector('[data-f="name"]')?.focus(); });
+  addBtn.addEventListener('click', () => { if (select('new', { animate: !Admin.compact() })) { openSheet(); panelEl.querySelector('[data-f="name"]')?.focus(); } });
 
   listEl.addEventListener('change', e => { const id = e.target.dataset.vis; if (id) setVisible(id, e.target.checked, e.target); });
   listEl.addEventListener('click', e => {
     if (e.target.closest('.kr__vis')) return;
-    const r = e.target.closest('.kr[data-id]'); if (r && r.dataset.id !== sel) select(r.dataset.id);
+    const r = e.target.closest('.kr[data-id]'); if (!r) return;
+    if (r.dataset.id === sel || select(r.dataset.id, { animate: !Admin.compact() })) openSheet();
   });
   listEl.addEventListener('keydown', e => {
     const r = e.target.closest('.kr[data-id]');
-    if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (r.dataset.id !== sel) select(r.dataset.id); }
+    if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (r.dataset.id === sel || select(r.dataset.id, { animate: !Admin.compact() })) openSheet(); }
   });
 
   panelEl.addEventListener('input', e => {
@@ -305,6 +334,7 @@
     setVisible(sel, e.target.checked, null);
   });
   panelEl.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { closeSheet(); return; }
     const pick = e.target.closest('[data-pick]');
     if (pick) { pickFor === pick ? closePick() : openPick(pick); return; }
     if (e.target.closest('[data-photo]') && !uploading) { fileInput.value = ''; fileInput.click(); }
@@ -335,6 +365,7 @@
     if (tab === 'kelas' && data.categories.includes(c)) chip = c;
     show({ animate: false });
     const first = id && item(id) ? id : (tab === 'kelas' ? data.classes.find(x => chip === 'all' || x.category === chip) : data.teachers[0])?.id;
-    select(first || null, { animate: false });
+    select(Admin.compact() && !id ? null : first || null, { animate: false });
+    if (Admin.compact() && sel) openSheet();
   });
 })();

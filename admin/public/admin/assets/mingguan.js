@@ -13,16 +13,18 @@ Admin.start(async () => {
   function setDirty(on) { dirty = on; $('save').disabled = !on; }
   window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
-  const COLS = 'grid-template-columns:96px 96px minmax(0,1fr) 190px 124px 140px 76px 36px;column-gap:10px';
+  // columns in app.css (.r-tpl); on tablets and phones each session becomes a small card
   const opt = (items, value, empty) => (empty ? `<option value="">${empty}</option>` : '') + items.map(([v, l]) => `<option value="${esc(v)}"${v === value ? ' selected' : ''}>${esc(l)}</option>`).join('');
-  const rowHtml = r => `<div class="tbl__row" style="${COLS};min-height:60px" data-key="${r.key}">
-    <input class="input" type="time" data-f="start" value="${esc(r.start)}" aria-label="Jam mulai">
-    <input class="input" type="time" data-f="end" value="${esc(r.end)}" aria-label="Jam selesai">
-    <input class="input" data-f="title" value="${esc(r.title)}" maxlength="80" aria-label="Nama di jadwal" placeholder="mis. Express Barre the Upper Edit">
-    <select class="select" data-f="class_id" aria-label="Kelas">${opt(options.classes.map(c => [c.id, c.name]), r.class_id || '', '— tanpa kelas —')}</select>
-    <select class="select" data-f="category" aria-label="Kategori">${opt(options.categories.map(c => [c, c]), r.category)}</select>
-    <select class="select" data-f="teacher_id" aria-label="Pengajar">${opt(options.teachers.map(t => [t.id, t.name]), r.teacher_id || '', '—')}</select>
-    <input class="input" type="number" min="1" max="50" data-f="capacity" value="${r.capacity}" aria-label="Kuota">
+  // each control sits in a label: the small caption only shows on tablets and phones, where the row is a card
+  const F = (cls, label, control) => `<label class="tpl-f tpl-f--${cls}"><span class="tpl-f__l">${label}</span>${control}</label>`;
+  const rowHtml = r => `<div class="tbl__row r-tpl" data-key="${r.key}">
+    ${F('start', 'Mulai', `<input class="input" type="time" data-f="start" value="${esc(r.start)}" aria-label="Jam mulai">`)}
+    ${F('end', 'Selesai', `<input class="input" type="time" data-f="end" value="${esc(r.end)}" aria-label="Jam selesai">`)}
+    ${F('title', 'Nama di jadwal', `<input class="input" data-f="title" value="${esc(r.title)}" maxlength="80" aria-label="Nama di jadwal" placeholder="mis. Express Barre the Upper Edit">`)}
+    ${F('class', 'Kelas', `<select class="select" data-f="class_id" aria-label="Kelas">${opt(options.classes.map(c => [c.id, c.name]), r.class_id || '', '— tanpa kelas —')}</select>`)}
+    ${F('cat', 'Kategori', `<select class="select" data-f="category" aria-label="Kategori">${opt(options.categories.map(c => [c, c]), r.category)}</select>`)}
+    ${F('teacher', 'Pengajar', `<select class="select" data-f="teacher_id" aria-label="Pengajar">${opt(options.teachers.map(t => [t.id, t.name]), r.teacher_id || '', '—')}</select>`)}
+    ${F('cap', 'Kuota', `<input class="input" type="number" min="1" max="50" data-f="capacity" value="${r.capacity}" aria-label="Kuota">`)}
     <button class="del" type="button" data-del aria-label="Hapus sesi ${esc(r.title)}">${icon('hapus', 18)}</button>
   </div>`;
   const dayRows = () => rows.filter(r => r.weekday === day).sort((a, b) => a.start.localeCompare(b.start));
@@ -37,7 +39,7 @@ Admin.start(async () => {
   function renderRows(animate) {
     const list = dayRows();
     swap($('rows'), list.length
-      ? `<div class="tbl__head" style="${COLS}"><span>Mulai</span><span>Selesai</span><span>Nama di jadwal</span><span>Kelas</span><span>Kategori</span><span>Pengajar</span><span>Kuota</span><span></span></div>${list.map(rowHtml).join('')}`
+      ? `<div class="tbl__head r-tpl"><span>Mulai</span><span>Selesai</span><span>Nama di jadwal</span><span>Kelas</span><span>Kategori</span><span>Pengajar</span><span>Kuota</span><span></span></div>${list.map(rowHtml).join('')}`
       : `<div class="tbl__empty">Belum ada sesi rutin di hari ${DAYS[day - 1]}.</div>`, { animate });
   }
   function render() { renderHead(); renderRows(shownDay !== null && shownDay !== day); shownDay = day; }

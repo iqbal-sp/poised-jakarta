@@ -134,6 +134,7 @@
     siteLink.href = SITE + (s.path || `/${s.anchor || ''}`);
     history.replaceState(null, '', `#${s.id}`);
     refresh();
+    if (Admin.compact()) nav.querySelector('.ct__item.is-active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: animate ? 'smooth' : 'auto' });
   }
 
   // ---------------- FAQ list

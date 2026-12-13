@@ -75,11 +75,35 @@ window.Admin = (() => {
           <span style="min-width:0"><div class="sb__email" title="${esc(email)}">${esc(email)}</div><div class="sb__role">Masuk sebagai admin</div></span></div>
         <button class="sb__logout" type="button">${icon('keluar', 16)}Keluar</button>
       </div>`;
-    el.querySelector('.sb__logout').addEventListener('click', async () => {
+    // phones and tablets (≤ 1024px, app.css): the sidebar gives way to a bottom navigation bar and a slim top bar with
+    // the wordmark and the account button (email + Keluar in a small menu)
+    const short = { kelas: 'Kelas', pengaturan: 'Pengaturan' };
+    const bnav = document.createElement('nav');
+    bnav.className = 'bnav'; bnav.setAttribute('aria-label', 'Menu admin');
+    bnav.innerHTML = NAV.map(([id, label, ic, href]) =>
+      `<a class="bnav__item${id === page ? ' is-active' : ''}" href="${href}"${id === page ? ' aria-current="page"' : ''}>${icon(ic, 22)}<span>${short[id] || label}</span></a>`).join('');
+    document.body.append(bnav);
+    const top = document.createElement('div');
+    top.className = 'mtop';
+    top.innerHTML = `<span class="mtop__brand"><span class="sb__admin">Admin</span><span class="mtop__logo">POISED JAKARTA</span></span>
+      <button class="mtop__me" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Akun ${esc(email)}">${esc(email[0].toUpperCase())}</button>
+      <div class="mtop__menu" hidden><div class="mtop__email">${esc(email)}</div><div class="sb__role">Masuk sebagai admin</div>
+        <button class="sb__logout mtop__out" type="button">${icon('keluar', 16)}Keluar</button></div>`;
+    document.getElementById('main')?.prepend(top);
+    const me = top.querySelector('.mtop__me'), menu = top.querySelector('.mtop__menu');
+    me.addEventListener('click', () => { const open = menu.hidden; menu.hidden = !open; me.setAttribute('aria-expanded', String(open)); });
+    document.addEventListener('click', e => { if (!menu.hidden && !top.contains(e.target)) { menu.hidden = true; me.setAttribute('aria-expanded', 'false'); } });
+
+    const out = async () => {
       await api('/api/auth/logout', { method: 'POST', body: {} }).catch(() => {});
       location.replace('/admin/login');
-    });
+    };
+    el.querySelector('.sb__logout').addEventListener('click', out);
+    top.querySelector('.mtop__out').addEventListener('click', out);
   }
+
+  // true on phones and tablets, where the layout is a single column (keep in step with app.css)
+  const compact = () => matchMedia('(max-width: 1024px)').matches;
 
   const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EASE = 'cubic-bezier(.22, 1, .36, 1)';
@@ -110,10 +134,22 @@ window.Admin = (() => {
     const at = p => `translateX(${p.x}px) scaleX(${p.w / 100})`;       // the bar is 100px wide; scale = tab width
     if (!active) { bar.style.transform = 'scaleX(0)'; return; }
     const to = { x: active.offsetLeft, w: active.offsetWidth };
-    if (!tabs._ink) { bar.style.transition = 'none'; bar.style.transform = at(to); bar.getBoundingClientRect(); bar.style.transition = ''; }
+    const first = !tabs._ink;
+    if (first) { bar.style.transition = 'none'; bar.style.transform = at(to); bar.getBoundingClientRect(); bar.style.transition = ''; }
     else bar.style.transform = at(to);
     tabs._ink = to;
+    // tabs that scroll sideways (phones): keep the chosen one in view
+    if (tabs.scrollWidth > tabs.clientWidth + 1) {
+      tabs.scrollTo({ left: to.x - (tabs.clientWidth - to.w) / 2, behavior: first || REDUCED() ? 'auto' : 'smooth' });
+    }
   }
+
+  // the bar follows its tab when the window (or a phone's rotation) changes the layout
+  let inkFrame = 0;
+  addEventListener('resize', () => {
+    cancelAnimationFrame(inkFrame);
+    inkFrame = requestAnimationFrame(() => document.querySelectorAll('.tabs').forEach(t => { if (t._ink) { t._ink = null; ink(t); } }));
+  });
 
   // ---- swap a block's content with a short crossfade (out 110 ms, in 260 ms). Quick repeated calls only show the last.
   function swap(el, html, { animate = true } = {}) {
@@ -177,5 +213,5 @@ window.Admin = (() => {
     try { await render({ email }); } catch (err) { toast(err.message, { error: true }); console.error(err); }
   }
 
-  return { uploadPhoto, sitePhoto, api, toast, icon, esc, fmt, addDays, mondayOf, weekday, HARI, HARI_PENDEK, BULAN, start, setTabs, ink, swap, hideSoft, closeDialog, firstPaint };
+  return { compact, uploadPhoto, sitePhoto, api, toast, icon, esc, fmt, addDays, mondayOf, weekday, HARI, HARI_PENDEK, BULAN, start, setTabs, ink, swap, hideSoft, closeDialog, firstPaint };
 })();

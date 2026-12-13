@@ -52,11 +52,14 @@ Admin.start(async () => {
   function renderStats() {
     const st = week.stats, pct = st.capacity ? Math.round(st.filled / st.capacity * 100) : 0;
     const firstFull = scheduled().find(s => s.full);
+    let i = 0;
+    // on phones the three cards are a wallet stack (app.css): the ones behind show their title and number on the edge
     const card = (title, ic, color, soft, num, cap, chart) => `
-      <article class="st">
+      <article class="st st--${i}" data-i="${i++}" style="--tone:${color};--tone-soft:${soft}">
         <div class="st__top">
           <span class="st__title"><span class="st__chip" style="background:${soft};color:${color}">${icon(ic, 16)}</span>${title}</span>
           <span class="st__arrow">${icon('arrow-up-right', 16)}</span>
+          <span class="st__peek" aria-hidden="true">${num}</span>
         </div>
         <div class="st__bottom">
           <div><div class="st__num">${num}</div><div class="st__cap">${cap}</div></div>
@@ -73,9 +76,33 @@ Admin.start(async () => {
       card('Waitlist', 'waitlist', 'var(--slate)', 'var(--slate-soft)', st.waitlist,
         st.full_sessions ? `<b style="color:var(--slate)">${st.full_sessions} sesi penuh</b>${firstFull ? ` · ${fmt.short(firstFull.date)}` : ''}` : 'Belum ada yang menunggu',
         dotChart((s, r) => r < s.filled ? (s.full ? 'var(--slate)' : '#C9D4E3') : null));
-    if (painted) swap($('stats'), html);                       // another week: a quiet crossfade
+    if (painted) { swap($('stats'), html); setTimeout(stack, 120); }   // another week: a quiet crossfade (new cards land at 110 ms)
     else { $('stats').innerHTML = html; firstPaint($('stats')); }   // first paint: cards rise, dot columns grow
+    stack();
   }
+
+  // ---------------- the wallet stack (phones): which card is in front; tap a card behind to bring it forward
+  let front = 0;
+  const WALLET = matchMedia('(max-width: 720px)');
+  function stack() {
+    const el = $('stats');
+    el.classList.toggle('is-wallet', WALLET.matches);
+    const order = [front, ...[0, 1, 2].filter(n => n !== front)];          // front first, then the rest in their order
+    el.style.setProperty('--n', 3);
+    order.forEach((n, depth) => {
+      const c = el.querySelector(`.st[data-i="${n}"]`);
+      if (!c) return;
+      c.style.setProperty('--depth', depth);
+      c.classList.toggle('is-front', depth === 0);
+      if (WALLET.matches) { c.setAttribute('role', 'button'); c.tabIndex = depth === 0 ? -1 : 0; c.setAttribute('aria-expanded', String(depth === 0)); }
+      else { c.removeAttribute('role'); c.removeAttribute('tabindex'); c.removeAttribute('aria-expanded'); }
+    });
+  }
+  WALLET.addEventListener('change', stack);
+  const bringForward = c => { if (!c || !WALLET.matches || c.classList.contains('is-front')) return; front = Number(c.dataset.i); stack(); };
+  $('stats').addEventListener('click', e => bringForward(e.target.closest('.st')));
+  $('stats').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const c = e.target.closest('.st'); if (c && !c.classList.contains('is-front')) { e.preventDefault(); bringForward(c); } } });
+
 
   function renderTabs() {
     const item = (key, label, num, mark) => ({ key, html: `${label} <b>${num}</b>${mark ? '<i class="tab__mark" title="Ada sesi penuh"></i>' : ''}` });
@@ -85,17 +112,17 @@ Admin.start(async () => {
     })], day, 'data-day');
   }
 
-  const COLS = 'grid-template-columns: var(--s-cols); column-gap: 12px';   // widths in app.css (narrower set on small laptops)
+  // column widths live in app.css (.r-sess): a narrower set on small laptops, a card per session on phones
   function row(s) {
     let filled;
     if (s.status === 'cancelled') filled = '<span class="pill pill--dibatalkan">Dibatalkan</span>';
-    else if (s.full) filled = `<span class="pill pill--penuh">Penuh · ${s.filled}/${s.capacity}</span>`;
+    else if (s.full) filled = `<span class="pill pill--penuh">Penuh · ${s.filled}/${s.capacity}</span><span class="s-count is-full">${s.filled}/${s.capacity}</span>`;
     else filled = `<span class="meter"><span class="meter__bar"><i style="width:${Math.round(s.filled / s.capacity * 100)}%"></i></span>${s.filled}/${s.capacity}</span>`;
-    return `<a class="tbl__row${s.status === 'cancelled' ? ' is-cancelled' : ''}" style="${COLS}" href="/admin/sesi?id=${s.id}">
-      <span class="s-time">${esc(s.start)} – ${esc(s.end)}</span>
-      <span><div class="s-name">${esc(s.title)}</div><div class="s-cat">${esc(s.category)}</div></span>
+    return `<a class="tbl__row r-sess${s.status === 'cancelled' ? ' is-cancelled' : ''}" href="/admin/sesi?id=${s.id}">
+      <span class="s-time"><span class="s-start">${esc(s.start)}</span><span class="s-dash"> – </span><span class="s-end">${esc(s.end)}</span></span>
+      <span class="s-main"><div class="s-name">${esc(s.title)}${s.full && s.status !== 'cancelled' ? '<span class="s-badge">Penuh</span>' : ''}</div><div class="s-cat">${s.teacher ? `<span class="s-who">${esc(s.teacher.name)} · </span>` : ''}${esc(s.category)}</div></span>
       <span class="s-teacher">${esc(s.teacher?.name || '—')}</span>
-      <span>${filled}</span>
+      <span class="s-fill">${filled}</span>
       <span class="s-wait${s.waitlist ? ' has' : ''}">${s.waitlist || '—'}</span>
       <span class="s-go">${icon('chevron-right', 16)}</span>
     </a>`;
@@ -103,7 +130,7 @@ Admin.start(async () => {
 
   // one tray per day, as in Figma (1614:10421): "Senin 14 Des … 4 sesi", then the card with the sessions
   function tray(d) {
-    const head = `<div class="tbl__head" style="${COLS}"><span>Jam</span><span>Kelas</span><span>Pengajar</span><span>Terisi</span><span>Waitlist</span><span></span></div>`;
+    const head = `<div class="tbl__head r-sess"><span>Jam</span><span>Kelas</span><span>Pengajar</span><span>Terisi</span><span>Waitlist</span><span></span></div>`;
     const live = d.sessions.filter(s => s.status === 'scheduled').length;
     const dt = new Date(`${d.date}T00:00:00Z`);
     return `<div class="tray">

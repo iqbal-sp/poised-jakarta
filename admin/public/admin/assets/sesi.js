@@ -55,15 +55,15 @@ Admin.start(async () => {
     const first = shownKey === null;
     shownKey = key;
     const numbered = tab === 'waitlist';
-    const cols = `grid-template-columns:${numbered ? '32px ' : ''}minmax(0,1fr) 180px 176px 120px`;
+    const rc = `r-book${numbered ? ' r-book--num' : ''}`;            // columns in app.css; a card per name on phones
     swap($('table'), list.length ? `
-      <div class="tbl__head" style="${cols}">${numbered ? '<span>#</span>' : ''}<span>Nama</span><span>No. WhatsApp</span><span>Status</span><span style="text-align:center">Tampilkan nama</span></div>
-      ${list.map((b, i) => `<div class="tbl__row" style="${cols};min-height:60px" data-id="${b.id}">
-        ${numbered ? `<span style="color:var(--muted);font-weight:600">${i + 1}</span>` : ''}
-        <span style="font-weight:500">${esc(b.name)}</span>
-        <span style="color:var(--muted)">${esc(b.phone || '—')}</span>
-        <span><select class="status-select is-${b.status}" data-field="status" aria-label="Status ${esc(b.name)}">${STATUS.map(([v, l]) => `<option value="${v}"${v === b.status ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
-        <span style="display:grid;place-items:center"><input class="check" type="checkbox" data-field="show_name"${b.show_name ? ' checked' : ''} aria-label="Tampilkan nama ${esc(b.name)} di website"></span>
+      <div class="tbl__head ${rc}">${numbered ? '<span>#</span>' : ''}<span>Nama</span><span>No. WhatsApp</span><span>Status</span><span style="text-align:center">Tampilkan nama</span></div>
+      ${list.map((b, i) => `<div class="tbl__row ${rc}" data-id="${b.id}">
+        ${numbered ? `<span class="b-no">${i + 1}</span>` : ''}
+        <span class="b-name">${esc(b.name)}</span>
+        <span class="b-phone">${esc(b.phone || '—')}</span>
+        <span class="b-status"><select class="status-select is-${b.status}" data-field="status" aria-label="Status ${esc(b.name)}">${STATUS.map(([v, l]) => `<option value="${v}"${v === b.status ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
+        <label class="b-show"><input class="check" type="checkbox" data-field="show_name"${b.show_name ? ' checked' : ''} aria-label="Tampilkan nama ${esc(b.name)} di website"><span class="b-show__label">Tampilkan nama</span></label>
       </div>`).join('')}`
       : `<div class="tbl__empty">${tab === 'peserta' ? 'Belum ada peserta. Klik “Tambah nama”.' : tab === 'waitlist' ? 'Tidak ada yang menunggu.' : 'Tidak ada yang batal.'}</div>`,
       { animate: !first });

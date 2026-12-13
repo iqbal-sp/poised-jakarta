@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/admin/assets/app.css?v=17">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=25">
 </head>
 <body data-nav="jadwal">
   <div class="app">
@@ -40,13 +40,13 @@
         <div class="tray" style="margin-top:16px">
           <div class="tray__head"><span class="tray__title" id="tray-title"></span><span class="tray__meta" id="tray-meta"></span></div>
           <form class="tray__card" id="add-form" hidden style="margin-bottom:8px">
-            <div class="tbl__row" style="grid-template-columns:minmax(0,1fr) 180px 150px auto auto;padding-top:14px;padding-bottom:14px;align-items:end">
+            <div class="tbl__row r-add">
               <label class="field"><span class="field__label">Nama</span><input class="input" name="name" placeholder="Nama lengkap" required maxlength="80" autocomplete="off"></label>
               <label class="field"><span class="field__label">No. WhatsApp</span><input class="input" name="phone" placeholder="+62" maxlength="30" inputmode="tel" autocomplete="off"></label>
               <label class="field"><span class="field__label">Status</span>
                 <select class="select" name="status"><option value="ditahan">Ditahan</option><option value="lunas">Lunas</option><option value="waitlist">Waitlist</option></select></label>
-              <label style="display:flex;align-items:center;gap:8px;height:40px;white-space:nowrap"><input class="check" type="checkbox" name="show_name" checked>Tampilkan nama</label>
-              <span style="display:flex;gap:8px"><button class="btn" type="button" id="add-cancel">Batal</button><button class="btn btn--glaze" type="submit">Simpan</button></span>
+              <label class="r-add__show"><input class="check" type="checkbox" name="show_name" checked>Tampilkan nama</label>
+              <span class="r-add__btns"><button class="btn" type="button" id="add-cancel">Batal</button><button class="btn btn--glaze" type="submit">Simpan</button></span>
             </div>
             <p class="form-error" id="add-error" hidden style="padding:0 20px 14px"></p>
           </form>
@@ -73,7 +73,7 @@
   </dialog>
 
   <script src="/admin/assets/icons.js?v=1"></script>
-  <script src="/admin/assets/app.js?v=7"></script>
-  <script src="/admin/assets/sesi.js?v=3"></script>
+  <script src="/admin/assets/app.js?v=10"></script>
+  <script src="/admin/assets/sesi.js?v=4"></script>
 </body>
 </html>
