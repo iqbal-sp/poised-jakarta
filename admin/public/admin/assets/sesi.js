@@ -111,22 +111,42 @@ Admin.start(async () => {
     } catch (err) { toast(err.message, { error: true }); }
   });
 
-  // ---- add a name
+  // ---- add a name. Desktop: the form opens inside the list. Phones and tablets: it rises as a bottom sheet.
   const form = $('add-form');
-  $('add-open').addEventListener('click', () => {
-    form.hidden = false; form.reset();
+  const scrim = document.createElement('div');
+  scrim.className = 'sheet-scrim'; document.body.append(scrim);
+  function openAdd() {
+    form.hidden = false; form.reset(); form.classList.remove('is-closing');
     form.status.value = data.session.full ? 'waitlist' : 'ditahan';
     $('add-error').hidden = true;
-    form.name.focus({ preventScroll: Admin.compact() });
-    if (Admin.compact()) form.scrollIntoView({ block: 'start', behavior: 'smooth' });   // the whole form, buttons included
-  });
-  $('add-cancel').addEventListener('click', () => { form.hidden = true; });
+    const s = data.session;
+    $('add-sub').textContent = `${s.title} · ${fmt.dayLong(s.date)} · ${s.start}${s.full ? ' · sesi penuh, masuk waitlist' : ''}`;
+    if (Admin.compact()) {
+      form.classList.add('is-sheet'); scrim.classList.add('is-on');
+      document.documentElement.classList.add('is-locked');
+      setTimeout(() => form.name.focus({ preventScroll: true }), 320);    // after the sheet has risen
+    } else form.name.focus();
+  }
+  function closeAdd() {
+    if (form.hidden) return;
+    if (!form.classList.contains('is-sheet') || matchMedia('(prefers-reduced-motion: reduce)').matches) { finishClose(); return; }
+    form.classList.add('is-closing'); scrim.classList.remove('is-on');
+    setTimeout(finishClose, 260);
+  }
+  function finishClose() {
+    form.hidden = true; form.classList.remove('is-sheet', 'is-closing'); scrim.classList.remove('is-on');
+    document.documentElement.classList.remove('is-locked');
+  }
+  $('add-open').addEventListener('click', openAdd);
+  $('add-cancel').addEventListener('click', closeAdd);
+  scrim.addEventListener('click', closeAdd);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !form.hidden && !$('dlg').open) closeAdd(); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const body = { name: form.name.value, phone: form.phone.value, status: form.status.value, show_name: form.show_name.checked };
     try {
       data = await api(`/api/admin/sessions/${id}/bookings`, { method: 'POST', body });
-      form.hidden = true; tab = body.status === 'waitlist' ? 'waitlist' : 'peserta'; render(); toast(`${body.name.trim()} ditambahkan`);
+      closeAdd(); tab = body.status === 'waitlist' ? 'waitlist' : 'peserta'; render(); toast(`${body.name.trim()} ditambahkan`);
     } catch (err) { $('add-error').textContent = err.message; $('add-error').hidden = false; }
   });
 

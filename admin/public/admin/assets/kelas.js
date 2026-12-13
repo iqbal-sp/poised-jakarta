@@ -101,11 +101,17 @@
     const isNew = sel === 'new', d = draft, kelas = tab === 'kelas';
     const title = isNew ? (kelas ? 'Kelas baru' : 'Pengajar baru') : (base.name || '');
     const photo = d.photo ? `<img src="${esc(sitePhoto(d.photo))}" alt="">` : icon('image', 22);
+    // phones/tablets: a subtitle under the title, the close button in the head, and "Tampil di website" as its own
+    // settings row near the end (the head toggle is the desktop one; app.css shows one or the other)
+    const sub = isNew ? (kelas ? `Kelas ${d.category} baru` : 'Pengajar baru')
+      : kelas ? `${base.category} · ${base.teachers.length ? `${base.teachers.length} pengajar` : 'belum ada pengajar'}`
+      : `Pengajar · ${base.classes.length ? `${base.classes.length} kelas` : 'belum ada kelas'}`;
+    const tg = cls => `<label class="tg ${cls}"><span class="tg__text">Tampil</span><input type="checkbox" class="tg__input" data-f="visible"${d.visible ? ' checked' : ''}><span class="tg__track" aria-hidden="true"></span></label>`;
     return `<form class="kp-form" id="form" novalidate>
       <div class="kp-form__head">
-        <h2 class="kp-form__title" id="form-title">${esc(title)}</h2>
-        <label class="tg"><span>Tampil</span><input type="checkbox" class="tg__input" data-f="visible"${d.visible ? ' checked' : ''}><span class="tg__track" aria-hidden="true"></span></label>
-        <button type="button" class="kp-close" data-close aria-label="Tutup">${icon('chevron-down', 20)}</button>
+        <div class="kp-form__titles"><h2 class="kp-form__title" id="form-title">${esc(title)}</h2><p class="kp-form__sub" id="form-sub">${esc(sub)}</p></div>
+        ${tg('kp-tg-head')}
+        <button type="button" class="kp-close" data-close aria-label="Tutup">${icon('close', 18)}</button>
       </div>
       <div class="kp-photo">
         <button type="button" class="kp-photo__img${d.photo ? '' : ' is-empty'}${kelas ? '' : ' is-portrait'}" data-photo aria-label="Ganti foto">${photo}</button>
@@ -135,7 +141,12 @@
         <textarea class="input input--area kp-bio" data-f="bio" maxlength="4000" placeholder="Beberapa paragraf? Pisahkan dengan baris kosong.">${esc(d.bio)}</textarea></label>
       <div class="field"><span class="field__label" id="lbl-classes">Kelas yang diajar</span>
         <button type="button" class="select input--lg kp-multi" data-pick="classes" aria-labelledby="lbl-classes" aria-haspopup="dialog">${esc(multiLabel(d.classes, className, 'Pilih kelas'))}</button></div>`}
-      <button type="submit" class="btn btn--glaze kp-save" id="save" disabled>${isNew ? (kelas ? 'Tambah kelas' : 'Tambah pengajar') : 'Simpan'}</button>
+      <div class="kp-vis">
+        <div class="kp-vis__text"><span class="kp-vis__t">Tampil di website</span>
+          <span class="kp-vis__hint">${kelas ? 'Kelas ini muncul di Class guide.' : 'Pengajar ini muncul di roda Teachers.'} Matikan untuk menyembunyikan.</span></div>
+        ${tg('kp-tg-row')}
+      </div>
+      <div class="kp-foot"><button type="submit" class="btn btn--glaze kp-save" id="save" disabled>${isNew ? (kelas ? 'Tambah kelas' : 'Tambah pengajar') : 'Simpan'}</button></div>
     </form>`;
   }
 
@@ -251,7 +262,12 @@
       draft = formOf(item(keep)); base = formOf(item(keep));
       drawHead(); drawList(false); markSel();
       if (isNew) drawPanel(false);
-      else { panelEl.querySelector('#form-title').textContent = base.name; btn.textContent = label; syncInputs(); refreshSave(); }
+      else {
+        panelEl.querySelector('#form-title').textContent = base.name;
+        const x = item(keep), sub = panelEl.querySelector('#form-sub');
+        if (sub) sub.textContent = tab === 'kelas' ? `${x.category} · ${x.teachers.length ? `${x.teachers.length} pengajar` : 'belum ada pengajar'}` : `Pengajar · ${x.classes.length ? `${x.classes.length} kelas` : 'belum ada kelas'}`;
+        btn.textContent = label; syncInputs(); refreshSave();
+      }
       writeHash();
       toast(isNew ? `${base.name} ditambahkan.` : 'Tersimpan. Website sudah diperbarui.');
     } catch (err) {
@@ -277,7 +293,7 @@
     try {
       const r = await api(`${K().url}/${id}`, { method: 'PATCH', body: { visible: on } });
       data = r.catalog;
-      if (sel === id && draft) { draft.visible = on; base.visible = on; const t = panelEl.querySelector('[data-f="visible"]'); if (t) t.checked = on; }
+      if (sel === id && draft) { draft.visible = on; base.visible = on; panelEl.querySelectorAll('[data-f="visible"]').forEach(t => { t.checked = on; }); }
       row?.classList.toggle('is-off', !on);
       const tray = row?.closest('.tray');
       if (tray) {                                   // the tray's "· n belum tampil", without redrawing the rows
@@ -330,6 +346,7 @@
   });
   panelEl.addEventListener('change', e => {
     if (e.target.dataset.f !== 'visible' || !draft) return;
+    panelEl.querySelectorAll('[data-f="visible"]').forEach(t => { t.checked = e.target.checked; });   // the two toggles stay in step
     if (sel === 'new') { draft.visible = e.target.checked; return; }
     setVisible(sel, e.target.checked, null);
   });

@@ -172,7 +172,10 @@ window.Admin = (() => {
   }
   function closeDialog(dlg) {
     if (REDUCED() || !dlg.open) { dlg.close(); return; }
-    dlg.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(4px) scale(.98)' }], { duration: 150, easing: 'ease-in' })
+    const sheet = compact();                    // phones and tablets: dialogs are bottom sheets and slide back down
+    dlg.animate(sheet ? [{ transform: 'none' }, { transform: 'translateY(100%)' }]
+      : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(4px) scale(.98)' }],
+    { duration: sheet ? 260 : 150, easing: sheet ? 'cubic-bezier(.4, 0, 1, 1)' : 'ease-in' })
       .onfinish = () => dlg.close();
   }
 

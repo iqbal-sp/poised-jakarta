@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/admin/assets/app.css?v=27">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=35">
 </head>
 <body data-nav="jadwal" data-page="sesi">
   <div class="app">
@@ -40,17 +40,19 @@
         </div>
         <div class="tray" style="margin-top:16px">
           <div class="tray__head"><span class="tray__title" id="tray-title"></span><span class="tray__meta" id="tray-meta"></span></div>
-          <form class="tray__card" id="add-form" hidden style="margin-bottom:8px">
+          <form class="tray__card" id="add-form" hidden style="margin-bottom:8px" aria-labelledby="add-title">
+            <div class="sheet-head"><h2 class="sheet-head__title" id="add-title">Tambah nama</h2><p class="sheet-head__sub" id="add-sub"></p></div>
             <div class="tbl__row r-add">
               <label class="field"><span class="field__label">Nama</span><input class="input" name="name" placeholder="Nama lengkap" required maxlength="80" autocomplete="off"></label>
               <label class="field"><span class="field__label">No. WhatsApp</span><input class="input" name="phone" placeholder="+62" maxlength="30" inputmode="tel" autocomplete="off"></label>
               <label class="field"><span class="field__label">Status</span>
                 <select class="select" name="status"><option value="ditahan">Ditahan</option><option value="lunas">Lunas</option><option value="waitlist">Waitlist</option></select></label>
               <label class="r-add__show"><input class="check" type="checkbox" name="show_name" checked>Tampilkan nama</label>
-              <span class="r-add__btns"><button class="btn" type="button" id="add-cancel">Batal</button><button class="btn btn--glaze" type="submit">Simpan</button></span>
+              <span class="r-add__btns"><button class="btn" type="button" id="add-cancel"><span class="wide-only">Batal</span><span class="narrow-only">Tutup</span></button><button class="btn btn--glaze" type="submit">Simpan</button></span>
             </div>
             <p class="form-error" id="add-error" hidden style="padding:0 20px 14px"></p>
           </form>
+          <p class="b-hint">Centang = nama tampil di website</p>
           <div class="tray__card" id="table"></div>
         </div>
       </section>
@@ -68,13 +70,13 @@
       <p class="form-error" id="dlg-error" hidden></p>
       <div class="dlg__foot">
         <button class="btn btn--text btn--danger" type="button" id="dlg-cancel-session"></button>
-        <span class="dlg__btns"><button class="btn" type="button" id="dlg-close">Batal</button><button class="btn btn--glaze" type="submit" id="dlg-save">Simpan perubahan</button></span>
+        <span class="dlg__btns"><button class="btn" type="button" id="dlg-close"><span class="wide-only">Batal</span><span class="narrow-only">Tutup</span></button><button class="btn btn--glaze" type="submit" id="dlg-save">Simpan perubahan</button></span>
       </div>
     </form>
   </dialog>
 
-  <script src="/admin/assets/icons.js?v=1"></script>
-  <script src="/admin/assets/app.js?v=10"></script>
-  <script src="/admin/assets/sesi.js?v=6"></script>
+  <script src="/admin/assets/icons.js?v=2"></script>
+  <script src="/admin/assets/app.js?v=11"></script>
+  <script src="/admin/assets/sesi.js?v=7"></script>
 </body>
 </html>
