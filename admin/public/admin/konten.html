@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Konten · Admin Poised Jakarta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=17">
+</head>
+<body data-nav="konten">
+  <div class="app">
+    <aside id="sidebar"></aside>
+    <main class="main" id="main">
+      <header class="ph">
+        <div class="ph__row">
+          <div>
+            <h1 class="ph__title">Konten</h1>
+            <p class="ph__sub">Pilih bagian di kiri, ubah teks atau fotonya, lalu Simpan. Perubahan langsung tayang.</p>
+          </div>
+          <div class="ph__actions" style="gap:16px">
+            <a class="btn btn--text ct-site" id="view-site" href="https://poisedjakarta.com/" target="_blank" rel="noopener">Lihat website</a>
+            <button class="btn btn--glaze" type="button" id="save" disabled>Simpan</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="ct">
+        <nav class="ct__nav" id="sections" aria-label="Bagian website"></nav>
+        <div class="ct__editor" id="editor"><p class="loading">Memuat…</p></div>
+      </div>
+    </main>
+  </div>
+  <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" hidden>
+
+  <script src="/admin/assets/icons.js?v=1"></script>
+  <script src="/admin/assets/app.js?v=7"></script>
+  <script src="/admin/assets/konten.js?v=3"></script>
+</body>
+</html>

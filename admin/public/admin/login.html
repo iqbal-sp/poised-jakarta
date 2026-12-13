@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Masuk · Admin Poised Jakarta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="preload" href="/admin/assets/svetze.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/admin/assets/login.css?v=3">
+</head>
+<body>
+  <main class="lg">
+    <div class="lg__card">
+      <img class="lg__photo" src="/admin/assets/login-photo.jpg" width="825" height="1100" alt="Dua member berlatih di barre Poised, dekat jendela studio">
+
+      <div class="lg__side">
+        <p class="lg__logo" aria-label="Poised Jakarta">POISED JAKARTA</p>
+
+        <!-- step 1: email -->
+        <form class="lg__step" id="step-email" novalidate>
+          <div class="lg__head">
+            <h1 class="lg__title">Masuk ke dashboard admin</h1>
+            <p class="lg__sub">Yuk, masukkan email kamu! Kode 6 digit untuk masuk bakal dikirim ke kotak emailmu.</p>
+          </div>
+          <div class="lg__fields">
+            <label class="lg__field">
+              <span class="lg__label">Email</span>
+              <input class="lg__input" id="email" name="email" type="email" inputmode="email" autocomplete="email"
+                     placeholder="nama@poisedjakarta.com" required>
+            </label>
+            <p class="lg__error" id="email-error" role="alert" hidden></p>
+            <button class="lg__btn" type="submit"><span>Kirim kode</span></button>
+          </div>
+        </form>
+
+        <!-- step 2: the code -->
+        <form class="lg__step" id="step-code" novalidate hidden>
+          <div class="lg__head">
+            <h1 class="lg__title">Cek email kamu</h1>
+            <p class="lg__sub">Kode 6 digit sudah dikirim ke <strong id="sent-to"></strong>. Berlaku 10 menit.</p>
+          </div>
+          <div class="lg__fields">
+            <fieldset class="lg__code" aria-describedby="code-error">
+              <legend class="lg__label">Kode</legend>
+              <div class="lg__digits" id="digits">
+                <input class="lg__digit" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1">
+                <input class="lg__digit" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+                <input class="lg__digit" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+                <input class="lg__digit" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+                <input class="lg__digit" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+                <input class="lg__digit" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+              </div>
+            </fieldset>
+            <p class="lg__error" id="code-error" role="alert" hidden></p>
+            <p class="lg__dev" id="dev-code" hidden></p>
+            <button class="lg__btn" type="submit"><span>Masuk</span></button>
+            <div class="lg__links">
+              <button class="lg__link" type="button" id="resend">Kirim ulang kode</button>
+              <button class="lg__link" type="button" id="change">Ganti email</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script src="/admin/assets/login.js?v=3" defer></script>
+</body>
+</html>

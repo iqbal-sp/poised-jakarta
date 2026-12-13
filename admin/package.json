@@ -1,0 +1,20 @@
+{
+  "name": "poised-admin",
+  "private": true,
+  "type": "module",
+  "description": "Poised Jakarta admin dashboard: Cloudflare Worker + D1",
+  "scripts": {
+    "dev": "wrangler dev",
+    "seed:build": "node seed/build-seed.mjs",
+    "db:migrate": "wrangler d1 migrations apply poised-admin --local",
+    "db:seed": "wrangler d1 execute poised-admin --local --file seed/seed.sql",
+    "db:sample": "wrangler d1 execute poised-admin --local --file seed/sample-bookings.sql",
+    "db:reset": "rm -rf .wrangler/state/v3/d1 && npm run seed:build && npm run db:migrate && npm run db:seed && npm run db:sample",
+    "test": "node --test test/*.test.js",
+    "sync:site": "node seed/sync-site-schedule.mjs --remote",
+    "sync:site:local": "node seed/sync-site-schedule.mjs --local"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

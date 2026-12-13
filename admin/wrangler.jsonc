@@ -1,0 +1,43 @@
+// Poised admin Worker: the dashboard (/admin) and its data API (/api/*), on poisedjakarta.com next to the site Worker
+// ("poised-jakarta", ../wrangler.jsonc), which stays unchanged. Same Cloudflare account (Windy's).
+//
+// Local:  cd admin && npm install && npm run db:reset && npm run dev     → http://localhost:8788
+// Live: D1 exists; the login email + AUTH_SECRET still to set up — see admin/README.md.
+{
+  "name": "poised-admin",
+  "account_id": "24ab972fc427a97f581f391293821339",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-03",
+
+  // dashboard pages; /api/* and /admin* reach the Worker first (it checks the session before serving a page)
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "poised-admin",
+      // created 2026-12-13 in Windy's account (region APAC)
+      "database_id": "276a1c84-b802-4290-a4a8-7ef97381eca5",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // login codes are emailed with Cloudflare Email Service (Email Sending). The sender domain must be onboarded:
+  // `npx wrangler email sending enable poisedjakarta.com`. On the Workers Free plan it only reaches verified
+  // destination addresses — fine here, the admins are a fixed short list. AUTH_SECRET is a secret:
+  // `npx wrangler secret put AUTH_SECRET`.
+  "send_email": [
+    { "name": "EMAIL", "allowed_sender_addresses": ["login@poisedjakarta.com"] }
+  ],
+
+  "routes": [
+    { "pattern": "poisedjakarta.com/api/*", "zone_name": "poisedjakarta.com" },
+    { "pattern": "poisedjakarta.com/admin*", "zone_name": "poisedjakarta.com" }
+  ],
+
+  "dev": { "port": 8788 }
+}

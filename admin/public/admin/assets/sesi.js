@@ -1,0 +1,145 @@
+// D2 Detail sesi: who is booked (Peserta / Waitlist / Batal), status and "show name" saved on change, add a name,
+// raise the next person from the waitlist when a spot opens, and "Ubah sesi ini" (teacher, kuota, cancel — this date only).
+Admin.start(async () => {
+  const { api, toast, icon, esc, fmt, mondayOf, setTabs, swap, closeDialog } = Admin;
+  const $ = id => document.getElementById(id);
+  const id = new URLSearchParams(location.search).get('id');
+  if (!/^\d+$/.test(id || '')) { location.replace('/admin/'); return; }
+
+  let data = null, tab = 'peserta', options = null, shownKey = null;
+  const STATUS = [['ditahan', 'Ditahan'], ['lunas', 'Lunas'], ['waitlist', 'Waitlist'], ['batal', 'Batal']];
+
+  function render() {
+    const s = data.session;
+    document.title = `${s.title} · Admin Poised Jakarta`;
+    $('back').innerHTML = `${icon('back', 16)}Jadwal`;
+    $('back').href = `/admin/?start=${mondayOf(s.date)}&day=${s.date}`;
+    $('title').textContent = s.title;
+
+    const filledPill = s.status === 'cancelled' ? '<span class="pill pill--dibatalkan">Dibatalkan</span>' : s.full ? '<span class="pill pill--penuh">Penuh</span>' : '';
+    $('facts').innerHTML = [
+      ['Tanggal', fmt.long(s.date)], ['Jam', `${s.start} – ${s.end}`], ['Pengajar', s.teacher?.name || '—'],
+      ['Terisi', `${s.filled} / ${s.capacity} ${filledPill}`],
+    ].map(([k, v]) => `<div class="fact"><span class="fact__k">${k}</span><span class="fact__v">${k === 'Terisi' ? v : esc(v)}</span></div>`).join('');
+
+    // a spot opened and people are waiting → offer to raise the first one
+    const free = s.capacity - s.filled, next = data.waitlist[0];
+    $('spot-note').hidden = !(s.status === 'scheduled' && free > 0 && next);
+    if (next) $('spot-text').innerHTML = `Ada ${free} spot kosong. Naikkan <b>${esc(next.name)}</b> dari waitlist? Lalu kabari dia lewat WhatsApp.`;
+
+    const tabs = [['peserta', 'Peserta', data.participants.length], ['waitlist', 'Waitlist', data.waitlist.length]];
+    if (data.cancelled.length) tabs.push(['batal', 'Batal', data.cancelled.length]);
+    if (!tabs.some(t => t[0] === tab)) tab = 'peserta';
+    setTabs($('tabs'), tabs.map(([k, l, n]) => ({ key: k, html: `${l} <b>${n}</b>` })), tab, 'data-tab');
+    $('add-open').innerHTML = `${icon('plus', 16)}Tambah nama`;
+    $('edit-session').hidden = false;
+
+    const list = tab === 'peserta' ? data.participants : tab === 'waitlist' ? data.waitlist : data.cancelled;
+    const held = data.participants.filter(b => b.status === 'ditahan').length;
+    if (tab === 'peserta') { $('tray-title').textContent = `${list.length} orang`; $('tray-meta').textContent = list.length ? `${held} belum bayar · ${list.length - held} lunas` : ''; }
+    if (tab === 'waitlist') { $('tray-title').textContent = `${list.length} menunggu`; $('tray-meta').textContent = list.length ? 'urut sesuai waktu ditambahkan' : ''; }
+    if (tab === 'batal') { $('tray-title').textContent = `${list.length} batal`; $('tray-meta').textContent = 'tidak tampil di website'; }
+
+    // the table: same people in the same tab → only the changed controls update (the status colour fades);
+    // another tab or someone moved in/out → a short crossfade to the new list
+    const key = `${tab}:${list.map(b => b.id).join(',')}`;
+    if (key === shownKey) {
+      for (const b of list) {
+        const row = $('table').querySelector(`[data-id="${b.id}"]`); if (!row) continue;
+        row.classList.remove('is-saving');
+        const sel = row.querySelector('[data-field="status"]'); sel.disabled = false; sel.value = b.status; sel.className = `status-select is-${b.status}`;
+        const chk = row.querySelector('[data-field="show_name"]'); chk.disabled = false; chk.checked = b.show_name;
+      }
+      return;
+    }
+    const first = shownKey === null;
+    shownKey = key;
+    const numbered = tab === 'waitlist';
+    const cols = `grid-template-columns:${numbered ? '32px ' : ''}minmax(0,1fr) 180px 176px 120px`;
+    swap($('table'), list.length ? `
+      <div class="tbl__head" style="${cols}">${numbered ? '<span>#</span>' : ''}<span>Nama</span><span>No. WhatsApp</span><span>Status</span><span style="text-align:center">Tampilkan nama</span></div>
+      ${list.map((b, i) => `<div class="tbl__row" style="${cols};min-height:60px" data-id="${b.id}">
+        ${numbered ? `<span style="color:var(--muted);font-weight:600">${i + 1}</span>` : ''}
+        <span style="font-weight:500">${esc(b.name)}</span>
+        <span style="color:var(--muted)">${esc(b.phone || '—')}</span>
+        <span><select class="status-select is-${b.status}" data-field="status" aria-label="Status ${esc(b.name)}">${STATUS.map(([v, l]) => `<option value="${v}"${v === b.status ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
+        <span style="display:grid;place-items:center"><input class="check" type="checkbox" data-field="show_name"${b.show_name ? ' checked' : ''} aria-label="Tampilkan nama ${esc(b.name)} di website"></span>
+      </div>`).join('')}`
+      : `<div class="tbl__empty">${tab === 'peserta' ? 'Belum ada peserta. Klik “Tambah nama”.' : tab === 'waitlist' ? 'Tidak ada yang menunggu.' : 'Tidak ada yang batal.'}</div>`,
+      { animate: !first });
+  }
+
+  async function load() { data = await api(`/api/admin/sessions/${id}`); render(); }
+
+  // ---- edits in the table: saved at once
+  $('table').addEventListener('change', async e => {
+    const el = e.target.closest('[data-field]'); if (!el) return;
+    const row = el.closest('[data-id]');
+    const body = el.dataset.field === 'status' ? { status: el.value } : { show_name: el.checked };
+    if (el.dataset.field === 'status') el.className = `status-select is-${el.value}`;   // the colour follows the choice at once
+    el.disabled = true; row.classList.add('is-saving');
+    try {
+      data = await api(`/api/admin/bookings/${row.dataset.id}`, { method: 'PATCH', body });
+      render(); toast(el.dataset.field === 'status' ? 'Status disimpan' : 'Disimpan');
+    } catch (err) { toast(err.message, { error: true }); shownKey = null; render(); }
+  });
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && b.dataset.tab !== tab) { tab = b.dataset.tab; render(); } });
+
+  $('promote').addEventListener('click', async () => {
+    const next = data.waitlist[0]; if (!next) return;
+    try {
+      data = await api(`/api/admin/bookings/${next.id}`, { method: 'PATCH', body: { status: 'ditahan' } });
+      tab = 'peserta'; render(); toast(`${next.name} masuk sebagai Ditahan`);
+    } catch (err) { toast(err.message, { error: true }); }
+  });
+
+  // ---- add a name
+  const form = $('add-form');
+  $('add-open').addEventListener('click', () => {
+    form.hidden = false; form.reset();
+    form.status.value = data.session.full ? 'waitlist' : 'ditahan';
+    $('add-error').hidden = true; form.name.focus();
+  });
+  $('add-cancel').addEventListener('click', () => { form.hidden = true; });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = { name: form.name.value, phone: form.phone.value, status: form.status.value, show_name: form.show_name.checked };
+    try {
+      data = await api(`/api/admin/sessions/${id}/bookings`, { method: 'POST', body });
+      form.hidden = true; tab = body.status === 'waitlist' ? 'waitlist' : 'peserta'; render(); toast(`${body.name.trim()} ditambahkan`);
+    } catch (err) { $('add-error').textContent = err.message; $('add-error').hidden = false; }
+  });
+
+  // ---- "Ubah sesi ini" dialog
+  const dlg = $('dlg');
+  $('edit-session').addEventListener('click', async () => {
+    options ||= await api('/api/admin/options');
+    const s = data.session;
+    $('dlg-title').textContent = `Ubah sesi ${fmt.dayLong(s.date)}`;
+    $('dlg-sub').textContent = `${s.title} · ${s.start} – ${s.end}`;
+    $('dlg-teacher').innerHTML = options.teachers.map(t => `<option value="${esc(t.id)}"${t.id === s.teacher?.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
+    $('dlg-capacity').value = s.capacity;
+    $('dlg-cancel-session').textContent = s.status === 'cancelled' ? 'Aktifkan lagi sesi ini' : 'Batalkan sesi ini';
+    $('dlg-error').hidden = true;
+    dlg.showModal();
+  });
+  $('dlg-close').addEventListener('click', () => closeDialog(dlg));
+  async function saveSession(body, msg) {
+    try {
+      data = await api(`/api/admin/sessions/${id}`, { method: 'PATCH', body });
+      closeDialog(dlg); render(); toast(msg);
+    } catch (err) { $('dlg-error').textContent = err.message; $('dlg-error').hidden = false; }
+  }
+  $('dlg-form').addEventListener('submit', e => {
+    e.preventDefault();
+    saveSession({ teacher_id: $('dlg-teacher').value, capacity: Number($('dlg-capacity').value) }, 'Sesi diperbarui');
+  });
+  $('dlg-cancel-session').addEventListener('click', () => {
+    const cancelled = data.session.status === 'cancelled';
+    if (!cancelled && !confirm(`Batalkan ${data.session.title} pada ${fmt.long(data.session.date)}? Sesi tetap tercatat tapi ditandai Dibatalkan, dan tidak tampil di website.`)) return;
+    saveSession({ status: cancelled ? 'scheduled' : 'cancelled' }, cancelled ? 'Sesi aktif lagi' : 'Sesi dibatalkan');
+  });
+
+  $('edit-session').hidden = true;
+  await load();
+});

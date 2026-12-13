@@ -1,0 +1,5 @@
+# Copy to admin/.dev.vars (gitignored) for local development.
+# AUTH_SECRET peppers the stored hashes of login codes and session tokens (production: `wrangler secret put AUTH_SECRET`).
+AUTH_SECRET=local-dev-secret-change-me
+# return = don't email the login code, put it in the /api/auth/request response instead. Never set this in production.
+DEV_LOGIN_CODE=return

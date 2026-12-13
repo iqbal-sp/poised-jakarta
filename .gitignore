@@ -13,3 +13,8 @@ docs/references/
 
 # deploy output (copy of prototypes/home-v1, deployed with wrangler)
 /dist/
+
+# admin Worker: local secrets + local D1 state
+admin/.dev.vars
+admin/.wrangler/
+/.wrangler/

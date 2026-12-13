@@ -1,0 +1,80 @@
+// The Konten defaults must be the site's own text: if a page's copy changes in prototypes/home-v1, this test fails until
+// admin/src/site-content.js is updated to match (otherwise the dashboard would show stale text as "current").
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { SECTIONS, FIELDS, PAGE_FILES, pageOf, cleanValue, rulesFor } from '../src/site-content.js';
+
+const SITE = new URL('../../prototypes/home-v1/', import.meta.url);
+const text = file => readFileSync(new URL(file, SITE), 'utf8')
+  .replace(/<span class="nb">([^<]*)<\/span>/g, '$1').replace(/<br>/g, ' ').replace(/&amp;/g, '&');
+
+test('every default is on the pages it is used on', () => {
+  for (const s of SECTIONS) for (const [page, , , keys] of s.targets) {
+    const html = text(PAGE_FILES[page]);
+    for (const k of keys) {
+      const def = FIELDS[k].def;
+      const parts = Array.isArray(def) ? def.flatMap(it => [it.q, it.a]) : [def.replace(/^\//, '')];
+      for (const p of parts) assert.ok(html.includes(p), `${k} → "${p.slice(0, 50)}" not found in ${PAGE_FILES[page]}`);
+    }
+  }
+});
+
+test('page paths', () => {
+  assert.equal(pageOf('/'), 'index');
+  assert.equal(pageOf('/index.html'), 'index');
+  assert.equal(pageOf('/m.html'), 'm');
+  assert.equal(pageOf('/schedule'), 'schedule');
+  assert.equal(pageOf('/m-contact.html'), 'm-contact');
+  assert.equal(pageOf('/assets/x.webp'), null);
+});
+
+test('values are cleaned and checked', () => {
+  assert.equal(cleanValue('hero.tagline', '  Move   well \n'), 'Move well');
+  assert.throws(() => cleanValue('hero.tagline', ''), /wajib/);
+  assert.throws(() => cleanValue('hero.cta', 'x'.repeat(25)), /terlalu panjang/);
+  assert.throws(() => cleanValue('nope', 'x'), /tidak dikenal/);
+  assert.equal(cleanValue('hero.photo.yoga', '/api/media/0123456789abcdef0123456789abcdef.webp'), '/api/media/0123456789abcdef0123456789abcdef.webp');
+  assert.throws(() => cleanValue('hero.photo.yoga', 'https://evil.example/x.jpg'), /tidak valid/);
+  assert.deepEqual(cleanValue('faq.items', [{ q: ' Q? ', a: 'A\n\n\n\nB' }]), [{ q: 'Q?', a: 'A\n\nB' }]);
+  assert.throws(() => cleanValue('faq.items', []), /minimal/);
+  assert.throws(() => cleanValue('faq.items', [{ q: 'Q', a: '' }]), /jawabannya/);
+});
+
+test('only pages with a changed value get rules', () => {
+  assert.equal(rulesFor('index', {}).length, 0);
+  assert.equal(rulesFor('index', { 'hero.tagline': 'X' }).length, 1);
+  assert.equal(rulesFor('m', { 'studio.title1': 'X' }).length, 1);          // phone title = both lines joined
+  assert.equal(rulesFor('contact', { 'hero.tagline': 'X' }).length, 0);
+});
+
+test('wheel label stays short', async () => {
+  const { wheelLabel } = await import('../src/catalog.js');
+  const B = n => ({ name: n, category: 'Barre' }), M = n => ({ name: n, category: 'Movements' });
+  assert.equal(wheelLabel([B('Poised Barre'), B('Barreless'), B('Sculpt'), M('Toning by Poised')]), 'Barre · Toning by Poised');
+  assert.equal(wheelLabel([B('Barreless'), B('Barre-bells')]), 'Barreless · Barre-bells');
+  assert.equal(wheelLabel([]), '');
+});
+
+test('settings are cleaned and the site defaults are on the pages', async () => {
+  const { cleanSetting, cleanAdmins, waDisplay, changedSettings, settingsRules, SITE_WA, SITE_IG, SITE_MAPS, SETTING } = await import('../src/site-settings.js');
+  assert.equal(cleanSetting('whatsapp', '+62 813 8854 545'), '628138854545');
+  assert.equal(cleanSetting('whatsapp', '0813-1234-5678'), '6281312345678');
+  assert.throws(() => cleanSetting('whatsapp', '12'), /tidak valid/);
+  assert.equal(waDisplay('628138854545'), '+62 813 8854 545');
+  assert.equal(cleanSetting('instagram', '@Poised.Jkt'), 'Poised.Jkt');
+  assert.equal(cleanSetting('instagram', 'https://www.instagram.com/poisedjakarta/'), 'poisedjakarta');
+  assert.equal(cleanSetting('email', ''), '');
+  assert.throws(() => cleanSetting('email', 'nope'), /tidak valid/);
+  assert.throws(() => cleanSetting('maps_url', 'http://x'), /https/);
+  assert.equal(cleanSetting('address', ' A  1 \n\n B '), 'A 1\nB');
+  assert.throws(() => cleanSetting('announcement', { on: true, text: ' ' }), /isi pengumuman/);
+  assert.deepEqual(cleanAdmins(['A@x.com', 'a@x.com', 'b@y.co'], 'a@x.com'), ['a@x.com', 'b@y.co']);
+  assert.throws(() => cleanAdmins(['b@y.co'], 'a@x.com'), /sedang kamu pakai/);
+  assert.deepEqual(changedSettings({ whatsapp: SITE_WA, instagram: SITE_IG, address: SETTING.address.def, admin_emails: ['x'] }), {});
+  assert.equal(settingsRules({}).rules.length, 0);
+  const home = text('index.html'), contact = text('contact.html');
+  assert.ok(home.includes(`wa.me/${SITE_WA}`) && home.includes(`instagram.com/${SITE_IG}/`) && home.includes(SITE_MAPS));
+  assert.ok(home.includes(SETTING.address.def.split('\n').join(' ')), 'footer address');
+  assert.ok(contact.includes(waDisplay(SITE_WA)) && home.includes('Opening hours — TBD'));
+});

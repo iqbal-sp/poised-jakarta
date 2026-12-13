@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Jadwal mingguan tetap · Admin Poised Jakarta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=17">
+  <style>
+    .tpl input.input, .tpl select.select { height: 40px; }
+    .tpl input[type="time"] { padding: 0 10px; font-variant-numeric: tabular-nums; }
+    .tpl input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+    .tpl .del { width: 36px; height: 36px; border-radius: 50%; border: 0; background: none; display: grid; place-items: center; color: #A3A3A3; cursor: pointer; }
+    .tpl .del:hover { background: #F5F5F5; color: var(--ox); }
+  </style>
+</head>
+<body data-nav="jadwal">
+  <div class="app">
+    <aside id="sidebar"></aside>
+    <main class="main" id="main">
+      <header class="ph">
+        <a class="ph__back" id="back" href="/admin/"></a>
+        <div class="ph__row">
+          <div>
+            <h1 class="ph__title">Jadwal mingguan tetap</h1>
+            <p class="ph__sub">Atur sesi rutin per hari. Minggu baru masuk jadwal saat kamu klik “Rilis minggu” di halaman Jadwal.</p>
+          </div>
+          <div class="ph__actions"><button class="btn btn--glaze" type="button" id="save" disabled>Simpan perubahan</button></div>
+        </div>
+      </header>
+
+      <div class="note note--quiet" id="sync-note" hidden>
+        <span class="note__text"><span class="note__dot"></span>Jadwal masih mengikuti website. Sesi yang diubah di sini bisa tertimpa saat website diperbarui.</span>
+      </div>
+
+      <section>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Pilih hari"></div>
+        <div class="tray" style="margin-top:28px">
+          <div class="tray__head">
+            <span class="tray__title" id="day-title"></span><span class="tray__meta" id="day-meta"></span>
+            <span class="tray__right"><button class="btn btn--text" type="button" id="add"></button></span>
+          </div>
+          <div class="tray__card tpl" id="rows"></div>
+        </div>
+        <p class="ph__sub" style="margin-top:16px;display:flex;align-items:center;gap:8px"><span class="note__dot" style="background:var(--faint)"></span>Berlaku untuk sesi yang sudah dirilis, dari hari ini. Booking yang sudah ada tidak terhapus.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="/admin/assets/icons.js?v=1"></script>
+  <script src="/admin/assets/app.js?v=7"></script>
+  <script src="/admin/assets/mingguan.js?v=3"></script>
+</body>
+</html>

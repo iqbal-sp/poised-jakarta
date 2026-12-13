@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Kelas &amp; Pengajar · Admin Poised Jakarta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=17">
+</head>
+<body data-nav="kelas">
+  <div class="app">
+    <aside id="sidebar"></aside>
+    <main class="main" id="main">
+      <header class="ph">
+        <div class="ph__row">
+          <div>
+            <h1 class="ph__title">Kelas &amp; Pengajar</h1>
+            <p class="ph__sub" id="sub">Klik kelas untuk ubah deskripsi, foto, pengajar atau kuota.</p>
+          </div>
+          <div class="ph__actions">
+            <button class="btn btn--glaze btn--icon" type="button" id="add"></button>
+          </div>
+        </div>
+      </header>
+
+      <section class="kp__filter">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Kelas atau pengajar"></div>
+        <div class="chips" id="chips" role="tablist" aria-label="Kategori"></div>
+      </section>
+
+      <div class="kp">
+        <div class="kp__list" id="list"><p class="loading">Memuat…</p></div>
+        <aside class="kp__panel" id="panel" aria-label="Ubah"></aside>
+      </div>
+    </main>
+  </div>
+  <div class="pick" id="pick" role="dialog" aria-label="Pilih" hidden></div>
+  <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" hidden>
+
+  <script src="/admin/assets/icons.js?v=1"></script>
+  <script src="/admin/assets/app.js?v=7"></script>
+  <script src="/admin/assets/kelas.js?v=1"></script>
+</body>
+</html>

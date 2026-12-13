@@ -1,0 +1,360 @@
+// What the admin can change on the website (menu Konten), and where each value lands on the site's pages.
+//
+// The site's HTML files stay exactly as they are: they are the defaults. A value only goes into D1 (table `content`)
+// once an admin changes it, and the site Worker (cloudflare/site/worker.js) then swaps it into the page as it is
+// served, with HTMLRewriter, using the CSS selectors below. Delete the row and the page shows its original text again.
+//
+// Used by the admin Worker (schema, defaults, validation) and the site Worker (applyContent). Defaults are copied
+// verbatim from prototypes/home-v1; test/site-content.test.js checks that every default is still on its pages.
+
+// served path (without .html) → page id
+export const PAGE_OF_PATH = {
+  '/': 'index', '/index': 'index', '/m': 'm',
+  '/schedule': 'schedule', '/m-schedule': 'm-schedule',
+  '/studio': 'studio', '/m-studio': 'm-studio',
+  '/contact': 'contact', '/m-contact': 'm-contact',
+};
+export const PAGE_FILES = Object.fromEntries(Object.values(PAGE_OF_PATH).map(p => [p, `${p}.html`]));
+
+export function pageOf(pathname) {
+  let p = pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+  if (p === '/index') p = '/';
+  return PAGE_OF_PATH[p] || null;
+}
+
+const FAQ = [
+  ['How do I book a class?', 'Check which sessions still have spots on our schedule, then tap “Book via WhatsApp” — your message is prefilled with the class, date and time. Your spot is confirmed once payment is received.'],
+  ['When is my spot confirmed?', 'A booking is only confirmed once successfully completed through our booking system via WhatsApp — your spot is confirmed once payment is received. Class bookings are confirmed on a first-come, first-served basis and are subject to availability.'],
+  ['What happens when a class is full?', 'Join the waiting list via WhatsApp and we’ll let you know.'],
+  ['Do I need grip socks?', 'Yes for Pilates — grip socks are required in all Poised Pilates classes.'],
+  ['I’m a complete beginner — which class should I take?', 'Poised Barre is low-impact and suitable for all levels.'],
+  ['What is the cancellation policy?', 'Cancellations or booking changes must be made at least 12 hours before the scheduled class. Late cancellations and no-shows will result in the class credit being forfeited.'],
+  ['Can I book a private session or event?', 'Any Poised class can be made private, for individuals or groups, and tailored to your goal — post-injury rehabilitation, company wellness, a bridal shower or a birthday. Reformer Pilates is available as a private class. Ask us on WhatsApp.'],
+  ['When do my credits start?', 'Each class credit comes with its own validity period, as stated in our price list. Your credit is automatically activated on the date of the first booking you mention when purchasing your credits. For example, if you buy class credits on Dec 1st to book your first class on Dec 5th, your credits will be activated on Dec 5th.'],
+  ['Can I share my credits or get a refund?', 'Our class credits and packages are intended for individual use and cannot be shared or transferred to another person, unless otherwise specified. All class packages and purchases are non-refundable.'],
+].map(([q, a]) => ({ q, a }));
+
+// Field types: text (one line) · textarea (one paragraph) · photo (an image URL) · faq (list of {q, a}).
+// half: sits next to the following half field. Targets: [page, selector, how, keys?] — how is
+//   text   the element's text            roll   a site button label (text + its data-text)
+//   img    an <img> src (srcset dropped)  br/space  several keys joined with <br> or a space
+//   faq-d / faq-m  the desktop / phone FAQ list
+const T = (key, label, def, o = {}) => ({ key, label, type: 'text', def, max: 80, ...o });
+const P = (key, label, def) => ({ key, label, type: 'photo', def });
+
+export const SECTIONS = [
+  {
+    id: 'hero', group: 'home', label: 'Hero', anchor: '',
+    trays: [{ fields: [
+      T('hero.tagline', 'Tagline', 'Movement with intention', { half: true, max: 60 }),
+      T('hero.cta', 'Label tombol', 'Book a Class', { half: true, max: 24 }),
+      { key: 'hero.photos', label: 'Foto di lengkungan', type: 'photos', hint: 'JPG/PNG · maks 5 MB', crop: 'circle', px: 640, items: [
+        P('hero.photo.yoga', 'Yoga', '/assets/hero-arc/yoga.webp'),
+        P('hero.photo.movements', 'Movements', '/assets/hero-arc/movements.webp'),
+        P('hero.photo.you', 'You', '/assets/hero-arc/you.webp'),
+        P('hero.photo.barre', 'Barre', '/assets/hero-arc/barre.webp'),
+        P('hero.photo.pilates', 'Pilates', '/assets/hero-arc/pilates.webp'),
+      ] },
+    ] }],
+    targets: [
+      ['index', '.ha-tag', 'text', ['hero.tagline']], ['m', '.m-hero__tag', 'text', ['hero.tagline']],
+      ['index', '.ha-foot .roll', 'roll', ['hero.cta']], ['m', '.m-hero__cta .roll', 'roll', ['hero.cta']],
+      ...['yoga', 'movements', 'you', 'barre', 'pilates'].flatMap((k, i) => [
+        ['index', `.ha-photos > li:nth-child(${i + 1}) img`, 'img', [`hero.photo.${k}`]],
+        ['m', `.m-hero__photos > li:nth-child(${i + 1}) img`, 'img', [`hero.photo.${k}`]],
+      ]),
+    ],
+  },
+  {
+    id: 'manifesto', group: 'home', label: 'Manifesto', anchor: '#manifesto',
+    trays: [
+      { title: 'Lima baris', note: 'Muncul satu per satu saat halaman digulir.', fields: [
+        T('manifesto.line1', 'Baris 1', 'The city asks you to rush.'),
+        T('manifesto.line2', 'Baris 2', 'Here, we ask you to slow down.'),
+        T('manifesto.line3', 'Baris 3', 'To find strength, mobility and good posture.'),
+        T('manifesto.line4', 'Baris 4', 'To know your body a little better each day.'),
+        T('manifesto.line5', 'Baris 5', 'And to feel at peace within yourself.'),
+      ] },
+      { title: 'Penutup', fields: [
+        T('manifesto.title', 'Judul', 'A STUDIO FOR INTENTIONAL MOVEMENT', { max: 60 }),
+        T('manifesto.body', 'Teks', 'Movement here isn’t a punishment. It’s how we look after ourselves together as a Poised community.', { type: 'textarea', max: 240 }),
+      ] },
+    ],
+    targets: [
+      ...[1, 2, 3, 4, 5].flatMap(n => [
+        ['index', `.lines > .line:nth-child(${n})`, 'text', [`manifesto.line${n}`]],
+        ['m', `.m-man__lines > .m-man__line:nth-child(${n})`, 'text', [`manifesto.line${n}`]],
+      ]),
+      ['index', '.closing h2', 'text', ['manifesto.title']], ['m', '.m-man__eyebrow', 'text', ['manifesto.title']],
+      ['index', '.closing p', 'text', ['manifesto.body']], ['m', '.m-man__body', 'text', ['manifesto.body']],
+    ],
+  },
+  {
+    id: 'classes', group: 'home', label: 'Classes', anchor: '#classes',
+    trays: [{ info: 'Nama kelas, deskripsi, foto dan pengajarnya diatur di menu Kelas & Pengajar.' }],
+    targets: [],
+  },
+  {
+    id: 'teachers', group: 'home', label: 'Teachers', anchor: '#teachers',
+    trays: [
+      { fields: [
+        T('teachers.title1', 'Judul baris 1', 'Inspiring', { half: true, max: 24 }),
+        T('teachers.title2', 'Judul baris 2', 'Teachers', { half: true, max: 24 }),
+      ] },
+      { info: 'Foto, nama dan cerita tiap pengajar diatur di menu Kelas & Pengajar.' },
+    ],
+    targets: [
+      ['index', '.ch5__line--1 > span', 'text', ['teachers.title1']], ['index', '.ch5__line--2 > span', 'text', ['teachers.title2']],
+      ['m', '.m-tea__title > span:nth-child(1)', 'text', ['teachers.title1']], ['m', '.m-tea__title > span:nth-child(2)', 'text', ['teachers.title2']],
+    ],
+  },
+  {
+    id: 'studio', group: 'home', label: 'Studio', anchor: '#studio',
+    trays: [{ fields: [
+      T('studio.title1', 'Judul baris 1', 'A space to', { half: true, max: 24 }),
+      T('studio.title2', 'Judul baris 2', 'come home to', { half: true, max: 24 }),
+      T('studio.intro', 'Teks', 'Our approach is to create space for our Poised healthy community to find strength, mobility, good posture, body awareness, but ultimately peace and good feeling within yourself, rather than treat it as punishment in modern exercise culture.', { type: 'textarea', max: 400 }),
+    ] }],
+    targets: [
+      ['index', '.studio__title > .studio__line:nth-child(1) > span', 'text', ['studio.title1']],
+      ['index', '.studio__title > .studio__line:nth-child(2) > span', 'text', ['studio.title2']],
+      ['m', '.m-st__title', 'br', ['studio.title1', 'studio.title2']],
+      ['index', '.studio__body', 'text', ['studio.intro']], ['m', '.m-st__body', 'text', ['studio.intro']],
+    ],
+  },
+  {
+    id: 'schedule', group: 'home', label: 'Schedule', anchor: '#schedule',
+    trays: [
+      { fields: [
+        T('schedule.title', 'Judul', 'Make time for yourself', { max: 40 }),
+        T('schedule.intro', 'Teks', 'Choose a class and book with us on WhatsApp. Short on time? Join a 45-minute Express class at lunchtime, Monday to Friday.', { type: 'textarea', max: 300 }),
+      ] },
+      { info: 'Sesi, kuota dan waitlist diambil dari menu Jadwal.' },
+    ],
+    targets: [
+      ['index', '.sched__title [data-sc-line]', 'text', ['schedule.title']], ['m', '.sched__title [data-sc-line]', 'text', ['schedule.title']],
+      ['index', '.sched__sub', 'text', ['schedule.intro']], ['m', '.sched__sub', 'text', ['schedule.intro']],
+    ],
+  },
+  {
+    id: 'pricing', group: 'home', label: 'Pricing', anchor: '#pricing',
+    trays: [
+      { fields: [
+        T('pricing.eyebrow', 'Teks kecil di atas judul', 'Class credits & packages', { max: 40 }),
+        T('pricing.title1', 'Judul baris 1', 'Find your', { half: true, max: 24 }),
+        T('pricing.title2', 'Judul baris 2', 'rhythm', { half: true, max: 24 }),
+      ] },
+      { info: 'Paket dan harga per tab menyusul di sini. Sementara ini masih diubah lewat kode website.' },
+    ],
+    targets: [
+      ['index', '.pr__eyebrow', 'text', ['pricing.eyebrow']], ['m', '.m-pr__eyebrow', 'text', ['pricing.eyebrow']],
+      ['index', '.pr__title > .pr__line:nth-child(1) > span', 'text', ['pricing.title1']],
+      ['index', '.pr__title > .pr__line:nth-child(2) > span', 'text', ['pricing.title2']],
+      ['m', '.m-pr__title', 'space', ['pricing.title1', 'pricing.title2']],
+    ],
+  },
+  {
+    id: 'faq', group: 'home', label: 'FAQ', anchor: '#faq',
+    trays: [
+      { fields: [
+        T('faq.eyebrow', 'Teks kecil di atas judul', 'Good to know', { max: 40 }),
+        T('faq.title1', 'Judul baris 1', 'Before your', { half: true, max: 24 }),
+        T('faq.title2', 'Judul baris 2', 'first class', { half: true, max: 24 }),
+        T('faq.sub', 'Teks di bawah judul', 'Everything you need to arrive calm and ready.', { max: 120 }),
+        T('faq.card_title', 'Kartu WhatsApp · judul', 'Still curious?', { half: true, max: 40 }),
+        T('faq.card_sub', 'Kartu WhatsApp · teks', 'Chat with us on WhatsApp.', { half: true, max: 60 }),
+      ] },
+      { list: { key: 'faq.items', label: 'Pertanyaan', type: 'faq', def: FAQ, min: 1, max: 20 } },
+    ],
+    targets: [
+      ['index', '.faq__eyebrow', 'text', ['faq.eyebrow']], ['m', '.m-faq__eyebrow', 'text', ['faq.eyebrow']],
+      ['index', '.faq__title > .faq__line:nth-child(1) > span', 'text', ['faq.title1']],
+      ['index', '.faq__title > .faq__line:nth-child(2) > span', 'text', ['faq.title2']],
+      ['m', '.m-faq__title', 'br', ['faq.title1', 'faq.title2']],
+      ['index', '.faq__sub', 'text', ['faq.sub']], ['m', '.m-faq__sub', 'text', ['faq.sub']],
+      ['index', '.faq__card-title', 'text', ['faq.card_title']], ['m', '.m-faq__card-title', 'text', ['faq.card_title']],
+      ['index', '.faq__card-sub', 'text', ['faq.card_sub']], ['m', '.m-faq__card-sub', 'text', ['faq.card_sub']],
+      ['index', '.faq__list', 'faq-d', ['faq.items']], ['m', '.m-faq__list', 'faq-m', ['faq.items']],
+    ],
+  },
+  {
+    id: 'you', group: 'home', label: 'You', anchor: '#you',
+    trays: [
+      { fields: [
+        T('you.text', 'Kutipan', 'At Poised, we value the collective energy of you — who are working on the greatest project you will ever work on:', { type: 'textarea', max: 240 }),
+        T('you.self', 'Kata penutup', 'yourself.', { half: true, max: 24 }),
+        T('you.cta', 'Label tombol', 'Follow us on Instagram', { half: true, max: 32 }),
+      ] },
+      { info: 'Foto-foto di roda Instagram menyusul di sini.' },
+    ],
+    targets: [
+      ['index', '.yw__text', 'text', ['you.text']], ['m', '.m-you__text', 'text', ['you.text']],
+      ['index', '.yw__self-word', 'text', ['you.self']], ['m', '.m-you__self', 'text', ['you.self']],
+      ['index', '.yw__cta .roll', 'roll', ['you.cta']], ['m', '.m-you__cta .roll', 'roll', ['you.cta']],
+    ],
+  },
+  {
+    id: 'visit', group: 'home', label: 'Visit', anchor: '#visit',
+    trays: [
+      { fields: [T('visit.title', 'Judul', 'See you on the mat.', { max: 40 })] },
+      { info: 'Alamat dan link peta diatur di menu Pengaturan.' },
+    ],
+    targets: [['index', '.vs__title', 'text', ['visit.title']], ['m', '.vs__title', 'text', ['visit.title']]],
+  },
+  {
+    id: 'page-schedule', group: 'pages', label: 'Schedule', path: '/schedule',
+    trays: [{ fields: [
+      T('page_schedule.title', 'Judul', 'Class schedule', { max: 40 }),
+      T('page_schedule.intro', 'Teks', 'Choose a class and book with us on WhatsApp. Short on time? Join a 45-minute Express class at lunchtime, Monday to Friday. All times in WIB.', { type: 'textarea', max: 300 }),
+    ] }],
+    targets: [
+      ['schedule', '.sp__title .sp__line > span', 'text', ['page_schedule.title']], ['m-schedule', '.m-sp__title', 'text', ['page_schedule.title']],
+      ['schedule', '.sp__sub', 'text', ['page_schedule.intro']], ['m-schedule', '.m-sp__sub', 'text', ['page_schedule.intro']],
+    ],
+  },
+  {
+    id: 'page-studio', group: 'pages', label: 'Studio', path: '/studio',
+    trays: [
+      { fields: [
+        T('page_studio.title1', 'Judul baris 1', 'The', { half: true, max: 16 }),
+        T('page_studio.title2', 'Judul baris 2', 'Studio', { half: true, max: 16 }),
+      ] },
+      { info: 'Foto dan nama tiap ruangan menyusul di sini.' },
+    ],
+    targets: [
+      ['studio', '.sh-title > .sh-line:nth-child(1) > span', 'text', ['page_studio.title1']],
+      ['studio', '.sh-title > .sh-line:nth-child(2) > span', 'text', ['page_studio.title2']],
+      ['m-studio', '.ms-title-h > .ms-line:nth-child(1) > span', 'text', ['page_studio.title1']],
+      ['m-studio', '.ms-title-h > .ms-line:nth-child(2) > span', 'text', ['page_studio.title2']],
+    ],
+  },
+  {
+    id: 'page-contact', group: 'pages', label: 'Contact', path: '/contact',
+    trays: [{ fields: [
+      T('page_contact.title', 'Judul', 'Get in touch.', { max: 40 }),
+      T('page_contact.intro', 'Teks', 'Questions, private sessions or company events — we usually reply on WhatsApp.', { type: 'textarea', max: 240 }),
+    ] }],
+    targets: [
+      ['contact', '.ct__title .ct__line > span', 'text', ['page_contact.title']], ['m-contact', '.m-ct__title', 'text', ['page_contact.title']],
+      ['contact', '.ct__sub', 'text', ['page_contact.intro']], ['m-contact', '.m-ct__sub', 'text', ['page_contact.intro']],
+    ],
+  },
+];
+
+// every editable field by key (photos inside a photo row and the FAQ list included)
+export const FIELDS = {};
+for (const s of SECTIONS) for (const t of s.trays) {
+  for (const f of t.fields || []) {
+    if (f.type === 'photos') f.items.forEach(p => { FIELDS[p.key] = p; });
+    else FIELDS[f.key] = f;
+  }
+  if (t.list) FIELDS[t.list.key] = t.list;
+}
+
+// The schema the dashboard draws its forms from (no selectors).
+export function publicSchema() {
+  return SECTIONS.map(({ targets, ...s }) => s);
+}
+
+// ---- validation (admin Worker). Returns the cleaned value, or throws { message }.
+export const MEDIA_URL = /^\/api\/media\/[a-f0-9]{32}\.(webp|jpg|png)$/;
+const oneLine = s => s.replace(/\s+/g, ' ').trim();
+
+export function cleanValue(key, value) {
+  const f = FIELDS[key];
+  if (!f) throw new Error(`Kolom "${key}" tidak dikenal.`);
+  if (f.type === 'text' || f.type === 'textarea') {
+    if (typeof value !== 'string') throw new Error(`${f.label} harus berupa teks.`);
+    const v = oneLine(value);
+    if (!v) throw new Error(`${f.label} wajib diisi.`);
+    if (v.length > f.max) throw new Error(`${f.label} terlalu panjang (maks ${f.max} karakter).`);
+    return v;
+  }
+  if (f.type === 'photo') {
+    if (typeof value !== 'string' || !(value === f.def || MEDIA_URL.test(value))) throw new Error(`Foto ${f.label} tidak valid.`);
+    return value;
+  }
+  if (f.type === 'faq') {
+    if (!Array.isArray(value)) throw new Error('Daftar pertanyaan tidak valid.');
+    if (value.length < f.min) throw new Error('Sisakan minimal satu pertanyaan.');
+    if (value.length > f.max) throw new Error(`Maksimal ${f.max} pertanyaan.`);
+    return value.map((it, i) => {
+      const q = typeof it?.q === 'string' ? oneLine(it.q) : '';
+      const a = typeof it?.a === 'string' ? it.a.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : '';
+      if (!q) throw new Error(`Pertanyaan ${i + 1}: pertanyaannya wajib diisi.`);
+      if (!a) throw new Error(`Pertanyaan ${i + 1}: jawabannya wajib diisi.`);
+      if (q.length > 160) throw new Error(`Pertanyaan ${i + 1} terlalu panjang (maks 160 karakter).`);
+      if (a.length > 1200) throw new Error(`Jawaban ${i + 1} terlalu panjang (maks 1200 karakter).`);
+      return { q, a };
+    });
+  }
+  throw new Error(`Kolom "${key}" tidak bisa diubah.`);
+}
+
+export const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---- the site Worker: swap the saved values into a page as it streams out
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const paras = a => a.split(/\n\s*\n/).map(p => `<p>${esc(p.replace(/\s*\n\s*/g, ' '))}</p>`).join('');
+const no = i => String(i + 1).padStart(2, '0');
+
+function faqDesktop(items) {
+  return '<span class="faq__rule faq__rule--top" aria-hidden="true"></span>' + items.map((it, i) => {
+    const open = i === 0;
+    return `<div class="faq__item${open ? ' is-open' : ''}" data-fq-item>`
+      + `<h3 class="faq__h"><button class="faq__q" type="button" id="faq-q${i + 1}" aria-expanded="${open}" aria-controls="faq-a${i + 1}" data-cursor-hover>`
+      + `<span class="faq__no">${no(i)}</span><span class="faq__text">${esc(it.q)}</span>`
+      + '<span class="faq__toggle" aria-hidden="true"><span class="faq__toggle-fill"></span><i></i><i></i></span></button></h3>'
+      + `<div class="faq__a" id="faq-a${i + 1}" role="region" aria-labelledby="faq-q${i + 1}"${open ? '' : ' hidden'}>${paras(it.a)}</div>`
+      + '<span class="faq__rule" aria-hidden="true"></span></div>';
+  }).join('')
+    + '<p class="faq__policy"><button type="button" class="policy-link" data-pd-policy aria-haspopup="dialog">Read all booking policies</button></p>';
+}
+
+function faqPhone(items) {
+  return items.map((it, i) => {
+    const open = i === 0;
+    return `<div class="m-faq__item${open ? ' is-open' : ''}">`
+      + `<h3><button class="m-faq__q" type="button" aria-expanded="${open}" aria-controls="mfa${i + 1}" id="mfq${i + 1}">`
+      + `<span class="m-faq__no">${no(i)}</span><span class="m-faq__text">${esc(it.q)}</span><span class="m-faq__toggle" aria-hidden="true"><i></i><i></i></span></button></h3>`
+      + `<div class="m-faq__a" id="mfa${i + 1}" role="region" aria-labelledby="mfq${i + 1}"${open ? '' : ' hidden'}>${paras(it.a)}</div></div>`;
+  }).join('');
+}
+
+function handler(how, vals, { mediaOrigin = '' } = {}) {
+  const [v] = vals;
+  switch (how) {
+    case 'text': return { element(el) { el.setInnerContent(v); } };
+    case 'roll': return { element(el) { el.setAttribute('data-text', v); el.setInnerContent(v); } };
+    case 'img': {
+      const src = v.startsWith('/api/') ? mediaOrigin + v : v;
+      return { element(el) { el.setAttribute('src', src); el.removeAttribute('srcset'); el.removeAttribute('sizes'); } };
+    }
+    case 'br': return { element(el) { el.setInnerContent(vals.map(esc).join('<br>'), { html: true }); } };
+    case 'space': return { element(el) { el.setInnerContent(vals.join(' ')); } };
+    case 'faq-d': return { element(el) { el.setInnerContent(faqDesktop(v), { html: true }); } };
+    case 'faq-m': return { element(el) { el.setInnerContent(faqPhone(v), { html: true }); } };
+    default: return null;
+  }
+}
+
+// The rules for one page given the saved values: only targets with at least one changed key.
+export function rulesFor(page, saved, opts) {
+  const rules = [];
+  for (const s of SECTIONS) for (const [p, sel, how, keys] of s.targets) {
+    if (p !== page || !keys.some(k => k in saved)) continue;
+    const vals = keys.map(k => (k in saved ? saved[k] : FIELDS[k].def));
+    const h = handler(how, vals, opts);
+    if (h) rules.push([sel, h]);
+  }
+  return rules;
+}
+
+// response: the page as served from static assets. Returns it untouched when nothing on this page was changed.
+export function applyContent(response, page, saved, opts) {
+  const rules = rulesFor(page, saved, opts);
+  if (!rules.length) return response;
+  const rw = new HTMLRewriter();
+  for (const [sel, h] of rules) rw.on(sel, h);
+  return rw.transform(response);
+}

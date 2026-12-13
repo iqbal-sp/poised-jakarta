@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Jadwal · Admin Poised Jakarta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=17">
+</head>
+<body data-nav="jadwal">
+  <div class="app">
+    <aside id="sidebar"></aside>
+    <main class="main" id="main">
+      <header class="ph">
+        <div class="ph__row">
+          <div>
+            <h1 class="ph__title">Jadwal</h1>
+            <p class="ph__sub">Pilih hari, lalu buka sesi untuk catat peserta dan status bayarnya.</p>
+          </div>
+          <div class="ph__actions">
+            <div class="wp" id="picker">
+              <button class="wp__label" type="button" id="open-cal" aria-haspopup="dialog" aria-expanded="false"></button>
+            </div>
+            <a class="btn btn--glaze" href="/admin/jadwal-mingguan">Atur Jadwal</a>
+          </div>
+        </div>
+      </header>
+
+      <div class="note note--quiet" id="sync-note" hidden>
+        <span class="note__text"><span class="note__dot"></span>Jadwal masih mengikuti website. Sesi yang dirilis atau diubah di sini bisa tertimpa saat website diperbarui.</span>
+      </div>
+      <div class="note" id="release-note" hidden>
+        <span class="note__text"><span class="note__dot"></span><span id="release-text"></span></span>
+        <button class="btn btn--glaze" type="button" id="release-btn">Rilis minggu</button>
+      </div>
+
+      <section class="stats" id="stats" aria-label="Ringkasan minggu ini"></section>
+
+      <section aria-label="Sesi">
+        <div class="tabs" id="day-tabs" role="tablist" aria-label="Pilih hari"></div>
+        <div id="list" style="margin-top:28px"></div>
+      </section>
+    </main>
+  </div>
+  <div class="cal" id="cal" role="dialog" aria-label="Pilih tanggal" hidden></div>
+
+  <script src="/admin/assets/icons.js?v=1"></script>
+  <script src="/admin/assets/app.js?v=7"></script>
+  <script src="/admin/assets/jadwal.js?v=9"></script>
+</body>
+</html>

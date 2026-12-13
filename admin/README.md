@@ -1,0 +1,92 @@
+# Poised admin — Worker + D1
+
+The admin dashboard's backend. It is a separate Cloudflare Worker (`poised-admin`) on the same domain as the site:
+
+| Path | What |
+|---|---|
+| `poisedjakarta.com/api/schedule` | public — the website's schedule: spots left, full, public waitlist names (first name + initial) |
+| `poisedjakarta.com/api/auth/*` | the admin login: a 6-digit code by email, then a session cookie (`src/auth.js`) |
+| `poisedjakarta.com/api/admin/*` | the dashboard API, signed-in admins only |
+| `poisedjakarta.com/admin/login` | the login page (Figma D0); every other `/admin` page redirects there without a session |
+| `/admin/` · `/admin/sesi?id=` · `/admin/jadwal-mingguan` | D1 Jadwal · D2 Detail sesi · D3 Jadwal mingguan tetap (Figma v3; `public/admin/assets/app.css`, `app.js`, `jadwal.js`, `sesi.js`, `mingguan.js`) |
+| `/admin/konten` | D4 Konten (`konten.js`): the site's text and photos, section by section. What each field changes on the site is listed in `src/site-content.js`; the site Worker (`../cloudflare/site/worker.js`) swaps saved values into the pages as they are served |
+| `/admin/kelas` | D5 Kelas & Pengajar (`kelas.js`): classes and teachers in D1 (`src/catalog.js`). After the first save, the site Worker adds `window.PoisedCatalog` to the pages with the class guide and `details.js`, `teachers.js`, `m.js` apply it over their own lists |
+| `/admin/pengaturan` | D6 Pengaturan (`pengaturan.js`): WhatsApp, Instagram, email, address, hours, Maps link, announcement bar, admin emails. `src/site-settings.js` says where each lands on the site; the site Worker rewrites links/footers only for values that differ from the site's own |
+| `poisedjakarta.com/api/media/<id>.<ext>` | public — photos uploaded in Konten (resized in the browser, kept in D1, cached a year) |
+
+The site Worker (`../wrangler.jsonc`, `sh ../deploy.sh`) is not touched by any of this.
+
+Data lives in **Cloudflare D1** (`migrations/0001_init.sql`). The first data (`seed/seed.sql`) is generated from the site's own files — `details.js` (classes, teachers) and `schedule-data.js` (the weeks the studio already released → sessions; the 14–20 Dec week → the weekly template) — with `npm run seed:build`.
+
+## Local development
+
+```bash
+cd admin
+npm install
+cp .dev.vars.example .dev.vars     # AUTH_SECRET + DEV_LOGIN_CODE=return (the code shows on the login page, no email)
+npm run db:reset                   # schema + seed + made-up sample bookings (dev only)
+npm run dev                        # http://localhost:8788
+npm run sync:site:local            # copy schedule-data.js into the local D1 (from today on)
+npm test                           # unit tests for the pure helpers
+```
+
+## API (all JSON)
+
+| Method | Path | Body / query | Screen |
+|---|---|---|---|
+| GET | `/api/schedule` | `?from=YYYY-MM-DD&to=…` (default today + 13 days) | website |
+| POST | `/api/auth/request` | `{ email }` | login step 1 (same answer whether or not the email is an admin) |
+| POST | `/api/auth/verify` | `{ email, code }` | login step 2 → `poised_admin` cookie (7 days) |
+| POST | `/api/auth/logout` | `{}` | Keluar |
+| GET | `/api/auth/session` | | `{ email }`, null when signed out |
+| GET | `/api/admin/me` | | — |
+| GET | `/api/admin/options` | | dropdowns (teachers, classes, statuses) |
+| GET | `/api/admin/calendar` | `?month=YYYY-MM` | calendar popover: dates with sessions |
+| GET | `/api/admin/week` | `?start=YYYY-MM-DD` (any day; snapped to Monday) | D1 Jadwal: stats + days + sessions |
+| GET | `/api/admin/sessions/:id` | | D2 Detail sesi: participants, waitlist, cancelled |
+| PATCH | `/api/admin/sessions/:id` | `{ teacher_id?, capacity?, status?: 'scheduled' \| 'cancelled' }` | D2 "Ubah sesi ini" (this date only) |
+| POST | `/api/admin/sessions/:id/bookings` | `{ name, phone?, status?, show_name? }` | D2 "Tambah nama" (full session → `waitlist`, else `ditahan`) |
+| PATCH | `/api/admin/bookings/:id` | `{ name?, phone?, status?, show_name? }` | D2 status dropdown / checkbox |
+| GET | `/api/admin/templates` | | D3 Jadwal mingguan tetap |
+| PUT | `/api/admin/templates` | `{ rows: [{ id?, weekday 1–7, start, end, class_id?, title?, category?, teacher_id?, capacity? }] }` (the whole list) | D3 "Simpan perubahan" |
+| POST | `/api/admin/weeks/release` | `{ start: YYYY-MM-DD }` (any day of the week) | D1 "Rilis minggu": put that week on the schedule from the template |
+| GET | `/api/admin/content` | | D4 Konten: sections + fields (with the site's own text as defaults) and the saved values |
+| PUT | `/api/admin/content` | `{ values: { key: value } }` (only what changed) | D4 "Simpan". A value equal to the site's own text deletes the row, so the page is back to its HTML |
+| POST | `/api/admin/media` | the image itself (`content-type: image/webp \| image/jpeg \| image/png`, ≤ 1.4 MB) | D4 "Ganti" photo → `{ url }` |
+| GET | `/api/media/:id.:ext` | | the uploaded photo (public) |
+| GET | `/api/admin/settings` | | D6: fields, values (WhatsApp shown as +62 …, Instagram as @…), admin emails, who is signed in |
+| PUT | `/api/admin/settings` | `{ values?: { key: value }, admins?: [emails] }` | D6 Simpan. You can't remove the email you are signed in with; max 3 admins |
+| GET | `/api/admin/catalog` | | D5: categories, classes (with teacher ids), teachers (with class ids) |
+| POST / PATCH | `/api/admin/classes` · `/api/admin/classes/:id` | `{ name, category (new only), description, notes, teachers: [ids], capacity, visible, photo }` (PATCH: only what changed) | D5 Kelas: Simpan / Tambah kelas / Tampil |
+| POST / PATCH | `/api/admin/teachers` · `/api/admin/teachers/:id` | `{ name, bio, classes: [ids], visible, photo }` | D5 Pengajar |
+
+Rules worth knowing:
+- **Terisi** = `ditahan` + `lunas`. **Belum bayar** = `ditahan`. Waitlist order = when the name was added.
+- **Konten never edits the site's files.** The HTML in `prototypes/home-v1` stays the default; D1 table `content` holds only what an admin changed, and the site Worker applies it per page (a few seconds after Simpan). `npm test` checks that every default in `src/site-content.js` is still on its page, so update that file when the site's copy changes. Pricing packages, Studio/You photos and the class/teacher lists are not in Konten yet.
+- **Weeks are released by hand.** Nothing appears on the schedule until the admin releases that week (`/api/admin/weeks/release`): it makes the week's sessions from the weekly template, for days from today on. Pressing it again only adds what is missing. `GET /api/admin/week` says whether the week is released and how many template rows are still missing (`release`).
+- Saving the weekly template changes **already released** sessions from today on: rows removed → their sessions go if nobody is booked; rows changed → their sessions follow (bookings kept), except dates the admin changed by hand (`overridden`). It never releases new weeks.
+- Writes need a JSON body and are refused from another origin.
+- Login: codes live 10 minutes with 5 guesses each, at most 3 codes per email per 15 minutes; only hashes of codes and
+  session tokens are stored (peppered with `AUTH_SECRET`). An email removed from `settings.admin_emails` is signed out
+  at once.
+
+## Live status (2026-12-13)
+
+Done, in Windy's Cloudflare account:
+- D1 database `poised-admin` (APAC, id in `wrangler.jsonc`), schema applied, `seed/seed.sql` loaded (no sample bookings).
+- Worker `poised-admin` deployed on `poisedjakarta.com/api/*` and `poisedjakarta.com/admin*` (routes win over the site's
+  Custom Domain on those paths only; the site has no `/api` or `/admin` pages).
+- `/api/schedule` is public. Own login live since 2026-12-13: `/admin` → `/admin/login`; `/api/admin/*` needs the session cookie.
+- Email Sending enabled for poisedjakarta.com (cf-bounce MX/SPF/DKIM + `_dmarc` p=reject). Verified destination: the tester's address. `AUTH_SECRET` set as a Worker secret. Migration 0002 applied.
+- `settings.admin_emails` holds two **dummy** addresses (`admin1@` / `admin2@poisedjakarta.com`) until the owner gives the
+  real ones, plus one tester's address (kept out of this public repo).
+- **Site schedule sync:** until the dashboard takes over, `prototypes/home-v1/schedule-data.js` stays the released
+  schedule. `npm run sync:site` copies it into the live D1 from today on (adds/updates sessions, removes unbooked ones
+  that left the file, never touches past days, keeps bookings and by-hand changes). `../deploy.sh` runs it after every
+  site deploy. At the switch, turn it off: `UPDATE settings SET value='false' WHERE key='site_schedule_sync'`.
+
+Adding an admin later: put the address in `settings.admin_emails` (Pengaturan › Admin), and on the Workers Free plan
+verify it once as a destination: `npx wrangler email routing addresses create <email>` (the inbox owner clicks the link).
+
+Redeploy after code changes: `cd admin && npx wrangler deploy`. Schema changes: add `migrations/0002_….sql`, then
+`npx wrangler d1 migrations apply poised-admin --remote`.
