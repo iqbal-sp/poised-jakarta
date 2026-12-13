@@ -44,7 +44,7 @@
     Anne: 'anne', Stephanie: 'stephanie', Nadiah: 'nadiah', Uul: 'uul', Karina: 'karina', Amanda: 'amanda' };
   const PLACEHOLDER = 'assets/teachers/teacher-placeholder-toned.webp';
   const photoTag = name => !PHOTOS[name] ? `src="${PLACEHOLDER}"`
-    : `src="assets/teachers/${PHOTOS[name]}-sm.webp?v=6" srcset="assets/teachers/${PHOTOS[name]}-sm.webp?v=6 560w, assets/teachers/${PHOTOS[name]}.webp?v=6 990w" sizes="18vw"`;
+    : `src="assets/teachers/${PHOTOS[name]}-sm.webp?v=7" srcset="assets/teachers/${PHOTOS[name]}-sm.webp?v=7 560w, assets/teachers/${PHOTOS[name]}.webp?v=7 990w" sizes="18vw"`;
   const N = TEACHERS.length;
 
   /* ---------------- geometry (design px) ---------------- */

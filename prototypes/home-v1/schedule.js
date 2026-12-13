@@ -28,11 +28,6 @@
   const DAYS = R.days;                                               // [{ iso, date, ss, newWeek }]
   const dates = DAYS.map(d => d.date);
 
-  // header: which week(s) are showing + their date range
-  const labelEl = $('[data-sc-week-label]'), rangeEl = $('[data-sc-range]');
-  if (DAYS.length) { labelEl.textContent = R.label; rangeEl.textContent = R.range; }
-  else $('.sched__week').style.display = 'none';                     // the list says when the next week comes
-
   const PHONE = document.body.classList.contains('m');            // m.html: "teacher · duration · type" (no chip)
   const dayHTML = i => DAYS[i].ss.length ? DAYS[i].ss.map((s, k) => S.sessionHTML(DAYS, i, k, { metaCat: PHONE })).join('') : '<p class="sched__empty">No classes on this day.</p>';
 

@@ -222,7 +222,6 @@ html:has(body.m){scroll-behavior:smooth}
 .m .sched__intro{gap:14px}
 .m .sched__title{font:400 44px/46px var(--serif);white-space:normal;max-width:300px}
 .m .sched__sub{width:auto;font-size:15px;line-height:22px}
-.m .sched__week{display:none}                     /* the released-week block (This week · range · note): not on the phone */
 /* day picker: one row that scrolls sideways when there are more than four days */
 /* it scrolls sideways when the week has more days than fit — a scroller clips, so it gets room inside for the
    selected tile's shadow (10px above, 26px below; the negative margins keep the tiles where they were) */

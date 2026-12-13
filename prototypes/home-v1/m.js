@@ -292,7 +292,7 @@
     ];
     // the card-size copy (560w) on a phone, the full one (990w) only if a tablet's card asks for it
     const photo = n => { const b = `assets/teachers/${n.toLowerCase()}`;
-      return `src="${b}-sm.webp?v=6" srcset="${b}-sm.webp?v=6 560w, ${b}.webp?v=6 990w" sizes="(min-width: 768px) 320px, 37vw"`; };   // 37vw ≈ ⅔ of the card: capped at ~2× pixels on 3× phones
+      return `src="${b}-sm.webp?v=7" srcset="${b}-sm.webp?v=7 560w, ${b}.webp?v=7 990w" sizes="(min-width: 768px) 320px, 37vw"`; };   // 37vw ≈ ⅔ of the card: capped at ~2× pixels on 3× phones
     const N = T.length, wrap = $('[data-tea-cards]');
     const cards = T.map(([n]) => {
       const c = document.createElement('div');

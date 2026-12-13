@@ -174,8 +174,8 @@
   ];
 
   // portraits as on the wheel (teachers.js)
-  const photoOf = n => `assets/teachers/${n.toLowerCase()}.webp?v=6`;          // the profile's portrait (990w)
-  const photoSm = n => `assets/teachers/${n.toLowerCase()}-sm.webp?v=6`;       // the small round faces (560w)
+  const photoOf = n => `assets/teachers/${n.toLowerCase()}.webp?v=7`;          // the profile's portrait (990w)
+  const photoSm = n => `assets/teachers/${n.toLowerCase()}-sm.webp?v=7`;       // the small round faces (560w)
 
   /* ---------------- markup ---------------- */
   const roll = t => `<span class="roll" data-text="${esc(t)}">${esc(t)}</span>`;
