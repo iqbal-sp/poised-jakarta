@@ -7,9 +7,9 @@
    Booking stays on WhatsApp: every button opens a chat with a prefilled message.
 
    DATA: classes, teachers and times are the client's "Poised Schedule 10-13 Dec 26.docx" (opening week, Thu–Sun),
-   copied as written (times "12:10 - 12.55" tidied to 12:10–12:55), and the studio's poster for 14–20 Dec 2026 (start
-   times only: Express ends at :55 as before, the other classes run 60 min). Categories follow the class list in the
-   studio docs. Capacity, spots taken and waitlist names are SAMPLE until the admin dashboard (Jadwal) feeds real sessions.
+   copied as written (times "12:10 - 12.55" tidied to 12:10–12:55), and "Jadwal 14-20 Desember 2026.pdf" (start times
+   only: each slot ends as in the opening week — Express :55, weekday evenings 60 min, weekend 08:00 and Sunday 09:30
+   75 min, the rest 60 min). Categories follow the class list in the studio docs. Capacity, spots taken and waitlist names are SAMPLE until the admin dashboard (Jadwal) feeds real sessions.
 
    API: PoisedSchedule.rolling() → { days: [{ iso, date, ss, newWeek }], today, label, range }
         PoisedSchedule.sessionHTML(days, dayIdx, sIdx, { classLink, metaCat }) → one session row (article.sched__session);
@@ -83,14 +83,14 @@
         ['19:30', '20:30', 'Poised Barre Unwind', 'Windy', 'Barre', 11, 5],
       ]],
       ['2026-12-19', [   // Saturday
-        ['12:10', '13:10', 'Qigong', 'Putri', 'Movements', 11, 2],
-        ['17:00', '18:00', 'Poised Mat Pilates', 'Amanda', 'Pilates', 11, 9],
-        ['18:15', '19:15', 'Toning by Poised', 'Nadiah', 'Movements', 11, 4],
+        ['08:00', '09:15', 'Qigong', 'Putri', 'Movements', 11, 2],
+        ['09:30', '10:30', 'Poised Mat Pilates', 'Amanda', 'Pilates', 11, 9],
+        ['11:00', '12:00', 'Toning by Poised', 'Nadiah', 'Movements', 11, 4],
       ]],
       ['2026-12-20', [   // Sunday
-        ['12:10', '13:10', 'Sunday Vinyasa Flow', 'Stephanie', 'Yoga', 11, 6],
-        ['17:00', '18:00', 'Mindful Vinyasa Yoga', 'Tari', 'Yoga', 11, 5],
-        ['18:15', '19:15', 'Poised Barre Resistance', 'Windy', 'Barre', 11, 3],
+        ['08:00', '09:15', 'Sunday Vinyasa Flow', 'Stephanie', 'Yoga', 11, 6],
+        ['09:30', '10:45', 'Mindful Vinyasa Yoga', 'Tari', 'Yoga', 11, 5],
+        ['11:00', '12:00', 'Poised Barre Resistance', 'Windy', 'Barre', 11, 3],
       ]],
     ] },
   ];
