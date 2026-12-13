@@ -8,6 +8,14 @@ Admin.start(async () => {
 
   let data = null, tab = 'peserta', options = null, shownKey = null;
   const STATUS = [['ditahan', 'Ditahan'], ['lunas', 'Lunas'], ['waitlist', 'Waitlist'], ['batal', 'Batal']];
+  // a phone number opens a WhatsApp chat (0812… and +62 812… both work)
+  function waLink(phone) {
+    if (!phone) return '—';
+    let d = String(phone).replace(/\D/g, '');
+    if (d.startsWith('0')) d = `62${d.slice(1)}`;
+    if (d.length < 9) return esc(phone);
+    return `<a class="b-wa" href="https://wa.me/${d}" target="_blank" rel="noopener" aria-label="Chat WhatsApp ${esc(phone)}">${icon('whatsapp', 14)}<span>${esc(phone)}</span></a>`;
+  }
 
   function render() {
     const s = data.session;
@@ -21,6 +29,16 @@ Admin.start(async () => {
       ['Tanggal', fmt.long(s.date)], ['Jam', `${s.start} – ${s.end}`], ['Pengajar', s.teacher?.name || '—'],
       ['Terisi', `${s.filled} / ${s.capacity} ${filledPill}`],
     ].map(([k, v]) => `<div class="fact"><span class="fact__k">${k}</span><span class="fact__v">${k === 'Terisi' ? v : esc(v)}</span></div>`).join('');
+
+    // phones: one summary card instead of the four facts — date, time · teacher, and how full it is
+    const pct = s.capacity ? Math.min(100, Math.round(s.filled / s.capacity * 100)) : 0;
+    const state = s.status === 'cancelled' ? '<span class="pill pill--dibatalkan">Dibatalkan</span>'
+      : s.full ? '<span class="sum__badge">Penuh</span>' : `<span class="sum__free">${s.capacity - s.filled} spot kosong</span>`;
+    $('summary').innerHTML = `
+      <p class="sum__date">${esc(fmt.long(s.date))}</p>
+      <p class="sum__when"><span class="sum__time">${esc(s.start)} – ${esc(s.end)}</span>${s.teacher ? `<span class="sum__who"> · ${esc(s.teacher.name)}</span>` : ''}</p>
+      <div class="sum__bar${s.full ? ' is-full' : ''}"><i style="width:${pct}%"></i></div>
+      <div class="sum__foot"><span><b>${s.filled}</b> dari ${s.capacity} spot terisi</span>${state}</div>`;
 
     // a spot opened and people are waiting → offer to raise the first one
     const free = s.capacity - s.filled, next = data.waitlist[0];
@@ -61,9 +79,9 @@ Admin.start(async () => {
       ${list.map((b, i) => `<div class="tbl__row ${rc}" data-id="${b.id}">
         ${numbered ? `<span class="b-no">${i + 1}</span>` : ''}
         <span class="b-name">${esc(b.name)}</span>
-        <span class="b-phone">${esc(b.phone || '—')}</span>
+        <span class="b-phone">${waLink(b.phone)}</span>
         <span class="b-status"><select class="status-select is-${b.status}" data-field="status" aria-label="Status ${esc(b.name)}">${STATUS.map(([v, l]) => `<option value="${v}"${v === b.status ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
-        <label class="b-show"><input class="check" type="checkbox" data-field="show_name"${b.show_name ? ' checked' : ''} aria-label="Tampilkan nama ${esc(b.name)} di website"><span class="b-show__label">Tampilkan nama</span></label>
+        <label class="b-show"><input class="check" type="checkbox" data-field="show_name"${b.show_name ? ' checked' : ''} aria-label="Tampilkan nama ${esc(b.name)} di website"><span class="b-show__label">Tampil di web</span></label>
       </div>`).join('')}`
       : `<div class="tbl__empty">${tab === 'peserta' ? 'Belum ada peserta. Klik “Tambah nama”.' : tab === 'waitlist' ? 'Tidak ada yang menunggu.' : 'Tidak ada yang batal.'}</div>`,
       { animate: !first });
@@ -98,7 +116,9 @@ Admin.start(async () => {
   $('add-open').addEventListener('click', () => {
     form.hidden = false; form.reset();
     form.status.value = data.session.full ? 'waitlist' : 'ditahan';
-    $('add-error').hidden = true; form.name.focus();
+    $('add-error').hidden = true;
+    form.name.focus({ preventScroll: Admin.compact() });
+    if (Admin.compact()) form.scrollIntoView({ block: 'start', behavior: 'smooth' });   // the whole form, buttons included
   });
   $('add-cancel').addEventListener('click', () => { form.hidden = true; });
   form.addEventListener('submit', async e => {

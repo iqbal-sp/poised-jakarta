@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/admin/assets/app.css?v=25">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=27">
 </head>
-<body data-nav="jadwal">
+<body data-nav="jadwal" data-page="sesi">
   <div class="app">
     <aside id="sidebar"></aside>
     <main class="main" id="main">
@@ -21,10 +21,11 @@
             <h1 class="ph__title" id="title">…</h1>
             <p class="ph__sub">Ubah status saat peserta sudah bayar. Ada yang batal? Naikkan nama teratas dari waitlist.</p>
           </div>
-          <div class="ph__actions"><button class="btn" type="button" id="edit-session">Ubah sesi ini</button></div>
+          <div class="ph__actions"><button class="btn btn--edit" type="button" id="edit-session"><span class="wide-only">Ubah sesi ini</span><span class="narrow-only">Ubah sesi</span></button></div>
         </div>
       </header>
 
+      <section class="sum" id="summary" aria-label="Ringkasan sesi"></section>
       <section class="facts" id="facts" aria-label="Info sesi"></section>
 
       <div class="note" id="spot-note" hidden>
@@ -74,6 +75,6 @@
 
   <script src="/admin/assets/icons.js?v=1"></script>
   <script src="/admin/assets/app.js?v=10"></script>
-  <script src="/admin/assets/sesi.js?v=4"></script>
+  <script src="/admin/assets/sesi.js?v=6"></script>
 </body>
 </html>

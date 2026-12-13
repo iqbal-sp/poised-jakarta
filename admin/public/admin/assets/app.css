@@ -539,6 +539,11 @@ input[type="number"].input::-webkit-inner-spin-button { opacity: .4; }
 .b-phone { color: var(--muted); }
 .b-show { display: grid; place-items: center; cursor: pointer; }
 .b-show__label { display: none; }
+.b-wa { display: inline-flex; align-items: center; gap: 6px; color: inherit; }
+.b-wa .ic { color: #9A9A9A; flex: none; transition: color .2s ease; }
+.b-wa:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.b-wa:hover .ic { color: var(--sage); }
+.sum { display: none; }
 .r-tpl { grid-template-columns: 96px 96px minmax(0, 1fr) 190px 124px 140px 76px 36px; column-gap: 10px; }
 .tbl__row.r-tpl { min-height: 60px; }
 .tpl-f { display: block; min-width: 0; }
@@ -811,4 +816,59 @@ input[type="number"].input::-webkit-inner-spin-button { opacity: .4; }
   .stats.is-wallet .st:not(.is-front):active { transform: translateY(calc(var(--depth) * var(--peek) * -1 - 3px)) scale(calc(1 - var(--depth) * .045)); }
   .stats.is-wallet .st:focus-visible { outline: 2px solid rgba(119, 14, 23, .35); outline-offset: 2px; }
   .stats.is-wallet.is-first .st { animation: mi-fade .4s ease both; }
+}
+
+/* Detail sesi on phones: the title with a small "Ubah sesi" button beside it, one summary card (date, time · teacher,
+   how full), each name as a two-line card (name + status / WhatsApp + shown on the site), and "Tambah nama" floating
+   above the bottom bar. */
+@media (max-width: 720px) {
+  body[data-page="sesi"] .ph__row { flex-direction: row; align-items: flex-start; justify-content: space-between; column-gap: 12px; }
+  body[data-page="sesi"] .ph__row > div:first-child { min-width: 0; }
+  body[data-page="sesi"] .ph__sub { display: none; }
+  body[data-page="sesi"] .ph__title { font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+  body[data-page="sesi"] .ph__actions { width: auto; flex: none; padding-top: 2px; }
+  .btn--edit { height: 34px; padding: 0 14px; font-size: 13px; font-weight: 600; }
+  body[data-page="sesi"] .ph__actions > .btn:only-child:not(.btn-float) { flex: none; }
+
+  .facts { display: none; }
+  .sum { display: block; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px 16px; }
+  .sum p { margin: 0; }
+  .sum__date { font-size: 13px; color: var(--sub); }
+  .sum__when { margin-top: 2px !important; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+  .sum__time { font-size: 20px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .sum__who { font-size: 15px; color: var(--text); font-weight: 500; }
+  .sum__bar { margin-top: 14px; height: 6px; border-radius: 3px; background: #EFEFEF; overflow: hidden; }
+  .sum__bar i { display: block; height: 100%; border-radius: 3px; background: var(--ox); opacity: .85; }
+  .sum__bar.is-full i { opacity: 1; }
+  .sum__foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--sub); }
+  .sum__foot b { color: var(--ink); font-weight: 600; }
+  .sum__free { font-weight: 600; color: var(--sage); }
+  .sum__badge { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: 999px; background: var(--ox); color: #FEF6EB;
+    font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+
+  /* the list */
+  .tabs-row { border-bottom: 1px solid #DEDEDE; }
+  .tbl__row.r-book { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name status" "phone show"; row-gap: 8px; column-gap: 12px;
+    padding: 14px 16px; align-items: center; min-height: 0; }
+  .tbl__row.r-book--num { grid-template-columns: 20px minmax(0, 1fr) auto; grid-template-areas: "no name status" "no phone show"; }
+  .b-no { align-self: start; padding-top: 6px; font-size: 13px; }
+  .b-name { font-size: 15px; font-weight: 600; line-height: 20px; }
+  .b-status { margin-top: 0; justify-self: end; }
+  .b-status .status-select { height: 32px; font-size: 13px; padding: 0 30px 0 12px; background-position: right 9px center; }
+  .b-phone { font-size: 13px; min-width: 0; }
+  .b-wa { padding: 4px 0; }
+  .b-wa .ic { color: var(--sage); }
+  .b-show { margin-top: 0; justify-self: end; gap: 6px; font-size: 12px; }
+  .b-show .check { width: 18px; height: 18px; border-radius: 5px; }
+
+  /* "Tambah nama" floats above the bottom bar; it steps aside while the form is open */
+  body[data-page="sesi"] .main { padding-bottom: calc(var(--bnav-h) + 96px + var(--safe-b)); }
+  body[data-page="sesi"] #add-open { position: fixed; z-index: 35; left: var(--gutter); right: var(--gutter); bottom: calc(var(--bnav-h) + 12px + var(--safe-b));
+    height: 48px; margin: 0; justify-content: center; gap: 8px; border-radius: 999px; color: #FEF6EB; font-size: 15px; font-weight: 500;
+    background: var(--ox) url(oxblood-glaze.webp) 50% / cover; box-shadow: 0 10px 24px -6px rgba(59, 18, 22, .45);
+    transition: transform .35s var(--ease), opacity .25s ease; }
+  body[data-page="sesi"] #add-open:hover { text-decoration: none; }
+  body[data-page="sesi"]:has(#add-form:not([hidden])) #add-open { opacity: 0; transform: translateY(18px); pointer-events: none; }
+  #add-form .r-add__btns .btn--glaze { flex: 1.4; }
+  #add-form { scroll-margin-top: 16px; }
 }
