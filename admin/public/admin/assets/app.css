@@ -134,7 +134,8 @@ a { color: inherit; text-decoration: none; }
 /* ---------------- tray + table ---------------- */
 /* tray (Figma "Frame 843", 1614:10421): grey #F0F0F0 r20, a 52px head (day · date … count), the white card flush below */
 .tray { background: var(--tray); border-radius: 20px; display: flex; flex-direction: column; gap: 4px; }
-.tray__head { display: flex; align-items: center; gap: 4px; padding: 16px; min-height: 52px; }
+/* the head's text sits in the middle of the grey band above the card: the 4px gap under it is counted in */
+.tray__head { display: flex; align-items: center; gap: 4px; padding: 16px 16px 12px; min-height: 48px; }
 .tray__title { font-size: 16px; font-weight: 600; line-height: 20px; }
 .tray__meta { font-size: 14px; color: var(--sub); line-height: 18px; }
 .tray__right { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 13px; font-weight: 500; color: var(--sub); }
@@ -703,7 +704,7 @@ input[type="number"].input::-webkit-inner-spin-button { opacity: .4; }
   .ph__actions > .wp + .btn { flex: none; }
   .st { flex-basis: 84%; }
   .tray { border-radius: 18px; }
-  .tray__head { padding: 14px; flex-wrap: wrap; row-gap: 2px; }
+  .tray__head { padding: 14px 14px 10px; min-height: 44px; flex-wrap: wrap; row-gap: 2px; }
   .tray__card { border-radius: 18px; }
   .note { flex-direction: column; align-items: stretch; gap: 12px; }
   .note .btn { width: 100%; }
