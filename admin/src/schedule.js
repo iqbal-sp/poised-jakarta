@@ -82,10 +82,12 @@ export async function getSession(env, id) {
   const row = await env.DB.prepare(`SELECT ${SESSION_COLUMNS} ${SESSION_FROM} WHERE s.id = ?1 GROUP BY s.id`).bind(id).first();
   if (!row || row.id === null) throw new HttpError(404, 'Sesi tidak ditemukan.');
   const { results } = await env.DB.prepare(
-    `SELECT id, name, phone, status, show_name, created_at, updated_at FROM bookings
-     WHERE session_id = ?1 ORDER BY created_at, id`
+    `SELECT b.id, b.name, b.phone, b.status, b.show_name, b.created_at, b.updated_at, b.created_by, b.updated_by,
+            p.uploaded_at AS proof_at, p.uploaded_by AS proof_by
+     FROM bookings b LEFT JOIN booking_proofs p ON p.booking_id = b.id
+     WHERE b.session_id = ?1 ORDER BY b.created_at, b.id`
   ).bind(id).all();
-  const bookings = results.map(b => ({ ...b, show_name: !!b.show_name }));
+  const bookings = results.map(b => ({ ...b, show_name: !!b.show_name, proof_at: b.proof_at || null }));
   return {
     session: shapeSession(row),
     participants: bookings.filter(b => b.status === 'ditahan' || b.status === 'lunas'),
@@ -126,7 +128,7 @@ function bookingFields(body, { partial }) {
   return out;
 }
 
-export async function addBooking(env, sessionId, body) {
+export async function addBooking(env, sessionId, body, email = null) {
   const f = bookingFields(body, { partial: false });
   const s = await env.DB.prepare(
     `SELECT s.capacity, s.status, COALESCE(SUM(b.status IN ('ditahan', 'lunas')), 0) AS filled
@@ -135,19 +137,19 @@ export async function addBooking(env, sessionId, body) {
   if (!s) throw new HttpError(404, 'Sesi tidak ditemukan.');
   // a full session puts new names on the waitlist unless the admin chose otherwise
   const status = f.status || (s.filled >= s.capacity ? 'waitlist' : 'ditahan');
-  await env.DB.prepare('INSERT INTO bookings (session_id, name, phone, status, show_name) VALUES (?, ?, ?, ?, ?)')
-    .bind(sessionId, f.name, f.phone, status, f.show_name ?? 1).run();
+  await env.DB.prepare('INSERT INTO bookings (session_id, name, phone, status, show_name, created_by, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .bind(sessionId, f.name, f.phone, status, f.show_name ?? 1, email, email).run();
   return getSession(env, sessionId);
 }
 
-export async function updateBooking(env, id, body) {
+export async function updateBooking(env, id, body, email = null) {
   const f = bookingFields(body, { partial: true });
   const keys = Object.keys(f);
   if (!keys.length) throw new HttpError(400, 'Tidak ada perubahan.');
   const row = await env.DB.prepare(
-    `UPDATE bookings SET ${keys.map(k => `${k} = ?`).join(', ')}, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+    `UPDATE bookings SET ${keys.map(k => `${k} = ?`).join(', ')}, updated_by = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
      WHERE id = ? RETURNING session_id`
-  ).bind(...keys.map(k => f[k]), id).first();
+  ).bind(...keys.map(k => f[k]), email, id).first();
   if (!row) throw new HttpError(404, 'Nama tidak ditemukan.');
   return getSession(env, row.session_id);
 }

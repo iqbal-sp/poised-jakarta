@@ -8,6 +8,22 @@ Admin.start(async () => {
 
   let data = null, tab = 'peserta', options = null, shownKey = null;
   const STATUS = [['ditahan', 'Ditahan'], ['lunas', 'Lunas'], ['waitlist', 'Waitlist'], ['batal', 'Batal']];
+  // bukti transfer: a small button per name — upload one, or see the one there is
+  const proofCell = b => (b.proof_at
+    ? `<button type="button" class="proof is-done" data-proof="view" aria-label="Lihat bukti transfer ${esc(b.name)}">${icon('image', 14)}<span>Lihat bukti</span></button>`
+    : `<button type="button" class="proof" data-proof="up" aria-label="Upload bukti transfer ${esc(b.name)}">${icon('plus', 14)}<span>Bukti</span></button>`);
+
+  // PIC: the admin who wrote the name down (from the login email, never typed); the last one who changed it in the tooltip
+  const who = e => (e ? e.split('@')[0] : '');
+  function picCell(b) {
+    const by = b.created_by || b.updated_by;                // names from before PIC existed show who last changed them
+    if (!by) return '<span class="b-pic is-none" title="Dicatat sebelum ada PIC">—</span>';
+    const tip = b.created_by
+      ? `Dicatat oleh ${b.created_by}${b.updated_by && b.updated_by !== b.created_by ? ` · diubah terakhir oleh ${b.updated_by}` : ''}`
+      : `Diubah terakhir oleh ${b.updated_by}`;
+    return `<span class="b-pic" title="${esc(tip)}"><i aria-hidden="true">${esc(who(by)[0].toUpperCase())}</i><span class="b-pic__name">${esc(who(by))}</span></span>`;
+  }
+
   // a phone number opens a WhatsApp chat (0812… and +62 812… both work)
   function waLink(phone) {
     if (!phone) return '—';
@@ -67,6 +83,8 @@ Admin.start(async () => {
         row.classList.remove('is-saving');
         const sel = row.querySelector('[data-field="status"]'); sel.disabled = false; sel.value = b.status; sel.className = `status-select is-${b.status}`;
         const chk = row.querySelector('[data-field="show_name"]'); chk.disabled = false; chk.checked = b.show_name;
+        const pc = row.querySelector('.b-proof'), ph = proofCell(b); if (pc && pc.innerHTML !== ph) pc.innerHTML = ph;
+        const pk = row.querySelector('.b-picwrap'), pv = picCell(b); if (pk && pk.innerHTML !== pv) pk.innerHTML = pv;
       }
       return;
     }
@@ -75,12 +93,14 @@ Admin.start(async () => {
     const numbered = tab === 'waitlist';
     const rc = `r-book${numbered ? ' r-book--num' : ''}`;            // columns in app.css; a card per name on phones
     swap($('table'), list.length ? `
-      <div class="tbl__head ${rc}">${numbered ? '<span>#</span>' : ''}<span>Nama</span><span>No. WhatsApp</span><span>Status</span><span style="text-align:center">Tampilkan nama</span></div>
+      <div class="tbl__head ${rc}">${numbered ? '<span>#</span>' : ''}<span>Nama</span><span>No. WhatsApp</span><span>Status</span><span>Bukti transfer</span><span>PIC</span><span style="text-align:center">Tampilkan nama</span></div>
       ${list.map((b, i) => `<div class="tbl__row ${rc}" data-id="${b.id}">
         ${numbered ? `<span class="b-no">${i + 1}</span>` : ''}
         <span class="b-name">${esc(b.name)}</span>
         <span class="b-phone">${waLink(b.phone)}</span>
         <span class="b-status"><select class="status-select is-${b.status}" data-field="status" aria-label="Status ${esc(b.name)}">${STATUS.map(([v, l]) => `<option value="${v}"${v === b.status ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
+        <span class="b-proof">${proofCell(b)}</span>
+        <span class="b-picwrap">${picCell(b)}</span>
         <label class="b-show"><input class="check" type="checkbox" data-field="show_name"${b.show_name ? ' checked' : ''} aria-label="Tampilkan nama ${esc(b.name)} di website"><span class="b-show__label">Tampil di web</span></label>
       </div>`).join('')}`
       : `<div class="tbl__empty">${tab === 'peserta' ? 'Belum ada peserta. Klik “Tambah nama”.' : tab === 'waitlist' ? 'Tidak ada yang menunggu.' : 'Tidak ada yang batal.'}</div>`,
@@ -108,6 +128,53 @@ Admin.start(async () => {
     try {
       data = await api(`/api/admin/bookings/${next.id}`, { method: 'PATCH', body: { status: 'ditahan' } });
       tab = 'peserta'; render(); toast(`${next.name} masuk sebagai Ditahan`);
+    } catch (err) { toast(err.message, { error: true }); }
+  });
+
+  // ---- bukti transfer: upload (resized to 1600px first), see it in a dialog, replace or remove it
+  const proofInput = $('proof-input'), proofDlg = $('proof-dlg');
+  let proofFor = null;
+  const findBooking = bid => [...data.participants, ...data.waitlist, ...data.cancelled].find(b => b.id === bid);
+  function pickProof(bid) { proofFor = bid; proofInput.value = ''; proofInput.click(); }
+  proofInput.addEventListener('change', async () => {
+    const f = proofInput.files[0], bid = proofFor; if (!f || !bid) return;
+    const row = $('table').querySelector(`[data-id="${bid}"]`);
+    row?.classList.add('is-saving');
+    try {
+      const blob = await Admin.preparePhoto(f, { px: 1600, quality: 0.82 });
+      const res = await fetch(`/api/admin/bookings/${bid}/proof`, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': blob.type }, body: blob });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'Bukti gagal diunggah.');
+      data = out; render();
+      const b = findBooking(bid);
+      if (proofDlg.open) openProof(bid);
+      toast(b?.status === 'ditahan' ? 'Bukti disimpan. Ubah statusnya ke Lunas kalau sudah cocok.' : 'Bukti transfer disimpan');
+    } catch (err) { toast(err.message, { error: true }); row?.classList.remove('is-saving'); }
+  });
+  const stamp = iso => { const d = new Date(new Date(iso).getTime() + 7 * 3600e3); return `${fmt.short(d.toISOString().slice(0, 10))} · ${d.toISOString().slice(11, 16)}`; };
+  function openProof(bid) {
+    const b = findBooking(bid); if (!b) return;
+    proofFor = bid;
+    const src = `/api/admin/bookings/${bid}/proof?v=${encodeURIComponent(b.proof_at)}`;
+    $('proof-title').textContent = `Bukti transfer · ${b.name}`;
+    $('proof-sub').textContent = `Diunggah ${stamp(b.proof_at)} WIB${b.proof_by ? ` oleh ${who(b.proof_by)}` : ''}`;
+    $('proof-open').href = src;
+    $('proof-open').innerHTML = `<img src="${esc(src)}" alt="Bukti transfer ${esc(b.name)}">`;   // made here: the dialog has no photo until one is opened
+    if (!proofDlg.open) proofDlg.showModal();
+  }
+  $('table').addEventListener('click', e => {
+    const btn = e.target.closest('[data-proof]'); if (!btn) return;
+    const bid = Number(btn.closest('[data-id]').dataset.id);
+    btn.dataset.proof === 'view' ? openProof(bid) : pickProof(bid);
+  });
+  $('proof-close').addEventListener('click', () => closeDialog(proofDlg));
+  $('proof-replace').addEventListener('click', () => pickProof(proofFor));
+  $('proof-del').addEventListener('click', async () => {
+    const b = findBooking(proofFor);
+    if (!confirm(`Hapus bukti transfer ${b?.name || ''}? Fotonya hilang dari dashboard.`)) return;
+    try {
+      data = await api(`/api/admin/bookings/${proofFor}/proof`, { method: 'DELETE' });
+      closeDialog(proofDlg); render(); toast('Bukti transfer dihapus');
     } catch (err) { toast(err.message, { error: true }); }
   });
 

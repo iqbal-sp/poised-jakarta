@@ -54,6 +54,10 @@ npm test                           # unit tests for the pure helpers
 | PUT | `/api/admin/content` | `{ values: { key: value } }` (only what changed) | D4 "Simpan". A value equal to the site's own text deletes the row, so the page is back to its HTML |
 | POST | `/api/admin/media` | the image itself (`content-type: image/webp \| image/jpeg \| image/png`, ≤ 1.4 MB) | D4 "Ganti" photo → `{ url }` |
 | GET | `/api/media/:id.:ext` | | the uploaded photo (public) |
+| POST / GET / DELETE | `/api/admin/bookings/:id/proof` | the image itself (POST, resized in the browser) | D2 bukti transfer: upload / view (admins only, `private, no-store`) / remove |
+| GET | `/api/admin/data` | `?before=YYYY-MM-DD` | Pengaturan › Data peserta: what is stored, and what clearing before that date would remove |
+| POST | `/api/admin/data/clear` | `{ before }` (not later than 4 weeks ago) | "Hapus data lama": sessions, names and proofs before that date |
+| GET | `/api/admin/export.xlsx` | `?from=&to=` | "Unduh Excel": sheets Peserta (one row per name) and Sesi (one row per session) |
 | GET | `/api/admin/settings` | | D6: fields, values (WhatsApp shown as +62 …, Instagram as @…), admin emails, who is signed in |
 | PUT | `/api/admin/settings` | `{ values?: { key: value }, admins?: [emails] }` | D6 Simpan. You can't remove the email you are signed in with; max 3 admins |
 | GET | `/api/admin/catalog` | | D5: categories, classes (with teacher ids), teachers (with class ids) |

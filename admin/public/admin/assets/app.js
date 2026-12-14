@@ -184,7 +184,15 @@ window.Admin = (() => {
 
   // ---- photos: checked, cropped (square) or just resized to px on the long side, WebP (JPEG where the browser can't
   // make WebP), then uploaded. Resolves to the photo's URL.
-  async function uploadPhoto(file, { px = 1200, square = false } = {}) {
+  async function uploadPhoto(file, opts = {}) {
+    const blob = await preparePhoto(file, opts);
+    const res = await fetch('/api/admin/media', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': blob.type }, body: blob });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Foto gagal diunggah.');
+    await new Promise(r => { const pre = new Image(); pre.onload = pre.onerror = r; pre.src = data.url; });   // shown at once
+    return data.url;
+  }
+  async function preparePhoto(file, { px = 1200, square = false, quality = 0.86 } = {}) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Pilih foto JPG atau PNG.');
     if (file.size > 5 * 1024 * 1024) throw new Error('Foto terlalu besar (maks 5 MB).');
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -197,13 +205,9 @@ window.Admin = (() => {
     g.imageSmoothingQuality = 'high';
     g.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, c.width, c.height);
     bmp.close?.();
-    let blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.86));
-    if (!blob || blob.type !== 'image/webp') blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
-    const res = await fetch('/api/admin/media', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': blob.type }, body: blob });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Foto gagal diunggah.');
-    await new Promise(r => { const pre = new Image(); pre.onload = pre.onerror = r; pre.src = data.url; });   // shown at once
-    return data.url;
+    let blob = await new Promise(r => c.toBlob(r, 'image/webp', quality));
+    if (!blob || blob.type !== 'image/webp') blob = await new Promise(r => c.toBlob(r, 'image/jpeg', quality));
+    return blob;
   }
 
   // the site's own images live on the site; while working locally show them from the live site
@@ -216,5 +220,5 @@ window.Admin = (() => {
     try { await render({ email }); } catch (err) { toast(err.message, { error: true }); console.error(err); }
   }
 
-  return { compact, uploadPhoto, sitePhoto, api, toast, icon, esc, fmt, addDays, mondayOf, weekday, HARI, HARI_PENDEK, BULAN, start, setTabs, ink, swap, hideSoft, closeDialog, firstPaint };
+  return { compact, uploadPhoto, preparePhoto, sitePhoto, api, toast, icon, esc, fmt, addDays, mondayOf, weekday, HARI, HARI_PENDEK, BULAN, start, setTabs, ink, swap, hideSoft, closeDialog, firstPaint };
 })();

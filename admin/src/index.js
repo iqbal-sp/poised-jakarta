@@ -14,6 +14,7 @@ import {
 import { getContent, saveContent, uploadMedia, serveMedia } from './content.js';
 import { getCatalog, saveClass, saveTeacher } from './catalog.js';
 import { getSettings, saveSettings } from './settings.js';
+import { uploadProof, serveProof, deleteProof, dataStats, clearOld, exportXlsx } from './records.js';
 
 const PUBLIC = 'public', AUTH = 'auth', ADMIN = 'admin';
 
@@ -34,14 +35,20 @@ const routes = [
   ['GET', /^\/api\/admin\/week$/, ({ env, url }) => getWeek(env, url.searchParams.get('start')), ADMIN],
   ['GET', /^\/api\/admin\/sessions\/(\d+)$/, ({ env, m }) => getSession(env, id(m)), ADMIN],
   ['PATCH', /^\/api\/admin\/sessions\/(\d+)$/, async ({ env, m, request }) => updateSession(env, id(m), await readJson(request)), ADMIN],
-  ['POST', /^\/api\/admin\/sessions\/(\d+)\/bookings$/, async ({ env, m, request }) => addBooking(env, id(m), await readJson(request)), ADMIN],
-  ['PATCH', /^\/api\/admin\/bookings\/(\d+)$/, async ({ env, m, request }) => updateBooking(env, id(m), await readJson(request)), ADMIN],
+  ['POST', /^\/api\/admin\/sessions\/(\d+)\/bookings$/, async ({ env, m, request, email }) => addBooking(env, id(m), await readJson(request), email), ADMIN],
+  ['PATCH', /^\/api\/admin\/bookings\/(\d+)$/, async ({ env, m, request, email }) => updateBooking(env, id(m), await readJson(request), email), ADMIN],
   ['GET', /^\/api\/admin\/templates$/, ({ env }) => getTemplates(env), ADMIN],
   ['PUT', /^\/api\/admin\/templates$/, async ({ env, request }) => saveTemplates(env, await readJson(request)), ADMIN],
   ['POST', /^\/api\/admin\/weeks\/release$/, async ({ env, request }) => releaseWeek(env, await readJson(request)), ADMIN],
   ['GET', /^\/api\/admin\/content$/, ({ env }) => getContent(env), ADMIN],
   ['PUT', /^\/api\/admin\/content$/, async ({ env, request, email }) => saveContent(env, await readJson(request), email), ADMIN],
   ['POST', /^\/api\/admin\/media$/, ({ env, request, email }) => uploadMedia(request, env, email), ADMIN],
+  ['POST', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, request, m, email }) => uploadProof(request, env, id(m), email), ADMIN],
+  ['GET', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, m }) => serveProof(env, id(m)), ADMIN],
+  ['DELETE', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, m }) => deleteProof(env, id(m)), ADMIN],
+  ['GET', /^\/api\/admin\/data$/, ({ env, url }) => dataStats(env, url.searchParams.get('before')), ADMIN],
+  ['POST', /^\/api\/admin\/data\/clear$/, async ({ env, request }) => clearOld(env, await readJson(request)), ADMIN],
+  ['GET', /^\/api\/admin\/export\.xlsx$/, ({ env, url }) => exportXlsx(env, url), ADMIN],
   ['GET', /^\/api\/admin\/settings$/, ({ env, email }) => getSettings(env, email), ADMIN],
   ['PUT', /^\/api\/admin\/settings$/, async ({ env, request, email }) => saveSettings(env, await readJson(request), email), ADMIN],
   ['GET', /^\/api\/admin\/catalog$/, ({ env }) => getCatalog(env), ADMIN],

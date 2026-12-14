@@ -534,8 +534,8 @@ input[type="number"].input::-webkit-inner-spin-button { opacity: .4; }
    Table columns (were inline styles): sessions (Jadwal), names (Detail sesi), the weekly template, the add-name form
    ===================================================================================================================== */
 .r-sess { grid-template-columns: var(--s-cols); column-gap: 12px; }
-.r-book { grid-template-columns: minmax(0, 1fr) 180px 176px 120px; }
-.r-book--num { grid-template-columns: 32px minmax(0, 1fr) 180px 176px 120px; }
+.r-book { grid-template-columns: minmax(0, 1fr) 170px 150px 124px 130px 110px; }
+.r-book--num { grid-template-columns: 32px minmax(0, 1fr) 170px 150px 124px 130px 110px; }
 .tbl__row.r-book { min-height: 60px; }
 .b-no { color: var(--muted); font-weight: 600; }
 .b-name { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
@@ -979,3 +979,69 @@ input[type="number"].input::-webkit-inner-spin-button { opacity: .4; }
   .ct-sheet__check { width: 16px; flex: none; display: grid; color: var(--ox); }
 }
 @media (prefers-reduced-motion: reduce) { .ct-sheet:not([hidden]), .ct-sheet.is-closing { animation: none; } }
+
+/* Bukti transfer: a small button per name (dashed = none yet, green = there is one) and a dialog to see it */
+.b-proof { display: flex; min-width: 0; }
+.proof { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px dashed #CFCFCF;
+  background: #fff; font-size: 12px; font-weight: 600; color: var(--sub); cursor: pointer; white-space: nowrap;
+  transition: border-color .2s ease, color .2s ease, background .2s ease, transform .15s var(--ease); }
+.proof:hover { border-color: #A8A8A8; color: var(--ink); }
+.proof:active { transform: scale(.96); }
+.proof.is-done { border: 1px solid transparent; background: var(--sage-soft); color: var(--sage); }
+.proof.is-done:hover { border-color: #C9D6BC; }
+.proof:focus-visible { outline: 2px solid rgba(119, 14, 23, .35); outline-offset: 2px; }
+.dlg--proof { width: min(560px, calc(100vw - 32px)); }
+.proof-img { display: grid; place-items: center; border-radius: 12px; overflow: hidden; background: #F4F4F4; min-height: 160px; cursor: zoom-in; }
+.proof-img img { display: block; max-width: 100%; max-height: 60vh; object-fit: contain; }
+@media (max-width: 1024px) {
+  .dlg--proof { width: min(100%, 640px); }
+  .dlg--proof .dlg__btns #proof-replace { border-color: var(--field); background: #fff; color: var(--ink); }
+  .proof-img img { max-height: 52vh; }
+}
+@media (max-width: 720px) {
+  .tbl__row.r-book { grid-template-areas: "show name status" "show phone proof"; row-gap: 6px; }
+  .tbl__row.r-book--num { grid-template-areas: "no show name status" "no show phone proof"; }
+  .b-proof { grid-area: proof; justify-self: end; }
+  .proof { height: 28px; padding: 0 10px; }
+}
+
+/* Pengaturan › Data peserta */
+.st-dl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.st-dl__f { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--sub); }
+.st-dl__f .input { width: 172px; font-variant-numeric: tabular-nums; }
+.st-dl__go, .st-clr__go { height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.st-clr { display: grid; grid-template-columns: minmax(0, 260px) auto; gap: 10px 12px; align-items: center; justify-content: start; }
+.st-clr__sum { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--sub); }
+.st-clr__sum b { color: var(--ink); font-weight: 600; }
+.st-clr__go { border-color: #E7C9CC; }
+.st-clr__go:not([disabled]):hover { border-color: var(--ox); background: var(--ox-soft); }
+.st-store { margin: 0; font-size: 13px; line-height: 1.7; color: var(--sub); }
+.st-store b { color: var(--ink); font-weight: 600; }
+@media (max-width: 720px) {
+  .st-dl { display: grid; grid-template-columns: 1fr 1fr; }
+  .st-dl__f .input { width: 100%; }
+  .st-dl__go { grid-column: 1 / -1; justify-content: center; }
+  .st-clr { grid-template-columns: minmax(0, 1fr); }
+  .st-clr__go { justify-content: center; }
+}
+
+/* PIC: who wrote the name down (from the login email) */
+.b-picwrap { min-width: 0; display: flex; }
+.b-pic { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--text); cursor: default; }
+.b-pic i { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #EFEFEF; color: var(--sub);
+  font-style: normal; font-size: 11px; font-weight: 600; }
+.b-pic__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-pic.is-none { color: var(--faint); }
+@media (max-width: 1240px) {
+  .r-book { grid-template-columns: minmax(0, 1fr) 150px 140px 116px 110px 96px; }
+  .r-book--num { grid-template-columns: 28px minmax(0, 1fr) 150px 140px 116px 110px 96px; }
+}
+@media (max-width: 720px) {
+  .tbl__row.r-book { grid-template-areas: "show name status" "show phone proof" "show pic pic"; }
+  .tbl__row.r-book--num { grid-template-areas: "no show name status" "no show phone proof" "no show pic pic"; }
+  .b-picwrap { grid-area: pic; }
+  .b-pic { font-size: 12px; color: var(--sub); gap: 6px; }
+  .b-pic i { width: 18px; height: 18px; font-size: 10px; }
+  .b-pic::before { content: 'PIC'; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--faint); margin-right: 2px; }
+  .b-pic.is-none { display: none; }
+}
