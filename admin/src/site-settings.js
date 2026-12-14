@@ -22,7 +22,7 @@ export const SETTINGS = [
   { key: 'announcement', group: 'tampilan', label: 'Pengumuman', hint: 'Baris tipis di atas semua halaman.', type: 'announcement', def: { on: false, text: '' } },
 ];
 export const SETTING = Object.fromEntries(SETTINGS.map(s => [s.key, s]));
-export const MAX_ADMINS = 3;
+export const MAX_ADMINS = 2;   // the studio's two accounts; the list is changed by the developer only (README)
 
 // ---- formats
 export const waDigits = v => {

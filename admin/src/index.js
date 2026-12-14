@@ -15,6 +15,7 @@ import { getContent, saveContent, uploadMedia, serveMedia } from './content.js';
 import { getCatalog, saveClass, saveTeacher } from './catalog.js';
 import { getSettings, saveSettings } from './settings.js';
 import { uploadProof, serveProof, deleteProof, dataStats, clearOld, exportXlsx } from './records.js';
+import { listActivity } from './activity.js';
 
 const PUBLIC = 'public', AUTH = 'auth', ADMIN = 'admin';
 
@@ -34,28 +35,29 @@ const routes = [
   ['GET', /^\/api\/admin\/calendar$/, ({ env, url }) => getCalendar(env, url.searchParams.get('month')), ADMIN],
   ['GET', /^\/api\/admin\/week$/, ({ env, url }) => getWeek(env, url.searchParams.get('start')), ADMIN],
   ['GET', /^\/api\/admin\/sessions\/(\d+)$/, ({ env, m }) => getSession(env, id(m)), ADMIN],
-  ['PATCH', /^\/api\/admin\/sessions\/(\d+)$/, async ({ env, m, request }) => updateSession(env, id(m), await readJson(request)), ADMIN],
+  ['PATCH', /^\/api\/admin\/sessions\/(\d+)$/, async ({ env, m, request, email }) => updateSession(env, id(m), await readJson(request), email), ADMIN],
   ['POST', /^\/api\/admin\/sessions\/(\d+)\/bookings$/, async ({ env, m, request, email }) => addBooking(env, id(m), await readJson(request), email), ADMIN],
   ['PATCH', /^\/api\/admin\/bookings\/(\d+)$/, async ({ env, m, request, email }) => updateBooking(env, id(m), await readJson(request), email), ADMIN],
   ['GET', /^\/api\/admin\/templates$/, ({ env }) => getTemplates(env), ADMIN],
-  ['PUT', /^\/api\/admin\/templates$/, async ({ env, request }) => saveTemplates(env, await readJson(request)), ADMIN],
-  ['POST', /^\/api\/admin\/weeks\/release$/, async ({ env, request }) => releaseWeek(env, await readJson(request)), ADMIN],
+  ['PUT', /^\/api\/admin\/templates$/, async ({ env, request, email }) => saveTemplates(env, await readJson(request), email), ADMIN],
+  ['POST', /^\/api\/admin\/weeks\/release$/, async ({ env, request, email }) => releaseWeek(env, await readJson(request), email), ADMIN],
   ['GET', /^\/api\/admin\/content$/, ({ env }) => getContent(env), ADMIN],
   ['PUT', /^\/api\/admin\/content$/, async ({ env, request, email }) => saveContent(env, await readJson(request), email), ADMIN],
   ['POST', /^\/api\/admin\/media$/, ({ env, request, email }) => uploadMedia(request, env, email), ADMIN],
   ['POST', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, request, m, email }) => uploadProof(request, env, id(m), email), ADMIN],
   ['GET', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, m }) => serveProof(env, id(m)), ADMIN],
-  ['DELETE', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, m }) => deleteProof(env, id(m)), ADMIN],
+  ['DELETE', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, m, email }) => deleteProof(env, id(m), email), ADMIN],
+  ['GET', /^\/api\/admin\/activity$/, ({ env, url }) => listActivity(env, url), ADMIN],
   ['GET', /^\/api\/admin\/data$/, ({ env, url }) => dataStats(env, url.searchParams.get('before')), ADMIN],
-  ['POST', /^\/api\/admin\/data\/clear$/, async ({ env, request }) => clearOld(env, await readJson(request)), ADMIN],
-  ['GET', /^\/api\/admin\/export\.xlsx$/, ({ env, url }) => exportXlsx(env, url), ADMIN],
+  ['POST', /^\/api\/admin\/data\/clear$/, async ({ env, request, email }) => clearOld(env, await readJson(request), email), ADMIN],
+  ['GET', /^\/api\/admin\/export\.xlsx$/, ({ env, url, email }) => exportXlsx(env, url, email), ADMIN],
   ['GET', /^\/api\/admin\/settings$/, ({ env, email }) => getSettings(env, email), ADMIN],
   ['PUT', /^\/api\/admin\/settings$/, async ({ env, request, email }) => saveSettings(env, await readJson(request), email), ADMIN],
   ['GET', /^\/api\/admin\/catalog$/, ({ env }) => getCatalog(env), ADMIN],
-  ['POST', /^\/api\/admin\/classes$/, async ({ env, request }) => saveClass(env, null, await readJson(request), { create: true }), ADMIN],
-  ['PATCH', /^\/api\/admin\/classes\/([a-z0-9-]{1,80})$/, async ({ env, request, m }) => saveClass(env, m[1], await readJson(request)), ADMIN],
-  ['POST', /^\/api\/admin\/teachers$/, async ({ env, request }) => saveTeacher(env, null, await readJson(request), { create: true }), ADMIN],
-  ['PATCH', /^\/api\/admin\/teachers\/([a-z0-9-]{1,80})$/, async ({ env, request, m }) => saveTeacher(env, m[1], await readJson(request)), ADMIN],
+  ['POST', /^\/api\/admin\/classes$/, async ({ env, request, email }) => saveClass(env, null, await readJson(request), { create: true, email }), ADMIN],
+  ['PATCH', /^\/api\/admin\/classes\/([a-z0-9-]{1,80})$/, async ({ env, request, m, email }) => saveClass(env, m[1], await readJson(request), { email }), ADMIN],
+  ['POST', /^\/api\/admin\/teachers$/, async ({ env, request, email }) => saveTeacher(env, null, await readJson(request), { create: true, email }), ADMIN],
+  ['PATCH', /^\/api\/admin\/teachers\/([a-z0-9-]{1,80})$/, async ({ env, request, m, email }) => saveTeacher(env, m[1], await readJson(request), { email }), ADMIN],
 ];
 
 const id = m => int(m[1], 'id', { min: 1, max: 1e12 });
@@ -89,15 +91,40 @@ async function handlePage(request, env, url) {
   return out;
 }
 
+// Security headers on every dashboard page and admin API answer: no framing (clickjacking), only our own scripts,
+// no referrer leaking the URL, HTTPS only. Inline style attributes are used by the page scripts, hence 'unsafe-inline'
+// for styles only.
+const CSP = [
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: blob: https://poisedjakarta.com",
+  "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'none'", "form-action 'self'", "object-src 'none'",
+].join('; ');
+function secure(res, url) {
+  if (!(url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/admin') || url.pathname.startsWith('/api/auth'))) return res;
+  const out = new Response(res.body, res);
+  const h = out.headers;
+  h.set('x-frame-options', 'DENY');
+  h.set('x-content-type-options', 'nosniff');
+  h.set('referrer-policy', 'same-origin');
+  h.set('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  h.set('cross-origin-opener-policy', 'same-origin');
+  h.set('x-robots-tag', 'noindex, nofollow');
+  if (url.protocol === 'https:') h.set('strict-transport-security', 'max-age=31536000');
+  if ((h.get('content-type') || '').includes('text/html')) h.set('content-security-policy', CSP);
+  return out;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    let res;
     try {
-      if (url.pathname.startsWith('/api/')) return await handleApi(request, env, url);
-      if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return await handlePage(request, env, url);
-      return env.ASSETS.fetch(request);
+      if (url.pathname.startsWith('/api/')) res = await handleApi(request, env, url);
+      else if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) res = await handlePage(request, env, url);
+      else return env.ASSETS.fetch(request);
     } catch (err) {
-      return errorResponse(err);
+      res = errorResponse(err);
     }
+    return secure(res, url);
   },
 };

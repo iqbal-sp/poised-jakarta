@@ -7,6 +7,19 @@
 // details.js, so anything the admins didn't touch comes out the same.
 import { HttpError, str, int } from './http.js';
 import { MEDIA_URL } from './site-content.js';
+import { entry } from './activity.js';
+
+const LABELS = { name: 'Nama', description: 'Deskripsi', notes: 'Catatan', teachers: 'Pengajar', capacity: 'Kuota', photo: 'Foto', bio: 'Cerita', classes: 'Kelas' };
+function logLine(kind, isNew, oldName, name, body) {
+  const who = `${kind} ${name || oldName}`;
+  if (isNew) return `menambah ${who}`;
+  const keys = Object.keys(body).filter(k => k !== 'visible' && LABELS[k]);
+  const parts = [];
+  if ('visible' in body) parts.push(`${body.visible ? 'menampilkan' : 'menyembunyikan'} ${who} di website`);
+  if (keys.length) parts.push(`mengubah ${who}: ${keys.map(k => LABELS[k]).join(', ')}`);
+  if (name && oldName && name !== oldName) parts.push(`(dulu ${oldName})`);
+  return parts.join('; ');
+}
 
 const CATEGORIES = ['Barre', 'Pilates', 'Yoga', 'Movements'];
 const now = () => new Date().toISOString();
@@ -82,7 +95,7 @@ async function uniqueId(db, table, name) {
 
 // ---------------- classes. body (all optional on PATCH): name, category (new only), description, notes,
 // teachers [ids], capacity, visible, photo
-export async function saveClass(env, id, body, { create = false } = {}) {
+export async function saveClass(env, id, body, { create = false, email = null } = {}) {
   const db = env.DB;
   const { tea, cls } = await rows(db);
   const existing = create ? null : cls.find(c => c.id === id);
@@ -127,12 +140,13 @@ export async function saveClass(env, id, body, { create = false } = {}) {
   if (renamed || hidden) for (const t of (teachers || before)) touched.add(t);
   for (const t of touched) stmts.push(db.prepare('UPDATE teachers SET classes_edited = 1 WHERE id = ?').bind(t));
 
+  { const line = logLine('kelas', create, existing?.name, name, body); if (line) stmts.push(entry(db, email, create ? 'class.add' : 'class.update', line)); }
   await markEdited(db, stmts);
   return { id, catalog: await getCatalog(env) };
 }
 
 // ---------------- teachers. body: name, bio, classes [ids], visible, photo
-export async function saveTeacher(env, id, body, { create = false } = {}) {
+export async function saveTeacher(env, id, body, { create = false, email = null } = {}) {
   const db = env.DB;
   const { tea, cls } = await rows(db);
   const existing = create ? null : tea.find(t => t.id === id);
@@ -166,6 +180,7 @@ export async function saveTeacher(env, id, body, { create = false } = {}) {
     for (const c of classes) stmts.push(db.prepare('INSERT INTO class_teachers (class_id, teacher_id) VALUES (?, ?)').bind(c, id));
   }
 
+  { const line = logLine('pengajar', create, existing?.name, name, body); if (line) stmts.push(entry(db, email, create ? 'teacher.add' : 'teacher.update', line)); }
   await markEdited(db, stmts);
   return { id, catalog: await getCatalog(env) };
 }

@@ -1,6 +1,19 @@
 // Menu Konten: read and save the website's text and photos, and keep the uploaded photos.
 import { HttpError, json } from './http.js';
-import { FIELDS, publicSchema, cleanValue, sameValue } from './site-content.js';
+import { FIELDS, SECTIONS, publicSchema, cleanValue, sameValue } from './site-content.js';
+import { entry } from './activity.js';
+
+// "Hero: Tagline, Foto Yoga" — which section each changed key belongs to, for the activity log
+function describe(keys) {
+  const per = new Map();
+  for (const sec of SECTIONS) for (const k of keys) {
+    if (!sec.trays.some(t => (t.fields || []).some(f => f.key === k || (f.items || []).some(p => p.key === k)) || t.list?.key === k)) continue;
+    const label = FIELDS[k].type === 'photo' ? `Foto ${FIELDS[k].label}` : FIELDS[k].label;
+    const name = sec.group === 'pages' ? `Halaman ${sec.label}` : sec.label;
+    per.set(name, [...(per.get(name) || []), label]);
+  }
+  return [...per].map(([n, ls]) => `${n} (${ls.join(', ')})`).join('; ');
+}
 
 const now = () => new Date().toISOString();
 
@@ -40,6 +53,7 @@ export async function saveContent(env, body, email) {
       ).bind(key, JSON.stringify(v), now(), email));
     }
   }
+  stmts.push(entry(env.DB, email, 'content.save', `mengubah Konten: ${describe(keys)}`));
   await env.DB.batch(stmts);
   return { values: await savedContent(env.DB) };
 }

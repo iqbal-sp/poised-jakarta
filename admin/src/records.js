@@ -3,6 +3,10 @@
 import { HttpError, json, isValidDate } from './http.js';
 import { jakartaToday, addDays } from './dates.js';
 import { getSession } from './schedule.js';
+import { entry, record } from './activity.js';
+
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const shortDate = d => `${Number(d.slice(8))} ${BLN[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
 
 const TYPES = { 'image/webp': 1, 'image/jpeg': 1, 'image/png': 1 };
 const MAX_BYTES = 1_400_000;
@@ -20,25 +24,31 @@ function fromBase64(b64) {
   return out;
 }
 
-async function sessionOf(db, bookingId) {
-  const row = await db.prepare('SELECT session_id FROM bookings WHERE id = ?').bind(bookingId).first();
+async function bookingOf(db, bookingId) {
+  const row = await db.prepare(
+    `SELECT b.session_id, b.name, s.title, s.date, s.start_time, (SELECT count(*) FROM booking_proofs p WHERE p.booking_id = b.id) AS has_proof
+     FROM bookings b JOIN sessions s ON s.id = b.session_id WHERE b.id = ?`).bind(bookingId).first();
   if (!row) throw new HttpError(404, 'Nama tidak ditemukan.');
-  return row.session_id;
+  return row;
 }
+const ctx = b => ` — ${b.title}, ${shortDate(b.date).replace(/ \d{4}$/, '')} ${b.start_time}`;
 
 // ---------------- bukti transfer
 export async function uploadProof(request, env, bookingId, email) {
-  const sessionId = await sessionOf(env.DB, bookingId);
+  const b = await bookingOf(env.DB, bookingId), sessionId = b.session_id;
   const type = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (!TYPES[type]) throw new HttpError(415, 'Bukti transfer harus foto JPG, PNG atau WebP.');
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (!bytes.length) throw new HttpError(400, 'Fotonya kosong.');
   if (bytes.length > MAX_BYTES) throw new HttpError(413, 'Foto terlalu besar. Coba foto lain.');
-  await env.DB.prepare(
-    `INSERT INTO booking_proofs (booking_id, type, data, size, uploaded_at, uploaded_by) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-     ON CONFLICT(booking_id) DO UPDATE SET type = excluded.type, data = excluded.data, size = excluded.size,
-       uploaded_at = excluded.uploaded_at, uploaded_by = excluded.uploaded_by`,
-  ).bind(bookingId, type, toBase64(bytes), bytes.length, now(), email).run();
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO booking_proofs (booking_id, type, data, size, uploaded_at, uploaded_by) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+       ON CONFLICT(booking_id) DO UPDATE SET type = excluded.type, data = excluded.data, size = excluded.size,
+         uploaded_at = excluded.uploaded_at, uploaded_by = excluded.uploaded_by`,
+    ).bind(bookingId, type, toBase64(bytes), bytes.length, now(), email),
+    entry(env.DB, email, 'proof.upload', `${b.has_proof ? 'mengganti' : 'mengunggah'} bukti transfer ${b.name}${ctx(b)}`, { session_id: sessionId, booking_id: bookingId }),
+  ]);
   return getSession(env, sessionId);
 }
 
@@ -52,10 +62,13 @@ export async function serveProof(env, bookingId) {
   });
 }
 
-export async function deleteProof(env, bookingId) {
-  const sessionId = await sessionOf(env.DB, bookingId);
-  await env.DB.prepare('DELETE FROM booking_proofs WHERE booking_id = ?').bind(bookingId).run();
-  return getSession(env, sessionId);
+export async function deleteProof(env, bookingId, email) {
+  const b = await bookingOf(env.DB, bookingId);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM booking_proofs WHERE booking_id = ?').bind(bookingId),
+    entry(env.DB, email, 'proof.delete', `menghapus bukti transfer ${b.name}${ctx(b)}`, { session_id: b.session_id, booking_id: bookingId }),
+  ]);
+  return getSession(env, b.session_id);
 }
 
 // ---------------- data: what's stored, the Excel file, clearing old months
@@ -83,7 +96,7 @@ export async function dataStats(env, before) {
   };
 }
 
-export async function clearOld(env, body) {
+export async function clearOld(env, body, email) {
   const before = body?.before;
   if (!isValidDate(before || '')) throw new HttpError(400, 'Tanggal tidak valid.');
   const limit = addDays(jakartaToday(), -KEEP_DAYS);
@@ -94,8 +107,11 @@ export async function clearOld(env, body) {
     db.prepare(`DELETE FROM booking_proofs WHERE booking_id IN (SELECT id FROM bookings WHERE session_id IN (${old}))`).bind(before),
     db.prepare(`DELETE FROM bookings WHERE session_id IN (${old})`).bind(before),
     db.prepare('DELETE FROM sessions WHERE date < ?1').bind(before),
+    db.prepare('DELETE FROM activity WHERE at < ?1').bind(`${before}T00:00:00Z`),           // the log of those months goes too
   ]);
-  return { deleted: { proofs: res[0].meta.changes, bookings: res[1].meta.changes, sessions: res[2].meta.changes }, stats: await dataStats(env) };
+  const deleted = { proofs: res[0].meta.changes, bookings: res[1].meta.changes, sessions: res[2].meta.changes, activity: res[3].meta.changes };
+  await record(db, email, 'data.clear', `menghapus data sebelum ${shortDate(before)} (${deleted.sessions} sesi, ${deleted.bookings} nama, ${deleted.proofs} bukti transfer)`);
+  return { deleted, stats: await dataStats(env) };
 }
 
 // ---------------- Excel (.xlsx): two sheets, Peserta (one row per name) and Sesi (one row per session)
@@ -104,13 +120,13 @@ const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const day = d => HARI[new Date(`${d}T00:00:00Z`).getUTCDay()];
 const jakartaTime = iso => (iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') : '');
 
-export async function exportXlsx(env, url) {
+export async function exportXlsx(env, url, email) {
   const from = url.searchParams.get('from'), to = url.searchParams.get('to');
   if ((from && !isValidDate(from)) || (to && !isValidDate(to))) throw new HttpError(400, 'Tanggal tidak valid.');
   const lo = from || '0000-01-01', hi = to || '9999-12-31';
   if (lo > hi) throw new HttpError(400, 'Tanggal "dari" harus sebelum "sampai".');
   const db = env.DB;
-  const [people, sessions] = await db.batch([
+  const [people, sessions, log] = await db.batch([
     db.prepare(`SELECT s.date, s.start_time, s.end_time, s.title, s.category, COALESCE(t.call_name, t.name, '') AS teacher,
         b.name, b.phone, b.status, b.show_name, b.created_at, b.created_by, b.updated_by, p.uploaded_at AS proof_at
       FROM bookings b JOIN sessions s ON s.id = b.session_id LEFT JOIN teachers t ON t.id = s.teacher_id
@@ -122,6 +138,8 @@ export async function exportXlsx(env, url) {
         COALESCE(SUM(b.status = 'batal'), 0) AS cancelled
       FROM sessions s LEFT JOIN teachers t ON t.id = s.teacher_id LEFT JOIN bookings b ON b.session_id = s.id
       WHERE s.date BETWEEN ?1 AND ?2 GROUP BY s.id ORDER BY s.date, s.start_time, s.title`).bind(lo, hi),
+    // the log, by its Jakarta date (UTC + 7)
+    db.prepare(`SELECT at, actor, summary FROM activity WHERE date(at, '+7 hours') BETWEEN ?1 AND ?2 ORDER BY id`).bind(lo, hi),
   ]);
   const peserta = [
     ['Tanggal', 'Hari', 'Mulai', 'Selesai', 'Kelas', 'Kategori', 'Pengajar', 'Nama', 'No. WhatsApp', 'Status', 'Tampil di website', 'Bukti transfer', 'Dicatat', 'PIC', 'Diubah terakhir oleh'],
@@ -137,7 +155,9 @@ export async function exportXlsx(env, url) {
   const file = xlsx([
     { name: 'Peserta', rows: peserta, widths: [12, 9, 8, 8, 30, 11, 14, 26, 18, 10, 16, 24, 17, 28, 28] },
     { name: 'Sesi', rows: sesi, widths: [12, 9, 8, 8, 30, 11, 14, 7, 7, 7, 8, 9, 7, 13] },
+    { name: 'Riwayat', rows: [['Waktu (WIB)', 'PIC', 'Aktivitas'], ...log.results.map(r => [jakartaTime(r.at), r.actor, r.summary])], widths: [17, 30, 90] },
   ]);
+  await record(db, email, 'data.export', `mengunduh Excel (${from ? shortDate(from) : 'awal'} – ${to ? shortDate(to) : 'sekarang'})`);
   const name = `poised-data-${from || people.results[0]?.date || 'awal'}-sd-${to || jakartaToday()}.xlsx`;
   return new Response(file, {
     headers: {

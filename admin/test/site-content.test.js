@@ -69,7 +69,7 @@ test('settings are cleaned and the site defaults are on the pages', async () => 
   assert.throws(() => cleanSetting('maps_url', 'http://x'), /https/);
   assert.equal(cleanSetting('address', ' A  1 \n\n B '), 'A 1\nB');
   assert.throws(() => cleanSetting('announcement', { on: true, text: ' ' }), /isi pengumuman/);
-  assert.deepEqual(cleanAdmins(['A@x.com', 'a@x.com', 'b@y.co'], 'a@x.com'), ['a@x.com', 'b@y.co']);
+  assert.deepEqual(cleanAdmins(['A@x.com', 'a@x.com'], 'a@x.com'), ['a@x.com']);
   assert.throws(() => cleanAdmins(['b@y.co'], 'a@x.com'), /sedang kamu pakai/);
   assert.deepEqual(changedSettings({ whatsapp: SITE_WA, instagram: SITE_IG, address: SETTING.address.def, admin_emails: ['x'] }), {});
   assert.equal(settingsRules({}).rules.length, 0);

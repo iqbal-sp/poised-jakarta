@@ -8,6 +8,7 @@
 // Limits: a code lives 10 minutes and allows 5 guesses; at most 3 codes per email per 15 minutes. Sessions last 7 days.
 // Only SHA-256 hashes (peppered with AUTH_SECRET) of codes and tokens are stored.
 // Local development: DEV_LOGIN_CODE=return in admin/.dev.vars skips the email and returns the code in the response.
+import { entry } from './activity.js';
 import { HttpError, json, readJson, str } from './http.js';
 
 const COOKIE = 'poised_admin';
@@ -36,14 +37,18 @@ function randomCode() {
   return String(n).padStart(6, '0');
 }
 
+// Who may sign in: the studio's admins (settings.admin_emails, locked) plus the developer accounts in the Worker secret
+// DEVELOPER_EMAILS (comma-separated; kept out of the repo and the database).
+export const developerEmails = env => String(env.DEVELOPER_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+
 async function adminEmails(env) {
   const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'admin_emails'`).first();
+  let list = [];
   try {
-    const list = row ? JSON.parse(row.value) : [];
-    return Array.isArray(list) ? list.map(e => String(e).trim().toLowerCase()).filter(Boolean) : [];
-  } catch {
-    return [];
-  }
+    const parsed = row ? JSON.parse(row.value) : [];
+    list = Array.isArray(parsed) ? parsed.map(e => String(e).trim().toLowerCase()).filter(Boolean) : [];
+  } catch { /* none */ }
+  return [...new Set([...list, ...developerEmails(env)])];
 }
 
 const normEmail = v => str(v, 'Email', { min: 3, max: 120, pattern: EMAIL }).toLowerCase();
@@ -114,13 +119,21 @@ export async function verifyCode(request, env) {
     env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?').bind(iso()),
     env.DB.prepare('INSERT INTO admin_sessions (token_hash, email, expires_at) VALUES (?, ?, ?)')
       .bind(await sha256(env, `session:${token}`), email, iso(Date.now() + SESSION_DAYS * 86_400_000)),
+    entry(env.DB, email, 'auth.login', 'masuk ke dashboard'),
   ]);
   return json({ ok: true, email }, { headers: { 'set-cookie': cookie(token, SESSION_DAYS * 86_400) } });
 }
 
 export async function logout(request, env) {
   const token = readCookie(request);
-  if (token) await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').bind(await sha256(env, `session:${token}`)).run();
+  if (token) {
+    const hash = await sha256(env, `session:${token}`);
+    const row = await env.DB.prepare('SELECT email FROM admin_sessions WHERE token_hash = ?').bind(hash).first();
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').bind(hash),
+      ...(row ? [entry(env.DB, row.email, 'auth.logout', 'keluar dari dashboard')] : []),
+    ]);
+  }
   return json({ ok: true }, { headers: { 'set-cookie': cookie('', 0) } });
 }
 

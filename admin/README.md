@@ -94,3 +94,24 @@ verify it once as a destination: `npx wrangler email routing addresses create <e
 
 Redeploy after code changes: `cd admin && npx wrangler deploy`. Schema changes: add `migrations/0002_….sql`, then
 `npx wrangler d1 migrations apply poised-admin --remote`.
+
+## Admins (locked)
+
+Only the emails in `settings.admin_emails` (the studio's two accounts) and the developer accounts in the Worker secret
+`DEVELOPER_EMAILS` (comma-separated, kept out of this public repo: `npx wrangler secret put DEVELOPER_EMAILS`) can sign
+in, and the dashboard can't change that list (a stolen session
+must not be able to add its own email). To change it, the developer runs (live):
+
+```bash
+npx wrangler d1 execute poised-admin --remote --command "UPDATE settings SET value = '[\"a@example.com\",\"b@example.com\"]' WHERE key = 'admin_emails'; DELETE FROM admin_sessions WHERE email NOT IN ('a@example.com','b@example.com');"
+```
+
+New addresses must also be verified destinations of Cloudflare Email Routing, or the login code never arrives:
+`npx wrangler email routing addresses create a@example.com` (the owner clicks the link Cloudflare emails them).
+
+## Activity log
+
+Every admin action is written to `activity` (src/activity.js) in the same batch as the change: names added and changed,
+statuses, proofs, session edits, week releases, the weekly template, Konten, Kelas & Pengajar, Pengaturan, Excel
+downloads, clearing old data, sign-in and sign-out. Shown in Pengaturan › Riwayat aktivitas and in the Riwayat tab of a
+session; exported as the sheet "Riwayat"; cleared with the old data.

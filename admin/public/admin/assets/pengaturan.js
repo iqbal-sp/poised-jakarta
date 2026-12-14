@@ -4,7 +4,7 @@
   const { api, toast, esc, icon } = Admin;
   const form = document.getElementById('form'), saveBtn = document.getElementById('save');
 
-  let fields = [], base = {}, cur = {}, baseAdmins = [], admins = [], me = '', maxAdmins = 3, editing = -1;
+  let fields = [], base = {}, cur = {}, baseAdmins = [], admins = [], developers = [], me = '', maxAdmins = 3, editing = -1;
   const clone = v => JSON.parse(JSON.stringify(v));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const dirtyKeys = () => Object.keys(cur).filter(k => !same(cur[k], base[k]));
@@ -37,31 +37,59 @@
       <div class="st-row__label"><span class="st-row__title">${esc(label)}</span>${hint ? `<span class="st-row__hint">${esc(hint)}</span>` : ''}</div>
       <div class="st-row__ctl">${ctl}</div></div>`;
 
+  // the admin list is locked (src/settings.js): shown here, changed by the developer only
   function adminsHTML() {
-    const rows = admins.map((e, i) => {
-      const mine = e === me;
-      const ctl = editing === i
-        ? `<div class="st-adm"><input class="input input--lg" type="email" data-admin="${i}" value="${esc(e)}" placeholder="nama@email.com">
-             <button type="button" class="btn btn--text" data-adm-done="${i}">Selesai</button></div>`
-        : `<div class="st-adm"><span class="st-adm__email">${esc(e) || '<em>belum diisi</em>'}${mine ? ' <span class="st-adm__me">kamu</span>' : ''}</span>
-             <span class="st-adm__acts"><button type="button" class="btn btn--text" data-adm-edit="${i}"${mine ? ' disabled title="Email yang sedang dipakai masuk"' : ''}>Ganti</button>
-             ${!mine && admins.length > 1 ? `<button type="button" class="btn btn--text btn--danger" data-adm-del="${i}">Hapus</button>` : ''}</span></div>`;
-      return rowHTML(`Admin ${i + 1}`, i === 0 ? 'Login pakai kode yang dikirim ke email.' : '', ctl, ' st-row--admin');
-    }).join('');
+    const row = (label, hint, e) => rowHTML(label, hint,
+      `<div class="st-adm"><span class="st-adm__email">${esc(e)}${e === me ? ' <span class="st-adm__me">kamu</span>' : ''}</span></div>`, ' st-row--admin');
+    const rows = admins.map((e, i) => row(`Admin ${i + 1}`, i === 0 ? 'Masuk pakai kode yang dikirim ke email ini.' : '', e)).join('')
+      + developers.map(e => row('Developer', 'Akun teknis untuk perawatan dashboard. Aksinya tetap tercatat di riwayat.', e)).join('');
     return `<section class="tray" id="tray-admin">
-      <div class="tray__head"><span class="tray__title">Admin</span><span class="tray__meta">maksimal ${maxAdmins}</span>
-        <span class="tray__right">${admins.length < maxAdmins ? `<button type="button" class="btn btn--text" data-adm-add>${icon('plus', 16)}Tambah</button>` : ''}</span></div>
+      <div class="tray__head"><span class="tray__title">Admin</span><span class="tray__meta">${admins.length} admin${developers.length ? ` + ${developers.length} developer` : ''} · dikunci</span></div>
       <div class="tray__card">${rows}
-        <p class="st-note">Email admin baru harus diverifikasi dulu di Cloudflare (Email Routing › Destination addresses) supaya bisa menerima kode masuk.</p>
+        <p class="st-note">Hanya email di atas yang bisa masuk ke dashboard. Daftarnya dikunci demi keamanan; untuk menambah atau mengganti, hubungi developer.</p>
       </div></section>`;
+  }
+
+  // ---------------- Riwayat aktivitas: who did what, newest first; filter by admin; "Muat lagi" for older
+  let logItems = [], logMore = false, logActor = '', logActors = [];
+  const logTime = iso => {
+    const d = new Date(new Date(iso).getTime() + 7 * 3600e3), ymd = d.toISOString().slice(0, 10);
+    return `${Number(ymd.slice(8))} ${['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][Number(ymd.slice(5, 7)) - 1]} · ${d.toISOString().slice(11, 16)}`;
+  };
+  const shortWho = e => e.split('@')[0];
+  function logHTML() {
+    return `<section class="tray" id="tray-log">
+      <div class="tray__head"><span class="tray__title">Riwayat aktivitas</span><span class="tray__meta">siapa melakukan apa</span>
+        <span class="tray__right"><select class="select select--sm" id="log-actor" aria-label="Pilih admin">
+          <option value="">Semua admin</option>${logActors.map(a => `<option value="${esc(a)}"${a === logActor ? ' selected' : ''}>${esc(shortWho(a))}</option>`).join('')}</select></span></div>
+      <div class="tray__card"><div class="log" id="log-list">${logListHTML()}</div></div></section>`;
+  }
+  function logListHTML() {
+    if (!logItems.length) return '<p class="tbl__empty">Belum ada aktivitas.</p>';
+    return logItems.map(it => `<div class="log__row">
+        <span class="log__who" title="${esc(it.actor)}"><i aria-hidden="true">${esc(shortWho(it.actor)[0].toUpperCase())}</i>${esc(shortWho(it.actor))}</span>
+        <span class="log__what">${esc(it.summary)}</span>
+        <span class="log__when">${logTime(it.at)}</span></div>`).join('')
+      + (logMore ? '<div class="log__more"><button type="button" class="btn" id="log-more">Muat lagi</button></div>' : '');
+  }
+  async function loadLog(more = false) {
+    const q = new URLSearchParams({ limit: 30 });
+    if (logActor) q.set('actor', logActor);
+    if (more && logItems.length) q.set('before', logItems[logItems.length - 1].id);
+    try {
+      const r = await api(`/api/admin/activity?${q}`);
+      logItems = more ? [...logItems, ...r.items] : r.items; logMore = r.more; logActors = r.actors;
+    } catch (err) { toast(err.message, { error: true }); return; }
+    const tray = document.getElementById('tray-log');
+    if (tray) tray.outerHTML = logHTML();
   }
 
   function draw() {
     form.innerHTML = TRAYS.map(([g, title, meta]) => `<section class="tray">
         <div class="tray__head"><span class="tray__title">${title}</span>${meta ? `<span class="tray__meta">${meta}</span>` : ''}</div>
         <div class="tray__card">${fields.filter(f => f.group === g).map(f => rowHTML(f.label, f.hint, control(f), f.type === 'textarea' ? ' st-row--top' : '')).join('')}</div>
-      </section>`).join('') + dataTrayHTML() + adminsHTML();
-    loadData();
+      </section>`).join('') + dataTrayHTML() + adminsHTML() + logHTML();
+    loadData(); loadLog();
   }
 
   // ---------------- Data peserta: download everything as Excel, clear old months, see how much is stored
@@ -124,6 +152,7 @@
       a.href = `/api/admin/export.xlsx?${new URLSearchParams({ ...(from && { from }), ...(to && { to }) })}`;
       a.download = ''; document.body.append(a); a.click(); a.remove();
       toast('Mengunduh file Excel…');
+      setTimeout(loadLog, 2500);
       return;
     }
     const go = e.target.closest('#clr-go');
@@ -136,7 +165,7 @@
         toast(`Terhapus: ${r.deleted.sessions} sesi, ${r.deleted.bookings} nama, ${r.deleted.proofs} bukti transfer.`);
       } catch (err) { toast(err.message, { error: true }); }
       go.textContent = 'Hapus data lama';
-      stats = { today: stats.today }; loadData();
+      stats = { today: stats.today }; loadData(); loadLog();
     }
   });
   function drawAdmins(focus) {
@@ -151,32 +180,23 @@
     const t = e.target;
     if (t.dataset.key) cur[t.dataset.key] = t.value;
     else if (t.dataset.ann === 'text') cur.announcement = { ...cur.announcement, text: t.value };
-    else if (t.dataset.admin !== undefined) admins[Number(t.dataset.admin)] = t.value.trim().toLowerCase();
     refresh();
   });
   form.addEventListener('change', e => {
     if (e.target.dataset.ann === 'on') { cur.announcement = { ...cur.announcement, on: e.target.checked }; refresh(); }
   });
-  form.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.dataset.admin !== undefined) { e.preventDefault(); editing = -1; admins = admins.filter(Boolean); drawAdmins(); }
-  });
-  form.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.admEdit !== undefined) { editing = Number(b.dataset.admEdit); drawAdmins(editing); }
-    else if (b.dataset.admDone !== undefined) { editing = -1; admins = admins.filter(Boolean); drawAdmins(); }
-    else if (b.dataset.admDel !== undefined) { admins.splice(Number(b.dataset.admDel), 1); editing = -1; drawAdmins(); }
-    else if (b.hasAttribute('data-adm-add')) { admins.push(''); editing = admins.length - 1; drawAdmins(editing); }
-  });
+  form.addEventListener('change', e => { if (e.target.id === 'log-actor') { logActor = e.target.value; loadLog(); } });
+  form.addEventListener('click', e => { if (e.target.closest('#log-more')) loadLog(true); });
 
   async function save() {
     const keys = dirtyKeys();
     const body = {};
     if (keys.length) body.values = Object.fromEntries(keys.map(k => [k, cur[k]]));
-    if (adminsDirty()) body.admins = admins.filter(Boolean);
     saveBtn.disabled = true; saveBtn.textContent = 'Menyimpan…';
     try {
       load(await api('/api/admin/settings', { method: 'PUT', body }));
       toast('Tersimpan. Website sudah diperbarui.');
+      loadLog();
     } catch (err) {
       toast(err.message, { error: true });
       refresh();
@@ -190,7 +210,7 @@
   function load(d) {
     fields = d.fields; me = d.me; maxAdmins = d.max_admins;
     base = clone(d.values); cur = clone(d.values);
-    baseAdmins = d.admins.slice(); admins = d.admins.slice(); editing = -1;
+    baseAdmins = d.admins.slice(); admins = d.admins.slice(); developers = d.developers || []; editing = -1;
     if (!form.querySelector('.tray')) { draw(); refresh(); return; }
     const focused = document.activeElement;
     form.querySelectorAll('[data-key]').forEach(el => { if (el !== focused && el.value !== cur[el.dataset.key]) el.value = cur[el.dataset.key]; });

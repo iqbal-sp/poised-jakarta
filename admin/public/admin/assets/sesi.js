@@ -63,11 +63,14 @@ Admin.start(async () => {
 
     const tabs = [['peserta', 'Peserta', data.participants.length], ['waitlist', 'Waitlist', data.waitlist.length]];
     if (data.cancelled.length) tabs.push(['batal', 'Batal', data.cancelled.length]);
+    tabs.push(['riwayat', 'Riwayat', null]);
     if (!tabs.some(t => t[0] === tab)) tab = 'peserta';
-    setTabs($('tabs'), tabs.map(([k, l, n]) => ({ key: k, html: `${l} <b>${n}</b>` })), tab, 'data-tab');
+    setTabs($('tabs'), tabs.map(([k, l, n]) => ({ key: k, html: n === null ? l : `${l} <b>${n}</b>` })), tab, 'data-tab');
     $('add-open').innerHTML = `${icon('plus', 16)}Tambah nama`;
     $('edit-session').hidden = false;
 
+    document.querySelector('.b-hint').hidden = tab === 'riwayat';
+    if (tab === 'riwayat') { drawLog(); return; }
     const list = tab === 'peserta' ? data.participants : tab === 'waitlist' ? data.waitlist : data.cancelled;
     const held = data.participants.filter(b => b.status === 'ditahan').length;
     if (tab === 'peserta') { $('tray-title').textContent = `${list.length} orang`; $('tray-meta').textContent = list.length ? `${held} belum bayar · ${list.length - held} lunas` : ''; }
@@ -105,6 +108,22 @@ Admin.start(async () => {
       </div>`).join('')}`
       : `<div class="tbl__empty">${tab === 'peserta' ? 'Belum ada peserta. Klik “Tambah nama”.' : tab === 'waitlist' ? 'Tidak ada yang menunggu.' : 'Tidak ada yang batal.'}</div>`,
       { animate: !first });
+  }
+
+  // ---- Riwayat: everything done to this session and its names, newest first (from the activity log)
+  const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const logTime = iso => { const d = new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString(); return `${Number(d.slice(8, 10))} ${BLN[Number(d.slice(5, 7)) - 1]} · ${d.slice(11, 16)}`; };
+  async function drawLog() {
+    $('tray-title').textContent = 'Riwayat sesi ini'; $('tray-meta').textContent = 'siapa melakukan apa';
+    shownKey = 'riwayat';
+    let items = [];
+    try { items = (await api(`/api/admin/activity?session=${id}&limit=200`)).items; } catch (err) { toast(err.message, { error: true }); }
+    if (tab !== 'riwayat') return;
+    swap($('table'), items.length ? `<div class="log">${items.map(it => `<div class="log__row">
+        <span class="log__who" title="${esc(it.actor)}"><i aria-hidden="true">${esc(who(it.actor)[0].toUpperCase())}</i>${esc(who(it.actor))}</span>
+        <span class="log__what">${esc(it.summary.split(' — ')[0])}</span>
+        <span class="log__when">${logTime(it.at)}</span></div>`).join('')}</div>`
+      : '<div class="tbl__empty">Belum ada riwayat untuk sesi ini.</div>');
   }
 
   async function load() { data = await api(`/api/admin/sessions/${id}`); render(); }

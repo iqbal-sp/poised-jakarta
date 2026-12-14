@@ -3,3 +3,5 @@
 AUTH_SECRET=local-dev-secret-change-me
 # return = don't email the login code, put it in the /api/auth/request response instead. Never set this in production.
 DEV_LOGIN_CODE=return
+# Developer accounts that may sign in besides the studio admins (comma-separated). Production: `wrangler secret put DEVELOPER_EMAILS`.
+DEVELOPER_EMAILS=dev@local.test
