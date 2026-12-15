@@ -26,7 +26,7 @@
   /* ---------------- data ---------------- */
   const TEACHERS = [
     ['Windy', 'Barre · Barreless · Toning by Poised'],
-    ['Miyane', 'Barreless · Barre-bells'],
+    ['Miyane', 'Barreless · Barre-bells · Kettlebell Workout'],
     ['Amanda', 'Mat Pilates · Reformer Pilates'],
     ['Natalia', 'Mat Pilates · Reformer Pilates'],
     ['Tari', 'Mindful Vinyasa'],

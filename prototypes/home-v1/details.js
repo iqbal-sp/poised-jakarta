@@ -2,10 +2,11 @@
    Shared by index.html (desktop) and m.html (phones + tablets). Wireframes: Figma 01b "Teacher Popup" (1130:550) and
    01c/01d "Class Drawer" (1142:962, 1142:1028), reworked for the Home sections as they are now (four category cards).
 
-   COPY: the studio's "Poised Classes and Teachers 261126.pdf", word for word — grammar tidied only, nothing added.
-   Not in that document:
+   COPY: the studio's "Poised Classes and Teachers 261126.pdf", updated from "Poised Classes and Teachers 131226.docx"
+   (Poised Kettlebell Workout, Miyane's classes, Karina's bio, the Express days), word for word — grammar tidied only.
+   Not in those documents:
    - Yin Yoga has no class description there. Its entry carries the line about Yin Yoga from Anne's own bio.
-   - Karina (added 2026-12-07, Mat + Reformer Pilates) has no bio yet → "Bio coming soon."
+   - Poised Kettlebell Workout has no photo yet: it shows the Movements card.
    - No teacher is named for Hatha Yoga, Vinyasa Flow or Ballet Fitness → those entries show none.
 
    CLASSES → the class guide: a drawer from the right (desktop) or a sheet from the bottom (m.html), one tab per group
@@ -59,7 +60,7 @@
         C('poised-the-lower-edit', 'Poised the Lower Edit', 'poised-the-lower-edit.jpg', ['A barre or barreless class focusing on strengthening the lower body.'], { express: 'Thursday' }),
         C('poised-barre-unwind', 'Poised Barre Unwind', 'poised-barre-unwind.jpg', ['A softer barre session combining graceful, continuous movement with the gentle stretches your body deserves. Move, lengthen and release without the intensity of a traditional barre burn.']),
         C('barreless', 'Barreless', 'barreless.jpg', ['Take barre precision onto the centre floor. Using light weights, balance, and slow, deliberate tension, this class builds deep core stability, mobility, and clean alignment from the ground up.']),
-        C('barre-belles', 'Barre-bells', 'barre-belles.jpg', ['Barre mechanics meet heavier dumbbells and kettlebells. Pairing pliés and relevés with real external load, this class builds functional strength, power, and lasting joint resilience alongside intentional muscular control.'], { express: 'Wednesday' }),
+        C('barre-belles', 'Barre-bells', 'barre-belles.jpg', ['Barre mechanics meet heavier dumbbells and kettlebells. Pairing pliés and relevés with real external load, this class builds functional strength, power, and lasting joint resilience alongside intentional muscular control.']),
       ] },
     { id: 'pilates', tab: 'Pilates', title: 'Poised Pilates', img: 'assets/classes/card-pilates.webp?v=2', pos: '50% 50%',
       lead: 'Focus on control, core, and breath—whether on the mat or reformer.', classes: [
@@ -70,7 +71,7 @@
       lead: 'From laid-back Hatha to a chill evening flow into yin.', classes: [
         C('hatha-yoga', 'Hatha Yoga', 'hatha-yoga.jpg', ['A foundational, slower-paced branch of yoga that focuses on holding physical postures and practicing breathing exercises to align and calm the body and mind. Unlike flowing vinyasa classes, hatha encourages you to hold each posture for several slow breaths so you can focus on proper alignment and form.']),
         C('vinyasa-flow', 'Vinyasa Flow', 'vinyasa-flow.jpg', ['Vinyasa yoga is a dynamic, flowing style of yoga that links physical postures together seamlessly using rhythmic breathing. Often called “flow yoga,” it emphasizes smooth, continuous movement from one pose to the next rather than holding static positions for long periods.']),
-        C('gentle-flow', 'Gentle Flow', 'gentle-flow.jpg', ['A gentle flow of yoga poses to bring a little balance to busy days in Jakarta.'], { express: 'Friday' }),
+        C('gentle-flow', 'Gentle Flow', 'gentle-flow.jpg', ['A gentle flow of yoga poses to bring a little balance to busy days in Jakarta.']),
         C('mindful-vinyasa', 'Mindful Vinyasa', 'mindful-vinyasa.webp', ['Mindful Vinyasa is an accessible, alignment-focused Vinyasa. Despite being a flowy class, our teacher will take time to break down the poses with detailed cues and hands-on support to show how your body works in them. The flow is designed to meet you exactly where you are—whether you’re brand new or have been practicing yoga for years.']),
         C('sunday-vinyasa-flow', 'Sunday Vinyasa Flow', 'sunday-vinyasa-flow.jpg', ['A gently paced class that blends movement, breath, and energy, accompanied by a refreshing playlist. This class is designed to awaken your body and leave you feeling refreshed.']),
         C('yoga-after-hours', 'Yoga After Hours', 'yoga-after-hours.jpg', ['An evening practice that moves from energizing vinyasa into calming yin. Build warmth and strength through a dynamic flow, then slow down with restful poses to unwind at the end of the day.']),
@@ -80,6 +81,8 @@
     { id: 'movements', tab: 'Movements', title: 'Poised Movements', img: 'assets/classes/card-movements.webp', pos: '50% 40%',
       lead: 'Toning, belly dance, and ballet—movement that brings pure joy.', classes: [
         C('toning-by-poised', 'Toning by Poised', 'toning-by-poised.jpg', ['A Poised signature class designed as a full-body conditioning class combining bodyweight strength, dynamic cardio, rhythmic movement and functional exercises. Expect an energetic and engaging workout to get your body moving.', 'Suitable for different fitness levels, with movements and intensity that can be adapted to individual abilities.']),
+        { ...C('poised-kettlebell-workout', 'Poised Kettlebell Workout', 'barre-belles.jpg', ['Swing smart, lift safe, and enjoy the process. Pairing precise kettlebell technique with a fun, supportive energy, this class builds strength for life, stamina, and resilient joints.'], { express: 'Wednesday' }),
+          img: 'assets/classes/card-movements.webp', thumb: 'assets/classes/card-movements.webp' },   // no photo of its own yet
         C('raks-sharki', 'Raks Sharki', 'raks-sharki.webp', ['A structured feminine fitness class provided through traditional Middle Eastern dance movements. It teaches the expressive, torso-driven movements and focuses on isolating muscles in the hips, pelvis, chest, and arms to build core stability, coordination, and rhythm.'], { alt: 'Belly Dance' }),
         C('ballet-fitness', 'Ballet Fitness', 'ballet-fitness.jpg', ['Our adult ballet fitness class is a low-impact exercise session that combines foundational classical ballet movements with strength and flexibility, taught by a professional ballerina who has an extensive ballet repertoire; nevertheless, this class doesn’t require prior dance experience.'], { notes: ['Please wear socks or indoor ballet soft shoes when you join our ballet class.'] }),
       ] },
@@ -88,9 +91,8 @@
       week: [
         ['Monday', 'Express Barre the Upper Edit', 'Windy', 'poised-the-upper-edit'],
         ['Tuesday', 'Express Barre on the Ball', 'Windy', 'poised-barre-on-the-ball'],
-        ['Wednesday', 'Express Barre-bells', 'Miyane', 'barre-belles'],
+        ['Wednesday', 'Express Poised Kettlebell Workout', 'Miyane', 'poised-kettlebell-workout'],
         ['Thursday', 'Express Barre the Lower Edit', 'Windy', 'poised-the-lower-edit'],
-        ['Friday', 'Express Gentle Flow', 'Nu', 'gentle-flow'],
       ] },
     { id: 'private', tab: 'Private', title: 'Private Class', img: 'assets/ch4/private-class.webp?v=2', pos: '50% 50%',
       text: ['Make any Poised class your own. Book a private session for yourself or a group, and let us know what you need. We can tailor the class around your goals, including gentle, rehabilitative movement after an injury, or create a fun experience for a special gathering—such as a company wellness class, bridal shower, or birthday celebration.'] },
@@ -110,7 +112,7 @@
         ['Barreless', 'barreless'], ['Toning by Poised', 'toning-by-poised']] },
     { name: 'Miyane', bio: [
         'Teaching movement since 2016, Miyane draws from her background in barre, aerial arts, and certified kettlebell training across her classes, including Barreless and Barre-bells. Focusing on clean alignment, slow muscular tension, and joint resilience, she helps you build strong, balanced movement from the ground up.'],
-      classes: [['Barreless', 'barreless'], ['Barre-bells', 'barre-belles']] },
+      classes: [['Barreless', 'barreless'], ['Barre-bells', 'barre-belles'], ['Poised Kettlebell Workout', 'poised-kettlebell-workout']] },
     { name: 'Amanda', bio: [
         'Amanda discovered Pilates back in 2016 at a time when exercise did not come naturally to her. Pilates was the first form of movement she genuinely enjoyed, and it became the gateway to a more active and balanced lifestyle. After experiencing the benefits of her own practice, she decided to pursue a Pilates education to deepen her understanding and support others in their movement journey.',
         'Amanda’s goal is to create a positive and nurturing environment where clients can comfortably explore movement and cultivate confidence in their bodies. She firmly believes that everyone’s journey begins somewhere and that Pilates is accessible to all—irrespective of strength, skill, or flexibility—and should be practiced alongside other forms of movement as part of a balanced lifestyle.'],
@@ -140,8 +142,10 @@
     { name: 'Uul', bio: [
         'Uul is a well-known professional belly dance performer, teacher and choreographer. Belly dance has been her passion for almost all of her life; it led her to learn from and explore with many international belly dance teachers and Middle Eastern musicians. Her choreography style is feminine and expressive, yet it can give your muscles a real challenge.'],
       classes: [['Raks Sharki', 'raks-sharki']] },
-    { name: 'Karina', bio: [],                                            // not in the document yet
-      classes: [['Mat Pilates', 'poised-mat-pilates'], ['Reformer Pilates', 'poised-reformer-pilates']] },
+    { name: 'Karina', bio: [
+        'Karina is a Pilates instructor with a background in matwork, reformer, tower and chair Pilates, supported by training in contemporary Pilates education and movement conditioning.',
+        'She has completed STOTT Pilates Intensive Reformer and Intensive Mat Plus training, alongside practical and theoretical examinations through Japan Conditioning Academy (JCA) in Basic and Advanced Mat & Reformer. Her additional education includes tower & cadillac training with Svarga, chair Pilates with Progressive Pilates System, and specialist workshops in postural analysis, scoliosis, body conditioning, strength, endurance and mobility.'],
+      classes: [['Mat Pilates', 'poised-mat-pilates'], ['Reformer Pilates (private sessions)', 'poised-reformer-pilates']] },
   ];
   TEACHERS.forEach(t => { t.id = t.name.toLowerCase(); });                 // as in the admin database (and the photo files)
 
