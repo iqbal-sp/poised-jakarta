@@ -7,7 +7,7 @@ import { entry } from './activity.js';
 function describe(keys) {
   const per = new Map();
   for (const sec of SECTIONS) for (const k of keys) {
-    if (!sec.trays.some(t => (t.fields || []).some(f => f.key === k || (f.items || []).some(p => p.key === k)) || t.list?.key === k)) continue;
+    if (!sec.trays.some(t => (t.fields || []).some(f => f.key === k || (f.items || []).some(p => p.key === k)) || t.list?.key === k || t.packages?.key === k)) continue;
     const label = FIELDS[k].type === 'photo' ? `Foto ${FIELDS[k].label}` : FIELDS[k].label;
     const name = sec.group === 'pages' ? `Halaman ${sec.label}` : sec.label;
     per.set(name, [...(per.get(name) || []), label]);

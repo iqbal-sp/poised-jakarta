@@ -34,6 +34,18 @@ window.POISED_PRICING = {
     ],
   },
 };
+// menu Konten › Pricing in the dashboard: the site Worker puts the saved tickets in window.PoisedPricing (<head>)
+if (window.PoisedPricing) {
+  const P = window.POISED_PRICING, D = window.PoisedPricing;
+  const amount = p => /^\d{1,3}(\.\d{3})*$/.test(p);
+  P.order.forEach(id => {
+    const t = D[id];
+    if (!t || !Array.isArray(t.items) || !t.items.length) return;
+    P.notes[id] = t.note || P.notes[id];
+    P.sets[id] = t.items.slice(0, 4).map(c => ({ ...c, cur: amount(c.price) ? 'IDR' : '', items: c.items || [] }));
+  });
+}
 // helpers both pages use
+window.POISED_PRICING.esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 window.POISED_PRICING.no = i => `No. ${String(i + 1).padStart(2, '0')}`;
 window.POISED_PRICING.wa = c => `https://wa.me/${(window.PoisedSettings && window.PoisedSettings.wa) || '628138854545'}?text=${encodeURIComponent(c.msg || `Hi Poised! I'd like to buy: ${c.kind} · ${c.name}.`)}`;

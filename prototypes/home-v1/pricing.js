@@ -57,7 +57,7 @@
       f.kind.textContent = d.kind; f.no.textContent = P.no(i); f.name.textContent = d.name;
       f.cur.textContent = d.cur; f.cur.hidden = !d.cur;
       f.price.textContent = d.price; f.valid.textContent = d.valid;
-      f.items.innerHTML = d.items.map(t => `<li>${t}</li>`).join('');
+      f.items.innerHTML = d.items.map(t => `<li>${P.esc(t)}</li>`).join('');
       f.buy.href = P.wa(d);
       const label = d.cta || 'Buy via WhatsApp';
       f.cta.textContent = label; f.cta.dataset.text = label;

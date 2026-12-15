@@ -467,18 +467,19 @@
   if (window.POISED_PRICING) {
     const P = window.POISED_PRICING;
     const deck = $('[data-pr-deck]'), dotsEl = $('[data-pr-dots]'), tabs = $$('[data-pr-tab]'), note = $('[data-pr-note]');
+    const e = P.esc;
     const card = (c, i) => `<article class="pr-card"><div class="pr-card__paper">
         <img class="pr-card__ticket" src="assets/pricing/ticket.svg?v=2" alt="" aria-hidden="true" draggable="false">
-        <div class="pr-card__top"><span class="pr-card__kind">${c.kind}</span><span class="pr-card__no">${P.no(i)}</span></div>
-        <h3 class="pr-card__name">${c.name}</h3>
-        <p class="pr-card__price">${c.cur ? `<span class="pr-card__cur">${c.cur}</span>` : ''}<span class="pr-card__amt">${c.price}</span></p>
-        <p class="pr-card__valid">${c.valid}</p>
+        <div class="pr-card__top"><span class="pr-card__kind">${e(c.kind)}</span><span class="pr-card__no">${P.no(i)}</span></div>
+        <h3 class="pr-card__name">${e(c.name)}</h3>
+        <p class="pr-card__price">${c.cur ? `<span class="pr-card__cur">${e(c.cur)}</span>` : ''}<span class="pr-card__amt">${e(c.price)}</span></p>
+        <p class="pr-card__valid">${e(c.valid)}</p>
         <i class="pr-card__rule" aria-hidden="true"></i>
-        <ul class="pr-card__list">${c.items.map(t => `<li>${t}</li>`).join('')}</ul>
+        <ul class="pr-card__list">${c.items.map(t => `<li>${e(t)}</li>`).join('')}</ul>
         <span class="pr-card__spacer"></span>
         <div class="pr-card__stub">
-          <a class="cta cta--glaze pr-card__cta" href="${P.wa(c)}" target="_blank" rel="noopener"><span class="cta__sheen" aria-hidden="true"></span>
-            <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="${c.cta || 'Buy via WhatsApp'}">${c.cta || 'Buy via WhatsApp'}</span></span></span></a>
+          <a class="cta cta--glaze pr-card__cta" href="${e(P.wa(c))}" target="_blank" rel="noopener"><span class="cta__sheen" aria-hidden="true"></span>
+            <span class="cta__inner"><span class="cta__label"><span class="roll" data-text="${e(c.cta || 'Buy via WhatsApp')}">${e(c.cta || 'Buy via WhatsApp')}</span></span></span></a>
           <img class="pr-card__barcode" src="assets/pricing/barcode.svg" alt="" aria-hidden="true" draggable="false">
         </div></div></article>`;
     let cards = [], dots = [], front = 0, n = 0;

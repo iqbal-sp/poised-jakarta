@@ -14,6 +14,12 @@ test('every default is on the pages it is used on', () => {
     const html = text(PAGE_FILES[page]);
     for (const k of keys) {
       const def = FIELDS[k].def;
+      if (FIELDS[k].type === 'packages') {                  // the tickets: every word of them is in pricing-data.js
+        const js = readFileSync(new URL('pricing-data.js', SITE), 'utf8').replace(/\\'/g, "'");
+        for (const t of Object.values(def)) for (const p of [t.note, ...t.items.flatMap(c => [c.kind, c.name, c.price, c.valid, ...c.items, c.cta, c.msg])])
+          assert.ok(js.includes(p), `${k} → "${p}" not found in pricing-data.js`);
+        continue;
+      }
       const parts = Array.isArray(def) ? def.flatMap(it => [it.q, it.a]) : [def.replace(/^\//, '')];
       for (const p of parts) assert.ok(html.includes(p), `${k} → "${p.slice(0, 50)}" not found in ${PAGE_FILES[page]}`);
     }
@@ -39,6 +45,23 @@ test('values are cleaned and checked', () => {
   assert.deepEqual(cleanValue('faq.items', [{ q: ' Q? ', a: 'A\n\n\n\nB' }]), [{ q: 'Q?', a: 'A\n\nB' }]);
   assert.throws(() => cleanValue('faq.items', []), /minimal/);
   assert.throws(() => cleanValue('faq.items', [{ q: 'Q', a: '' }]), /jawabannya/);
+});
+
+test('the button link and the pricing tickets', () => {
+  assert.equal(cleanValue('you.link', 'tiktok.com/@poisedjakarta'), 'https://tiktok.com/@poisedjakarta');
+  assert.equal(cleanValue('you.link', ''), FIELDS['you.link'].def);
+  assert.throws(() => cleanValue('you.link', 'javascript:alert(1)'), /tidak valid/);
+  const p = JSON.parse(JSON.stringify(FIELDS['pricing.packages'].def));
+  p.regular.items[0].price = 'Rp 325000';
+  p.regular.items[0].name = '<b>1 class</b>';
+  const v = cleanValue('pricing.packages', p);
+  assert.equal(v.regular.items[0].price, '325.000');
+  assert.equal(v.regular.items[0].name, 'b1 class/b');
+  assert.equal(v.scbd.items[0].price, '10% off');
+  assert.deepEqual(cleanValue('pricing.packages', FIELDS['pricing.packages'].def), FIELDS['pricing.packages'].def);
+  p.express.items = [];
+  assert.throws(() => cleanValue('pricing.packages', p), /minimal satu paket/);
+  assert.equal(rulesFor('m', { 'pricing.packages': v }).length, 1);
 });
 
 test('only pages with a changed value get rules', () => {

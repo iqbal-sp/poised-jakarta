@@ -72,8 +72,7 @@ Admin.start(async () => {
     document.querySelector('.b-hint').hidden = tab === 'riwayat';
     if (tab === 'riwayat') { drawLog(); return; }
     const list = tab === 'peserta' ? data.participants : tab === 'waitlist' ? data.waitlist : data.cancelled;
-    const held = data.participants.filter(b => b.status === 'ditahan').length;
-    if (tab === 'peserta') { $('tray-title').textContent = `${list.length} orang`; $('tray-meta').textContent = list.length ? `${held} belum bayar · ${list.length - held} lunas` : ''; }
+    if (tab === 'peserta') { $('tray-title').textContent = `${list.length} orang`; $('tray-meta').textContent = ''; }
     if (tab === 'waitlist') { $('tray-title').textContent = `${list.length} menunggu`; $('tray-meta').textContent = list.length ? 'urut sesuai waktu ditambahkan' : ''; }
     if (tab === 'batal') { $('tray-title').textContent = `${list.length} batal`; $('tray-meta').textContent = 'tidak tampil di website'; }
 
@@ -114,7 +113,7 @@ Admin.start(async () => {
   const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const logTime = iso => { const d = new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString(); return `${Number(d.slice(8, 10))} ${BLN[Number(d.slice(5, 7)) - 1]} · ${d.slice(11, 16)}`; };
   async function drawLog() {
-    $('tray-title').textContent = 'Riwayat sesi ini'; $('tray-meta').textContent = 'siapa melakukan apa';
+    $('tray-title').textContent = 'Riwayat sesi ini'; $('tray-meta').textContent = '';
     shownKey = 'riwayat';
     let items = [];
     try { items = (await api(`/api/admin/activity?session=${id}&limit=200`)).items; } catch (err) { toast(err.message, { error: true }); }

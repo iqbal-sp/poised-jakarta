@@ -34,6 +34,34 @@ const FAQ = [
   ['Can I share my credits or get a refund?', 'Our class credits and packages are intended for individual use and cannot be shared or transferred to another person, unless otherwise specified. All class packages and purchases are non-refundable.'],
 ].map(([q, a]) => ({ q, a }));
 
+// Pricing tickets, per tab on the site (Regular, Express, First Timer, SCBD Perks). Copied from
+// prototypes/home-v1/pricing-data.js, which stays the site's own copy; a saved value replaces it through
+// window.PoisedPricing. cta / msg left empty = "Buy via WhatsApp" and the usual prefilled message.
+export const PRICING_TABS = [['regular', 'Regular'], ['express', 'Express'], ['first', 'First Timer'], ['scbd', 'SCBD Perks']];
+const pk = (kind, name, price, valid, items, cta = '', msg = '') => ({ kind, name, price, valid, items, cta, msg });
+const PRICING = {
+  regular: { note: 'Valid for use across all Regular and Express Classes.', items: [
+    pk('Regular Class Credits', '1 class', '300.000', 'Valid once used, or within 8 days', ['All Regular and Express Classes', 'Book via WhatsApp']),
+    pk('Regular Class Credits', '3 classes', '850.000', 'Valid for 3 weeks', ['All Regular and Express Classes', 'Book via WhatsApp']),
+    pk('Regular Class Credits', '5 classes', '1.325.000', 'Valid for 5 weeks', ['All Regular and Express Classes', 'Book via WhatsApp']),
+    pk('Regular Class Credits', '10 classes', '2.500.000', 'Valid for 8 weeks', ['All Regular and Express Classes', 'Book via WhatsApp']),
+  ] },
+  express: { note: 'Valid for Express Classes only.', items: [
+    pk('Express Classes Credits', '5 classes', '1.250.000', 'Valid for 3 weeks', ['Express Classes only', 'Book via WhatsApp']),
+    pk('Express Classes Credits', '10 classes', '2.300.000', 'Valid for 5 weeks', ['Express Classes only', 'Book via WhatsApp']),
+  ] },
+  first: { note: 'We all start somewhere. At the Barre, at Pilates, at Yoga… Come and move with us.', items: [
+    pk('First-timer package', '3 classes', '575.000', 'Valid for 2 weeks', ['First-time clients only', 'One-time purchase per person']),
+  ] },
+  scbd: { note: 'Good things happen close to home. A little perk for our SCBD community. Move well. Feel good. Stay close.', items: [
+    pk('SCBD community', 'SCBD Perks', '10% off', 'Regular Class Credits',
+      ['SCBD residents and employees only', 'Proof of residence or employment', 'Valid for Regular Class Credits'],
+      'Ask via WhatsApp', "Hi Poised! I'd like to use the SCBD perk (10% off Regular Class Credits)."),
+  ] },
+};
+// a price written as a number (300000, 300.000, Rp 300.000) is shown with IDR in front; anything else (10% off) as typed
+export const isAmount = p => /^\d{1,3}(\.\d{3})*$/.test(p);
+
 // Field types: text (one line) · textarea (one paragraph) · photo (an image URL) · faq (list of {q, a}).
 // half: sits next to the following half field. Targets: [page, selector, how, keys?] — how is
 //   text   the element's text            roll   a site button label (text + its data-text)
@@ -90,25 +118,6 @@ export const SECTIONS = [
     ],
   },
   {
-    id: 'classes', group: 'home', label: 'Classes', anchor: '#classes',
-    trays: [{ info: 'Nama kelas, deskripsi, foto dan pengajarnya diatur di menu Kelas & Pengajar.' }],
-    targets: [],
-  },
-  {
-    id: 'teachers', group: 'home', label: 'Teachers', anchor: '#teachers',
-    trays: [
-      { fields: [
-        T('teachers.title1', 'Judul baris 1', 'Inspiring', { half: true, max: 24 }),
-        T('teachers.title2', 'Judul baris 2', 'Teachers', { half: true, max: 24 }),
-      ] },
-      { info: 'Foto, nama dan cerita tiap pengajar diatur di menu Kelas & Pengajar.' },
-    ],
-    targets: [
-      ['index', '.ch5__line--1 > span', 'text', ['teachers.title1']], ['index', '.ch5__line--2 > span', 'text', ['teachers.title2']],
-      ['m', '.m-tea__title > span:nth-child(1)', 'text', ['teachers.title1']], ['m', '.m-tea__title > span:nth-child(2)', 'text', ['teachers.title2']],
-    ],
-  },
-  {
     id: 'studio', group: 'home', label: 'Studio', anchor: '#studio',
     trays: [{ fields: [
       T('studio.title1', 'Judul baris 1', 'A space to', { half: true, max: 24 }),
@@ -144,13 +153,14 @@ export const SECTIONS = [
         T('pricing.title1', 'Judul baris 1', 'Find your', { half: true, max: 24 }),
         T('pricing.title2', 'Judul baris 2', 'rhythm', { half: true, max: 24 }),
       ] },
-      { info: 'Paket dan harga per tab menyusul di sini. Sementara ini masih diubah lewat kode website.' },
+      { packages: { key: 'pricing.packages', label: 'Paket & harga', type: 'packages', def: PRICING, max: 4, maxItems: 4 } },
     ],
     targets: [
       ['index', '.pr__eyebrow', 'text', ['pricing.eyebrow']], ['m', '.m-pr__eyebrow', 'text', ['pricing.eyebrow']],
       ['index', '.pr__title > .pr__line:nth-child(1) > span', 'text', ['pricing.title1']],
       ['index', '.pr__title > .pr__line:nth-child(2) > span', 'text', ['pricing.title2']],
       ['m', '.m-pr__title', 'space', ['pricing.title1', 'pricing.title2']],
+      ['index', 'head', 'pricing', ['pricing.packages']], ['m', 'head', 'pricing', ['pricing.packages']],
     ],
   },
   {
@@ -184,22 +194,16 @@ export const SECTIONS = [
         T('you.text', 'Kutipan', 'At Poised, we value the collective energy of you — who are working on the greatest project you will ever work on:', { type: 'textarea', max: 240 }),
         T('you.self', 'Kata penutup', 'yourself.', { half: true, max: 24 }),
         T('you.cta', 'Label tombol', 'Follow us on Instagram', { half: true, max: 32 }),
+        { key: 'you.link', label: 'Link tombol', type: 'url', def: 'https://www.instagram.com/poisedjakarta/', max: 300,
+          hint: 'Ke mana tombol ini membuka, mis. akun Instagram atau TikTok. Kosongkan untuk kembali ke akun Instagram di Pengaturan.' },
       ] },
-      { info: 'Foto-foto di roda Instagram menyusul di sini.' },
     ],
     targets: [
       ['index', '.yw__text', 'text', ['you.text']], ['m', '.m-you__text', 'text', ['you.text']],
       ['index', '.yw__self-word', 'text', ['you.self']], ['m', '.m-you__self', 'text', ['you.self']],
       ['index', '.yw__cta .roll', 'roll', ['you.cta']], ['m', '.m-you__cta .roll', 'roll', ['you.cta']],
+      ['index', 'a.yw__cta', 'href', ['you.link']], ['m', 'a.m-you__cta', 'href', ['you.link']],
     ],
-  },
-  {
-    id: 'visit', group: 'home', label: 'Visit', anchor: '#visit',
-    trays: [
-      { fields: [T('visit.title', 'Judul', 'See you on the mat.', { max: 40 })] },
-      { info: 'Alamat dan link peta diatur di menu Pengaturan.' },
-    ],
-    targets: [['index', '.vs__title', 'text', ['visit.title']], ['m', '.vs__title', 'text', ['visit.title']]],
   },
   {
     id: 'page-schedule', group: 'pages', label: 'Schedule', path: '/schedule',
@@ -249,6 +253,7 @@ for (const s of SECTIONS) for (const t of s.trays) {
     else FIELDS[f.key] = f;
   }
   if (t.list) FIELDS[t.list.key] = t.list;
+  if (t.packages) FIELDS[t.packages.key] = t.packages;
 }
 
 // The schema the dashboard draws its forms from (no selectors).
@@ -288,7 +293,62 @@ export function cleanValue(key, value) {
       return { q, a };
     });
   }
+  if (f.type === 'url') {
+    if (typeof value !== 'string') throw new Error(`${f.label} tidak valid.`);
+    let v = value.trim();
+    if (!v) return f.def;                                   // empty: back to the site's own link
+    if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+    let u;
+    try { u = new URL(v); } catch { throw new Error(`${f.label} tidak valid. Contoh: https://www.instagram.com/poisedjakarta/`); }
+    if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) throw new Error(`${f.label} tidak valid. Contoh: https://www.instagram.com/poisedjakarta/`);
+    if (u.href.length > f.max) throw new Error(`${f.label} terlalu panjang.`);
+    return u.href;
+  }
+  if (f.type === 'packages') return cleanPackages(f, value);
   throw new Error(`Kolom "${key}" tidak bisa diubah.`);
+}
+
+function cleanPackages(f, value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Daftar paket tidak valid.');
+  const line = (v, label, max, { need = true } = {}) => {
+    const s = typeof v === 'string' ? oneLine(v).replace(/[<>]/g, '') : '';
+    if (need && !s) throw new Error(`${label} wajib diisi.`);
+    if (s.length > max) throw new Error(`${label} terlalu panjang (maks ${max} karakter).`);
+    return s;
+  };
+  const out = {};
+  for (const [id, tab] of PRICING_TABS) {
+    const t = value[id];
+    if (!t || !Array.isArray(t.items)) throw new Error(`Paket ${tab} tidak valid.`);
+    if (!t.items.length) throw new Error(`${tab}: sisakan minimal satu paket.`);
+    if (t.items.length > f.max) throw new Error(`${tab}: maksimal ${f.max} paket.`);
+    out[id] = {
+      note: line(t.note, `${tab} · catatan di bawah tiket`, 200),
+      items: t.items.map((c, i) => {
+        const at = `${tab} · paket ${i + 1}`;
+        let price = line(c?.price, `${at}: harga`, 20);
+        const digits = price.replace(/^(rp|idr)\s*/i, '');
+        if (/^[\d.,\s]+$/.test(digits)) {                    // a number: written out the site's way, 300.000
+          const n = digits.replace(/[^\d]/g, '');
+          if (!n || n.length > 10) throw new Error(`${at}: harga tidak valid.`);
+          price = String(Number(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        const items = (Array.isArray(c?.items) ? c.items : []).map(x => line(x, `${at}: isi paket`, 60, { need: false })).filter(Boolean);
+        if (!items.length) throw new Error(`${at}: isi paket wajib diisi.`);
+        if (items.length > f.maxItems) throw new Error(`${at}: maksimal ${f.maxItems} baris isi paket.`);
+        return {
+          kind: line(c?.kind, `${at}: label kecil`, 30),
+          name: line(c?.name, `${at}: nama paket`, 24),
+          price,
+          valid: line(c?.valid, `${at}: masa berlaku`, 50),
+          items,
+          cta: line(c?.cta, `${at}: label tombol`, 24, { need: false }),
+          msg: line(c?.msg, `${at}: pesan WhatsApp`, 300, { need: false }),
+        };
+      }),
+    };
+  }
+  return out;
 }
 
 export const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -334,6 +394,12 @@ function handler(how, vals, { mediaOrigin = '' } = {}) {
     case 'space': return { element(el) { el.setInnerContent(vals.join(' ')); } };
     case 'faq-d': return { element(el) { el.setInnerContent(faqDesktop(v), { html: true }); } };
     case 'faq-m': return { element(el) { el.setInnerContent(faqPhone(v), { html: true }); } };
+    case 'href': return { element(el) { el.setAttribute('href', v); } };
+    case 'pricing': {
+      // read by pricing-data.js, which loads at the end of <body>
+      const tag = `<script>window.PoisedPricing=${JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')};</script>`;
+      return { element(el) { el.append(tag, { html: true }); } };
+    }
     default: return null;
   }
 }
