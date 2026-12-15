@@ -8,6 +8,7 @@
 import { HttpError, str, int } from './http.js';
 import { MEDIA_URL } from './site-content.js';
 import { entry } from './activity.js';
+import { jakartaToday } from './dates.js';
 
 const LABELS = { name: 'Nama', description: 'Deskripsi', notes: 'Catatan', teachers: 'Pengajar', capacity: 'Kuota', photo: 'Foto', bio: 'Cerita', classes: 'Kelas' };
 function logLine(kind, isNew, oldName, name, body) {
@@ -45,7 +46,11 @@ async function rows(db) {
 }
 
 export async function getCatalog(env) {
-  const { cls, tea, links } = await rows(env.DB);
+  const all = await rows(env.DB);
+  // removed ones (Hapus) are kept for the history of past sessions, but no longer shown here
+  const cls = all.cls.filter(c => !c.removed_at), tea = all.tea.filter(t => !t.removed_at);
+  const live = new Set([...cls.map(c => c.id), ...tea.map(t => t.id)]);
+  const links = all.links.filter(l => live.has(l.class_id) && live.has(l.teacher_id));
   const tOrder = Object.fromEntries(tea.map((t, i) => [t.id, i]));
   const cOrder = Object.fromEntries(cls.map((c, i) => [c.id, i]));
   return {
@@ -98,18 +103,18 @@ async function uniqueId(db, table, name) {
 export async function saveClass(env, id, body, { create = false, email = null } = {}) {
   const db = env.DB;
   const { tea, cls } = await rows(db);
-  const existing = create ? null : cls.find(c => c.id === id);
+  const existing = create ? null : cls.find(c => c.id === id && !c.removed_at);
   if (!create && !existing) throw new HttpError(404, 'Kelas tidak ditemukan.');
 
   const name = body.name !== undefined || create ? str(body.name ?? '', 'Nama kelas', { min: 1, max: 60 }) : undefined;
   const category = create ? (CATEGORIES.includes(body.category) ? body.category : (() => { throw new HttpError(400, 'Pilih kategori kelas.'); })()) : undefined;
-  if (name && cls.some(c => c.id !== id && c.name.toLowerCase() === name.toLowerCase())) throw new HttpError(400, `Sudah ada kelas bernama “${name}”.`);
+  if (name && cls.some(c => c.id !== id && !c.removed_at && c.name.toLowerCase() === name.toLowerCase())) throw new HttpError(400, `Sudah ada kelas bernama “${name}”.`);
   const description = body.description !== undefined ? paras(str(body.description, 'Deskripsi', { max: 3000 })) : undefined;
   const notes = body.notes !== undefined ? lines(str(body.notes, 'Catatan', { max: 600 })) : undefined;
   const capacity = body.capacity !== undefined ? int(body.capacity, 'Kuota', { min: 1, max: 50 }) : undefined;
   const visible = body.visible !== undefined ? (body.visible ? 1 : 0) : undefined;
   const photo = cleanPhoto(body.photo, 'kelas');
-  const teachers = body.teachers !== undefined ? idsOf(body.teachers, new Set(tea.map(t => t.id)), 'Pengajar') : undefined;
+  const teachers = body.teachers !== undefined ? idsOf(body.teachers, new Set(tea.filter(t => !t.removed_at).map(t => t.id)), 'Pengajar') : undefined;
 
   const stmts = [];
   if (create) {
@@ -149,15 +154,15 @@ export async function saveClass(env, id, body, { create = false, email = null } 
 export async function saveTeacher(env, id, body, { create = false, email = null } = {}) {
   const db = env.DB;
   const { tea, cls } = await rows(db);
-  const existing = create ? null : tea.find(t => t.id === id);
+  const existing = create ? null : tea.find(t => t.id === id && !t.removed_at);
   if (!create && !existing) throw new HttpError(404, 'Pengajar tidak ditemukan.');
 
   const name = body.name !== undefined || create ? str(body.name ?? '', 'Nama pengajar', { min: 1, max: 40 }) : undefined;
-  if (name && tea.some(t => t.id !== id && t.name.toLowerCase() === name.toLowerCase())) throw new HttpError(400, `Sudah ada pengajar bernama “${name}”.`);
+  if (name && tea.some(t => t.id !== id && !t.removed_at && t.name.toLowerCase() === name.toLowerCase())) throw new HttpError(400, `Sudah ada pengajar bernama “${name}”.`);
   const bio = body.bio !== undefined ? paras(str(body.bio, 'Cerita', { max: 4000 })) : undefined;
   const visible = body.visible !== undefined ? (body.visible ? 1 : 0) : undefined;
   const photo = cleanPhoto(body.photo, 'pengajar');
-  const classes = body.classes !== undefined ? idsOf(body.classes, new Set(cls.map(c => c.id)), 'Kelas') : undefined;
+  const classes = body.classes !== undefined ? idsOf(body.classes, new Set(cls.filter(c => !c.removed_at).map(c => c.id)), 'Kelas') : undefined;
 
   const stmts = [];
   if (create) {
@@ -185,6 +190,52 @@ export async function saveTeacher(env, id, body, { create = false, email = null 
   return { id, catalog: await getCatalog(env) };
 }
 
+// ---------------- Hapus: a class or teacher leaves the dashboard and the website. Refused while the weekly template or
+// a session from today on still uses it — the admin changes those first, so nothing on the schedule points at it.
+const HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+async function stillUsed(db, col, id) {
+  const today = jakartaToday();
+  const [tpl, ses] = await db.batch([
+    db.prepare(`SELECT weekday, start_time, title FROM templates WHERE ${col} = ? ORDER BY weekday, start_time`).bind(id),
+    db.prepare(`SELECT date, start_time, title FROM sessions WHERE ${col} = ? AND date >= ? AND status = 'scheduled' ORDER BY date, start_time`).bind(id, today),
+  ]);
+  const where = [];
+  if (tpl.results.length) where.push(`Jadwal mingguan tetap (${tpl.results.slice(0, 3).map(r => `${HARI[r.weekday]} ${r.start_time}${col === 'teacher_id' ? ` ${r.title}` : ''}`).join(', ')}${tpl.results.length > 3 ? ', …' : ''})`);
+  if (ses.results.length) where.push(`${ses.results.length} sesi mendatang (mulai ${Number(ses.results[0].date.slice(8))} ${BLN[Number(ses.results[0].date.slice(5, 7)) - 1]} ${ses.results[0].start_time})`);
+  return where;
+}
+
+export async function removeClass(env, id, email) {
+  const db = env.DB;
+  const c = await db.prepare('SELECT id, name FROM classes WHERE id = ? AND removed_at IS NULL').bind(id).first();
+  if (!c) throw new HttpError(404, 'Kelas tidak ditemukan.');
+  const where = await stillUsed(db, 'class_id', id);
+  if (where.length) throw new HttpError(409, `${c.name} masih dipakai di ${where.join(' dan ')}. Ganti atau hapus dulu di sana, lalu coba lagi.`);
+  const { results: tl } = await db.prepare('SELECT teacher_id FROM class_teachers WHERE class_id = ?').bind(id).all();
+  await markEdited(db, [
+    db.prepare('UPDATE classes SET removed_at = ?, visible = 0, updated_at = ? WHERE id = ?').bind(now(), now(), id),
+    db.prepare('DELETE FROM class_teachers WHERE class_id = ?').bind(id),
+    ...tl.map(t => db.prepare('UPDATE teachers SET classes_edited = 1 WHERE id = ?').bind(t.teacher_id)),   // their labels on the site
+    entry(db, email, 'class.remove', `menghapus kelas ${c.name}`),
+  ]);
+  return { catalog: await getCatalog(env) };
+}
+
+export async function removeTeacher(env, id, email) {
+  const db = env.DB;
+  const t = await db.prepare('SELECT id, name FROM teachers WHERE id = ? AND removed_at IS NULL').bind(id).first();
+  if (!t) throw new HttpError(404, 'Pengajar tidak ditemukan.');
+  const where = await stillUsed(db, 'teacher_id', id);
+  if (where.length) throw new HttpError(409, `${t.name} masih mengajar di ${where.join(' dan ')}. Ganti pengajarnya dulu di sana, lalu coba lagi.`);
+  await markEdited(db, [
+    db.prepare('UPDATE teachers SET removed_at = ?, visible = 0, updated_at = ? WHERE id = ?').bind(now(), now(), id),
+    db.prepare('DELETE FROM class_teachers WHERE teacher_id = ?').bind(id),
+    entry(db, email, 'teacher.remove', `menghapus pengajar ${t.name}`),
+  ]);
+  return { catalog: await getCatalog(env) };
+}
+
 // One short line: a category with 3+ of the teacher's classes is named once ("Barre"), other classes by name.
 export function wheelLabel(classes) {
   const per = {};
@@ -208,13 +259,13 @@ export async function siteCatalog(db) {
   return {
     classes: cls.map(c => ({
       id: c.id, name: c.name, category: c.category, text: parse(c.description), notes: parse(c.notes),
-      img: uploaded(c.photo_key) ? c.photo_key : null, visible: !!c.visible,
+      img: uploaded(c.photo_key) ? c.photo_key : null, visible: !!c.visible && !c.removed_at,
     })),
     teachers: tea.map(t => {
       const ids = classesOf(t.id);
       return {
         id: t.id, name: t.name, call: t.call_name || null, bio: parse(t.bio), photo: uploaded(t.photo_key) ? t.photo_key : null,
-        visible: !!t.visible, classes: ids, relabel: !!t.classes_edited,
+        visible: !!t.visible && !t.removed_at, classes: ids, relabel: !!t.classes_edited,
         // the wheel's line under the name, when the site's hand-written one no longer fits
         label: t.classes_edited ? wheelLabel(ids.filter(id => visibleClass.has(id)).map(id => visibleClass.get(id))) : null,
       };

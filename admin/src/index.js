@@ -12,7 +12,7 @@ import {
   getTemplates, saveTemplates, releaseWeek, getOptions, getPublicSchedule, getCalendar,
 } from './schedule.js';
 import { getContent, saveContent, uploadMedia, serveMedia } from './content.js';
-import { getCatalog, saveClass, saveTeacher } from './catalog.js';
+import { getCatalog, saveClass, saveTeacher, removeClass, removeTeacher } from './catalog.js';
 import { getSettings, saveSettings } from './settings.js';
 import { uploadProof, serveProof, deleteProof, dataStats, clearOld, exportXlsx } from './records.js';
 import { listActivity } from './activity.js';
@@ -68,6 +68,8 @@ const routes = [
   ['POST', /^\/api\/admin\/classes$/, async ({ env, request, email }) => saveClass(env, null, await readJson(request), { create: true, email }), ADMIN],
   ['PATCH', /^\/api\/admin\/classes\/([a-z0-9-]{1,80})$/, async ({ env, request, m, email }) => saveClass(env, m[1], await readJson(request), { email }), ADMIN],
   ['POST', /^\/api\/admin\/teachers$/, async ({ env, request, email }) => saveTeacher(env, null, await readJson(request), { create: true, email }), ADMIN],
+  ['DELETE', /^\/api\/admin\/classes\/([a-z0-9-]{1,80})$/, ({ env, m, email }) => removeClass(env, m[1], email), ADMIN],
+  ['DELETE', /^\/api\/admin\/teachers\/([a-z0-9-]{1,80})$/, ({ env, m, email }) => removeTeacher(env, m[1], email), ADMIN],
   ['PATCH', /^\/api\/admin\/teachers\/([a-z0-9-]{1,80})$/, async ({ env, request, m, email }) => saveTeacher(env, m[1], await readJson(request), { email }), ADMIN],
 ];
 

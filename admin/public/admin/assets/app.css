@@ -1193,3 +1193,9 @@ a.pg-sess:hover b { text-decoration: underline; text-underline-offset: 3px; }
   #add-form.is-sheet .r-add__btns { order: 20; }
   .pkg-use { margin: 4px 0 0; display: flex; width: max-content; }
 }
+
+/* Kelas & Pengajar › Hapus: apart from Simpan, at the end of the panel */
+.kp-del { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-2); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.kp-del__hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.kp-del__err { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--ox-soft); color: var(--ox); font-size: 13px; line-height: 1.5; }
+.kp-del__err[hidden] { display: none; }

@@ -122,7 +122,7 @@ export async function updateSession(env, id, body, email = null) {
     if (body.teacher_id === null) { sets.push('teacher_id = NULL'); }
     else {
       const teacherId = str(body.teacher_id, 'Pengajar', { min: 1, max: 60 });
-      const t = await env.DB.prepare('SELECT id FROM teachers WHERE id = ?').bind(teacherId).first();
+      const t = await env.DB.prepare('SELECT id FROM teachers WHERE id = ? AND removed_at IS NULL').bind(teacherId).first();
       if (!t) throw new HttpError(400, 'Pengajar tidak ditemukan.');
       sets.push('teacher_id = ?'); binds.push(teacherId);
     }
@@ -243,8 +243,8 @@ export async function getTemplates(env) {
 async function validateTemplateRows(env, rows) {
   if (!Array.isArray(rows)) throw new HttpError(400, 'rows harus berupa daftar.');
   if (rows.length > 200) throw new HttpError(400, 'Terlalu banyak baris.');
-  const { results: cls } = await env.DB.prepare('SELECT id, name, category, default_capacity FROM classes').all();
-  const { results: tch } = await env.DB.prepare('SELECT id FROM teachers').all();
+  const { results: cls } = await env.DB.prepare('SELECT id, name, category, default_capacity FROM classes WHERE removed_at IS NULL').all();
+  const { results: tch } = await env.DB.prepare('SELECT id FROM teachers WHERE removed_at IS NULL').all();
   const classes = Object.fromEntries(cls.map(c => [c.id, c])), teachers = new Set(tch.map(t => t.id));
   const seen = new Set();
   return rows.map((r, i) => {
@@ -354,8 +354,8 @@ export async function releaseWeek(env, body, email = null) {
 // =========================================================== admin: dropdown options
 export async function getOptions(env) {
   const [{ results: teachers }, { results: classes }] = await Promise.all([
-    env.DB.prepare('SELECT id, name, call_name, visible FROM teachers ORDER BY sort, name').all(),
-    env.DB.prepare('SELECT id, name, category, default_capacity, visible FROM classes ORDER BY sort, name').all(),
+    env.DB.prepare('SELECT id, name, call_name, visible FROM teachers WHERE removed_at IS NULL ORDER BY sort, name').all(),
+    env.DB.prepare('SELECT id, name, category, default_capacity, visible FROM classes WHERE removed_at IS NULL ORDER BY sort, name').all(),
   ]);
   return {
     teachers: teachers.map(t => ({ id: t.id, name: t.call_name || t.name, full_name: t.name, visible: !!t.visible })),

@@ -147,6 +147,11 @@
         ${tg('kp-tg-row')}
       </div>
       <div class="kp-foot"><button type="submit" class="btn btn--glaze kp-save" id="save" disabled>${isNew ? (kelas ? 'Tambah kelas' : 'Tambah pengajar') : 'Simpan'}</button></div>
+      ${isNew ? '' : `<div class="kp-del">
+        <button type="button" class="btn btn--text btn--danger" data-remove>${kelas ? 'Hapus kelas ini' : 'Hapus pengajar ini'}</button>
+        <p class="kp-del__hint">${kelas ? 'Untuk kelas yang sudah tidak diadakan.' : 'Untuk pengajar yang sudah tidak aktif.'} Hilang dari dashboard dan website; riwayat sesi lama tetap tersimpan.</p>
+        <p class="kp-del__err" id="remove-error" hidden></p>
+      </div>`}
     </form>`;
   }
 
@@ -276,6 +281,28 @@
     }
   }
 
+  // Hapus: refused (with where it is still used) while the weekly template or an upcoming session needs it
+  async function removeItem(btn) {
+    const x = item(sel); if (!x || busy) return;
+    const what = tab === 'kelas' ? 'kelas' : 'pengajar';
+    if (!confirm(`Hapus ${what} ${x.name}? ${tab === 'kelas' ? 'Kelas ini' : 'Pengajar ini'} hilang dari dashboard dan website. Sesi lama tetap mencatat namanya.`)) return;
+    const err = panelEl.querySelector('#remove-error');
+    busy = true; btn.disabled = true; err.hidden = true;
+    try {
+      const r = await api(`${K().url}/${sel}`, { method: 'DELETE' });
+      data = r.catalog; busy = false;
+      draft = base = null;
+      if (Admin.compact()) { panelEl.classList.remove('is-open'); scrim.classList.remove('is-on'); document.documentElement.classList.remove('is-locked'); sel = null; }
+      else sel = (tab === 'kelas' ? data.classes.find(c => chip === 'all' || c.category === chip) : data.teachers[0])?.id || null;
+      drawHead(); drawList(false);
+      select(sel, { animate: true });
+      toast(`${x.name} dihapus.`);
+    } catch (e) {
+      busy = false; btn.disabled = false;
+      err.textContent = e.message; err.hidden = false;
+    }
+  }
+
   // after a save the server tidies the text (spaces, blank lines): show what was saved, but never under the cursor
   function syncInputs() {
     panelEl.querySelectorAll('[data-f]').forEach(el => {
@@ -352,6 +379,7 @@
   });
   panelEl.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closeSheet(); return; }
+    if (e.target.closest('[data-remove]')) { removeItem(e.target.closest('[data-remove]')); return; }
     const pick = e.target.closest('[data-pick]');
     if (pick) { pickFor === pick ? closePick() : openPick(pick); return; }
     if (e.target.closest('[data-photo]') && !uploading) { fileInput.value = ''; fileInput.click(); }

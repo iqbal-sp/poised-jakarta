@@ -67,6 +67,7 @@ npm test                           # unit tests for the pure helpers
 | GET | `/api/admin/catalog` | | D5: categories, classes (with teacher ids), teachers (with class ids) |
 | POST / PATCH | `/api/admin/classes` · `/api/admin/classes/:id` | `{ name, category (new only), description, notes, teachers: [ids], capacity, visible, photo }` (PATCH: only what changed) | D5 Kelas: Simpan / Tambah kelas / Tampil |
 | POST / PATCH | `/api/admin/teachers` · `/api/admin/teachers/:id` | `{ name, bio, classes: [ids], visible, photo }` | D5 Pengajar |
+| DELETE | `/api/admin/classes/:id` · `/api/admin/teachers/:id` | | D5 "Hapus": off the dashboard and the site (`removed_at`; the row stays for past sessions). 409 while the weekly template or a session from today on uses it |
 
 Rules worth knowing:
 - **Terisi** = `ditahan` + `lunas`. **Belum bayar** = `ditahan`. Waitlist order = when the name was added.
