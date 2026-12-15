@@ -8,6 +8,17 @@ Admin.start(async () => {
 
   let data = null, tab = 'peserta', options = null, shownKey = null;
   const STATUS = [['ditahan', 'Ditahan'], ['lunas', 'Lunas'], ['waitlist', 'Waitlist'], ['batal', 'Batal']];
+  // a name paid by a package: Paket (= Lunas) or Tidak datang (the credit is still used, as the FAQ says)
+  const STATUS_PKG = [['lunas', 'Paket'], ['lunas:tidak', 'Tidak datang'], ['waitlist', 'Waitlist'], ['batal', 'Batal']];
+  const statusVal = b => (b.package_id && b.status === 'lunas' && b.attended === 'tidak' ? 'lunas:tidak' : b.status);
+  const statusCls = b => { const v = statusVal(b); return !b.package_id ? b.status : v === 'lunas' ? 'paket' : v === 'lunas:tidak' ? 'tidak' : v; };
+  const statusHTML = b => `<select class="status-select is-${statusCls(b)}" data-field="status" aria-label="Status ${esc(b.name)}">${
+    (b.package_id ? STATUS_PKG : STATUS).map(([v, l]) => `<option value="${v}"${v === statusVal(b) ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  const shortD = d => (d ? fmt.short(d) : '');
+  // the package of a name: what is left, a link to it
+  const pkgCell = b => `<a class="pkg-chip${b.package.left <= 0 ? ' is-out' : ''}" href="/admin/paket?id=${b.package.id}" title="${esc(b.package.label)}${b.package.expires ? ` · berlaku s/d ${esc(shortD(b.package.expires))}` : ''}${b.credit_back ? ' · kredit sesi ini dikembalikan' : ''}">${icon('wallet', 14)}<span>Sisa ${Math.max(0, b.package.left)}/${b.package.credits}</span></a>`;
+  // someone written down without a package who has one that can pay for this session
+  const useCell = b => (b.can_use ? `<button type="button" class="pkg-use" data-use="${b.can_use.id}" title="${esc(b.can_use.label)}">${icon('wallet', 12)}Pakai paket · sisa ${b.can_use.left}</button>` : '');
   // bukti transfer: a small button per name — upload one, or see the one there is
   const proofCell = b => (b.proof_at
     ? `<button type="button" class="proof is-done" data-proof="view" aria-label="Lihat bukti transfer ${esc(b.name)}">${icon('image', 14)}<span>Lihat bukti</span></button>`
@@ -78,14 +89,14 @@ Admin.start(async () => {
 
     // the table: same people in the same tab → only the changed controls update (the status colour fades);
     // another tab or someone moved in/out → a short crossfade to the new list
-    const key = `${tab}:${list.map(b => b.id).join(',')}`;
+    const key = `${tab}:${list.map(b => `${b.id}${b.package_id ? `p${b.package.left}` : ''}${b.can_use ? 'c' : ''}`).join(',')}`;
     if (key === shownKey) {
       for (const b of list) {
         const row = $('table').querySelector(`[data-id="${b.id}"]`); if (!row) continue;
         row.classList.remove('is-saving');
-        const sel = row.querySelector('[data-field="status"]'); sel.disabled = false; sel.value = b.status; sel.className = `status-select is-${b.status}`;
+        const sel = row.querySelector('[data-field="status"]'); sel.disabled = false; sel.value = statusVal(b); sel.className = `status-select is-${statusCls(b)}`;
         const chk = row.querySelector('[data-field="show_name"]'); chk.disabled = false; chk.checked = b.show_name;
-        const pc = row.querySelector('.b-proof'), ph = proofCell(b); if (pc && pc.innerHTML !== ph) pc.innerHTML = ph;
+        const pc = row.querySelector('.b-proof'), ph = b.package_id ? pkgCell(b) : proofCell(b); if (pc && pc.innerHTML !== ph) pc.innerHTML = ph;
         const pk = row.querySelector('.b-picwrap'), pv = picCell(b); if (pk && pk.innerHTML !== pv) pk.innerHTML = pv;
       }
       return;
@@ -98,10 +109,10 @@ Admin.start(async () => {
       <div class="tbl__head ${rc}">${numbered ? '<span>#</span>' : ''}<span>Nama</span><span>No. WhatsApp</span><span>Status</span><span>Bukti transfer</span><span>PIC</span><span style="text-align:center">Tampilkan nama</span></div>
       ${list.map((b, i) => `<div class="tbl__row ${rc}" data-id="${b.id}">
         ${numbered ? `<span class="b-no">${i + 1}</span>` : ''}
-        <span class="b-name">${esc(b.name)}</span>
+        <span class="b-name">${esc(b.name)}${useCell(b)}</span>
         <span class="b-phone">${waLink(b.phone)}</span>
-        <span class="b-status"><select class="status-select is-${b.status}" data-field="status" aria-label="Status ${esc(b.name)}">${STATUS.map(([v, l]) => `<option value="${v}"${v === b.status ? ' selected' : ''}>${l}</option>`).join('')}</select></span>
-        <span class="b-proof">${proofCell(b)}</span>
+        <span class="b-status">${statusHTML(b)}</span>
+        <span class="b-proof">${b.package_id ? pkgCell(b) : proofCell(b)}</span>
         <span class="b-picwrap">${picCell(b)}</span>
         <label class="b-show"><input class="check" type="checkbox" data-field="show_name"${b.show_name ? ' checked' : ''} aria-label="Tampilkan nama ${esc(b.name)} di website"><span class="b-show__label">Tampil di web</span></label>
       </div>`).join('')}`
@@ -131,12 +142,14 @@ Admin.start(async () => {
   $('table').addEventListener('change', async e => {
     const el = e.target.closest('[data-field]'); if (!el) return;
     const row = el.closest('[data-id]');
-    const body = el.dataset.field === 'status' ? { status: el.value } : { show_name: el.checked };
-    if (el.dataset.field === 'status') el.className = `status-select is-${el.value}`;   // the colour follows the choice at once
+    const pkg = !!findBooking(Number(row.dataset.id))?.package_id;
+    let body = el.dataset.field === 'status' ? { status: el.value } : { show_name: el.checked };
+    if (el.dataset.field === 'status' && pkg) body = el.value === 'lunas:tidak' ? { status: 'lunas', attended: 'tidak' } : el.value === 'lunas' ? { status: 'lunas', attended: '' } : { status: el.value };
+    if (el.dataset.field === 'status') el.className = `status-select is-${pkg ? ({ lunas: 'paket', 'lunas:tidak': 'tidak' }[el.value] || el.value) : el.value}`;   // the colour follows the choice at once
     el.disabled = true; row.classList.add('is-saving');
     try {
       data = await api(`/api/admin/bookings/${row.dataset.id}`, { method: 'PATCH', body });
-      render(); toast(el.dataset.field === 'status' ? 'Status disimpan' : 'Disimpan');
+      render(); toast(body.attended === 'tidak' ? 'Ditandai tidak datang. Kredit paket tetap terpakai.' : el.dataset.field === 'status' ? 'Status disimpan' : 'Disimpan');
     } catch (err) { toast(err.message, { error: true }); shownKey = null; render(); }
   });
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && b.dataset.tab !== tab) { tab = b.dataset.tab; render(); } });
@@ -145,7 +158,7 @@ Admin.start(async () => {
     const next = data.waitlist[0]; if (!next) return;
     try {
       data = await api(`/api/admin/bookings/${next.id}`, { method: 'PATCH', body: { status: 'ditahan' } });
-      tab = 'peserta'; render(); toast(`${next.name} masuk sebagai Ditahan`);
+      tab = 'peserta'; render(); toast(`${next.name} masuk sebagai ${next.package_id ? 'Paket' : 'Ditahan'}`);
     } catch (err) { toast(err.message, { error: true }); }
   });
 
@@ -180,7 +193,16 @@ Admin.start(async () => {
     $('proof-open').innerHTML = `<img src="${esc(src)}" alt="Bukti transfer ${esc(b.name)}">`;   // made here: the dialog has no photo until one is opened
     if (!proofDlg.open) proofDlg.showModal();
   }
-  $('table').addEventListener('click', e => {
+  $('table').addEventListener('click', async e => {
+    const use = e.target.closest('[data-use]');
+    if (use) {
+      const b = findBooking(Number(use.closest('[data-id]').dataset.id));
+      if (!confirm(`Pakai ${b.can_use.label} untuk ${b.name}? Sisa sesinya berkurang satu dan statusnya jadi Paket.`)) return;
+      use.disabled = true;
+      try { data = await api(`/api/admin/bookings/${b.id}`, { method: 'PATCH', body: { package_id: b.can_use.id } }); render(); toast(`${b.name} memakai paket`); }
+      catch (err) { toast(err.message, { error: true }); use.disabled = false; }
+      return;
+    }
     const btn = e.target.closest('[data-proof]'); if (!btn) return;
     const bid = Number(btn.closest('[data-id]').dataset.id);
     btn.dataset.proof === 'view' ? openProof(bid) : pickProof(bid);
@@ -200,8 +222,48 @@ Admin.start(async () => {
   const form = $('add-form');
   const scrim = document.createElement('div');
   scrim.className = 'sheet-scrim'; document.body.append(scrim);
+  // Paket: as the number is typed, its packages show up; one that can pay for this session is picked already
+  const pkgBox = $('add-pkg'), pkgSel = $('add-pkg-sel');
+  let pkgItems = [], pkgT = 0, pkgAsk = 0;
+  function statusOptions() {
+    const usePkg = !!pkgSel.value, cur = form.status.value;
+    const opts = usePkg ? [['lunas', 'Paket'], ['waitlist', 'Waitlist']] : [['ditahan', 'Ditahan'], ['lunas', 'Lunas'], ['waitlist', 'Waitlist']];
+    form.status.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+    form.status.value = data.session.full || cur === 'waitlist' ? 'waitlist' : usePkg ? 'lunas' : 'ditahan';
+  }
+  function drawPkg() {
+    pkgBox.hidden = !pkgItems.length;
+    const ok = pkgItems.filter(p => !p.why);
+    pkgSel.innerHTML = `<option value="">Tidak, bayar per kelas</option>${pkgItems.map(p =>
+      `<option value="${p.id}"${p.why ? ' disabled' : ''}>${esc(p.label)} · sisa ${Math.max(0, p.left)}/${p.credits}</option>`).join('')}`;
+    pkgSel.value = ok[0] ? String(ok[0].id) : '';
+    drawPkgInfo();
+    statusOptions();
+  }
+  function drawPkgInfo() {
+    const p = pkgItems.find(x => String(x.id) === pkgSel.value);
+    const info = $('add-pkg-info');
+    if (p) info.innerHTML = p.first ? `Sisa ${p.left} dari ${p.credits} · berlaku s/d ${esc(shortD(p.expires))}. <a href="/admin/paket?id=${p.id}" target="_blank" rel="noopener">Lihat paket</a>`
+      : `Belum pernah dipakai: masa berlakunya mulai dihitung dari sesi pertama. <a href="/admin/paket?id=${p.id}" target="_blank" rel="noopener">Lihat paket</a>`;
+    else {
+      const no = pkgItems.filter(x => x.why);
+      info.innerHTML = no.length ? `Paket nomor ini tidak bisa dipakai di sesi ini: ${no.map(x => `${esc(x.label)} — ${esc(x.why)}`).join('; ')}` : 'Nama ini dicatat bayar per kelas.';
+    }
+  }
+  async function findPkgs() {
+    const phone = form.phone.value, ask = ++pkgAsk;
+    if (phone.replace(/\D/g, '').length < 9) { pkgItems = []; drawPkg(); return; }
+    const { items } = await api(`/api/admin/packages/lookup?phone=${encodeURIComponent(phone)}&session=${id}`).catch(() => ({ items: [] }));
+    if (ask !== pkgAsk) return;
+    pkgItems = items.filter(p => p.state !== 'batal' && (!p.why || p.state === 'aktif' || p.state === 'belum' || p.state === 'habis'));
+    drawPkg();
+  }
+  form.phone.addEventListener('input', () => { clearTimeout(pkgT); pkgT = setTimeout(findPkgs, 300); });
+  pkgSel.addEventListener('change', () => { drawPkgInfo(); statusOptions(); });
+
   function openAdd() {
     form.hidden = false; form.reset(); form.classList.remove('is-closing');
+    pkgItems = []; drawPkg();
     form.status.value = data.session.full ? 'waitlist' : 'ditahan';
     $('add-error').hidden = true;
     const s = data.session;
@@ -229,6 +291,7 @@ Admin.start(async () => {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const body = { name: form.name.value, phone: form.phone.value, status: form.status.value, show_name: form.show_name.checked };
+    if (pkgSel.value) body.package_id = Number(pkgSel.value);
     try {
       data = await api(`/api/admin/sessions/${id}/bookings`, { method: 'POST', body });
       closeAdd(); tab = body.status === 'waitlist' ? 'waitlist' : 'peserta'; render(); toast(`${body.name.trim()} ditambahkan`);

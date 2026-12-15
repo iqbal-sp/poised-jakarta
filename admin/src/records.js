@@ -4,6 +4,7 @@ import { HttpError, json, isValidDate } from './http.js';
 import { jakartaToday, addDays } from './dates.js';
 import { getSession } from './schedule.js';
 import { entry, record } from './activity.js';
+import { packagesWhere } from './packages.js';
 
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const shortDate = d => `${Number(d.slice(8))} ${BLN[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
@@ -77,7 +78,8 @@ export async function dataStats(env, before) {
   const cut = before && isValidDate(before) ? before : null;
   const [all, proofs, old, size] = await db.batch([
     db.prepare('SELECT count(*) AS sessions, min(date) AS first, max(date) AS last, (SELECT count(*) FROM bookings) AS bookings FROM sessions'),
-    db.prepare('SELECT count(*) AS n, COALESCE(sum(size), 0) AS bytes FROM booking_proofs'),
+    db.prepare(`SELECT (SELECT count(*) FROM booking_proofs) + (SELECT count(*) FROM package_proofs) AS n,
+        (SELECT COALESCE(sum(size), 0) FROM booking_proofs) + (SELECT COALESCE(sum(size), 0) FROM package_proofs) AS bytes`),
     db.prepare(`SELECT count(*) AS sessions,
         (SELECT count(*) FROM bookings b JOIN sessions s ON s.id = b.session_id WHERE s.date < ?1) AS bookings,
         (SELECT count(*) FROM booking_proofs p JOIN bookings b ON b.id = p.booking_id JOIN sessions s ON s.id = b.session_id WHERE s.date < ?1) AS proofs,
@@ -103,14 +105,28 @@ export async function clearOld(env, body, email) {
   if (before > limit) throw new HttpError(400, 'Data 4 minggu terakhir tidak bisa dihapus.');
   const db = env.DB;
   const old = 'SELECT id FROM sessions WHERE date < ?1';
+  // Paket: packages that are over before that date go too (with their bukti transfer); the others keep how many
+  // credits the removed sessions used, so what is left stays right
+  const gone = (await packagesWhere(db)).filter(p =>
+    (p.expires && p.expires < before) || ((p.state === 'habis' || p.state === 'batal') && (p.last || p.paid_on) < before)).map(p => p.id);
+  const inGone = gone.length ? gone.join(',') : '0';
+  const oldUse = `FROM bookings b JOIN sessions s ON s.id = b.session_id WHERE b.package_id = packages.id AND s.date < ?1 AND b.status IN ('ditahan', 'lunas')`;
+  const pk = await db.batch([
+    db.prepare(`UPDATE packages SET cleared_used = cleared_used + (SELECT count(*) ${oldUse} AND b.credit_back = 0),
+        cleared_first = COALESCE(cleared_first, (SELECT min(s.date) ${oldUse}))
+      WHERE id NOT IN (${inGone}) AND id IN (SELECT b.package_id FROM bookings b JOIN sessions s ON s.id = b.session_id WHERE s.date < ?1)`).bind(before),
+    db.prepare(`UPDATE bookings SET package_id = NULL WHERE package_id IN (${inGone})`),
+    db.prepare(`DELETE FROM package_proofs WHERE package_id IN (${inGone})`),
+    db.prepare(`DELETE FROM packages WHERE id IN (${inGone})`),
+  ]);
   const res = await db.batch([
     db.prepare(`DELETE FROM booking_proofs WHERE booking_id IN (SELECT id FROM bookings WHERE session_id IN (${old}))`).bind(before),
     db.prepare(`DELETE FROM bookings WHERE session_id IN (${old})`).bind(before),
     db.prepare('DELETE FROM sessions WHERE date < ?1').bind(before),
     db.prepare('DELETE FROM activity WHERE at < ?1').bind(`${before}T00:00:00Z`),           // the log of those months goes too
   ]);
-  const deleted = { proofs: res[0].meta.changes, bookings: res[1].meta.changes, sessions: res[2].meta.changes, activity: res[3].meta.changes };
-  await record(db, email, 'data.clear', `menghapus data sebelum ${shortDate(before)} (${deleted.sessions} sesi, ${deleted.bookings} nama, ${deleted.proofs} bukti transfer)`);
+  const deleted = { proofs: res[0].meta.changes + pk[2].meta.changes, bookings: res[1].meta.changes, sessions: res[2].meta.changes, activity: res[3].meta.changes, packages: pk[3].meta.changes };
+  await record(db, email, 'data.clear', `menghapus data sebelum ${shortDate(before)} (${deleted.sessions} sesi, ${deleted.bookings} nama, ${deleted.packages} paket, ${deleted.proofs} bukti transfer)`);
   return { deleted, stats: await dataStats(env) };
 }
 
@@ -128,9 +144,10 @@ export async function exportXlsx(env, url, email) {
   const db = env.DB;
   const [people, sessions, log] = await db.batch([
     db.prepare(`SELECT s.date, s.start_time, s.end_time, s.title, s.category, COALESCE(t.call_name, t.name, '') AS teacher,
-        b.name, b.phone, b.status, b.show_name, b.created_at, b.created_by, b.updated_by, p.uploaded_at AS proof_at
+        b.name, b.phone, b.status, b.show_name, b.created_at, b.created_by, b.updated_by, p.uploaded_at AS proof_at,
+        b.package_id, b.attended, b.credit_back, k.label AS package_label
       FROM bookings b JOIN sessions s ON s.id = b.session_id LEFT JOIN teachers t ON t.id = s.teacher_id
-      LEFT JOIN booking_proofs p ON p.booking_id = b.id
+      LEFT JOIN booking_proofs p ON p.booking_id = b.id LEFT JOIN packages k ON k.id = b.package_id
       WHERE s.date BETWEEN ?1 AND ?2 ORDER BY s.date, s.start_time, s.title, b.created_at`).bind(lo, hi),
     db.prepare(`SELECT s.date, s.start_time, s.end_time, s.title, s.category, COALESCE(t.call_name, t.name, '') AS teacher, s.capacity, s.status,
         COALESCE(SUM(b.status IN ('ditahan', 'lunas')), 0) AS filled, COALESCE(SUM(b.status = 'lunas'), 0) AS paid,
@@ -142,10 +159,21 @@ export async function exportXlsx(env, url, email) {
     db.prepare(`SELECT at, actor, summary FROM activity WHERE date(at, '+7 hours') BETWEEN ?1 AND ?2 ORDER BY id`).bind(lo, hi),
   ]);
   const peserta = [
-    ['Tanggal', 'Hari', 'Mulai', 'Selesai', 'Kelas', 'Kategori', 'Pengajar', 'Nama', 'No. WhatsApp', 'Status', 'Tampil di website', 'Bukti transfer', 'Dicatat', 'PIC', 'Diubah terakhir oleh'],
+    ['Tanggal', 'Hari', 'Mulai', 'Selesai', 'Kelas', 'Kategori', 'Pengajar', 'Nama', 'No. WhatsApp', 'Status', 'Paket', 'Kehadiran', 'Tampil di website', 'Bukti transfer', 'Dicatat', 'PIC', 'Diubah terakhir oleh'],
     ...people.results.map(r => [r.date, day(r.date), r.start_time, r.end_time, r.title, r.category, r.teacher, r.name, r.phone,
-      STATUS[r.status] || r.status, r.show_name ? 'Ya' : 'Tidak', r.proof_at ? `Ada (${jakartaTime(r.proof_at)})` : '', jakartaTime(r.created_at),
+      r.package_id && r.status === 'lunas' ? 'Paket' : STATUS[r.status] || r.status,
+      r.package_id ? `${r.package_label || 'Paket'} (#${r.package_id})${r.credit_back ? ' · kredit dikembalikan' : ''}` : '',
+      r.attended === 'tidak' ? 'Tidak datang' : '',
+      r.show_name ? 'Ya' : 'Tidak', r.proof_at ? `Ada (${jakartaTime(r.proof_at)})` : '', jakartaTime(r.created_at),
       r.created_by || r.updated_by || '', r.updated_by && r.updated_by !== r.created_by ? r.updated_by : '']),
+  ];
+  // Paket: bought in the period, or used in it
+  const usedIn = new Set(people.results.map(r => r.package_id).filter(Boolean));
+  const pkgs = (await packagesWhere(db)).filter(p => (p.paid_on >= lo && p.paid_on <= hi) || usedIn.has(p.id)).reverse();
+  const paket = [
+    ['No. paket', 'Nama', 'No. WhatsApp', 'Paket', 'Harga', 'Tanggal bayar', 'Jumlah sesi', 'Terpakai', 'Sisa', 'Mulai', 'Berlaku s/d', 'Status', 'Bukti transfer', 'Catatan', 'PIC'],
+    ...pkgs.map(p => [p.id, p.name, p.phone, p.label, p.price, p.paid_on, p.credits, p.used, Math.max(0, p.left), p.first || '', p.expires || '',
+      p.state_label, p.proof_at ? `Ada (${jakartaTime(p.proof_at)})` : '', p.note, p.created_by || '']),
   ];
   const sesi = [
     ['Tanggal', 'Hari', 'Mulai', 'Selesai', 'Kelas', 'Kategori', 'Pengajar', 'Kuota', 'Terisi', 'Lunas', 'Ditahan', 'Waitlist', 'Batal', 'Status sesi'],
@@ -153,8 +181,9 @@ export async function exportXlsx(env, url, email) {
       r.paid, r.held, r.waitlist, r.cancelled, r.status === 'cancelled' ? 'Dibatalkan' : 'Jalan']),
   ];
   const file = xlsx([
-    { name: 'Peserta', rows: peserta, widths: [12, 9, 8, 8, 30, 11, 14, 26, 18, 10, 16, 24, 17, 28, 28] },
+    { name: 'Peserta', rows: peserta, widths: [12, 9, 8, 8, 30, 11, 14, 26, 18, 10, 34, 13, 16, 24, 17, 28, 28] },
     { name: 'Sesi', rows: sesi, widths: [12, 9, 8, 8, 30, 11, 14, 7, 7, 7, 8, 9, 7, 13] },
+    { name: 'Paket', rows: paket, widths: [10, 26, 18, 34, 12, 13, 11, 10, 7, 12, 12, 13, 24, 30, 28] },
     { name: 'Riwayat', rows: [['Waktu (WIB)', 'PIC', 'Aktivitas'], ...log.results.map(r => [jakartaTime(r.at), r.actor, r.summary])], widths: [17, 30, 90] },
   ]);
   await record(db, email, 'data.export', `mengunduh Excel (${from ? shortDate(from) : 'awal'} – ${to ? shortDate(to) : 'sekarang'})`);

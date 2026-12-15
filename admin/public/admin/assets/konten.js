@@ -191,6 +191,11 @@
             <label class="field"><span class="field__label">Masa berlaku</span><input class="input input--lg" data-pk="valid" maxlength="50" value="${esc(c.valid)}" placeholder="Valid for 5 weeks"></label>
             <label class="field pk-wide"><span class="field__label">Isi paket</span><textarea class="input input--area" data-pk="items" rows="3" placeholder="Satu baris per poin">${esc(c.items.join('\n'))}</textarea>
               <span class="ct-hint">Satu baris per poin, maks ${fields[key].maxItems} baris.</span></label>
+            ${pkTab === 'regular' || pkTab === 'express' ? `<div class="pk-wide pk__count">
+              <label class="field"><span class="field__label">Jumlah sesi</span><input class="input input--lg" type="number" inputmode="numeric" min="0" max="100" data-pk="credits" value="${c.credits || ''}" placeholder="5"></label>
+              <label class="field"><span class="field__label">Berlaku (hari)</span><input class="input input--lg" type="number" inputmode="numeric" min="0" max="365" data-pk="days" value="${c.days || ''}" placeholder="35"></label>
+              <span class="ct-hint">Untuk menu Paket: sisa sesi dan masa berlaku dihitung dari sini, mulai sesi pertama. Tidak tampil di website.</span>
+            </div>` : ''}
             <label class="field"><span class="field__label">Label tombol</span><input class="input input--lg" data-pk="cta" maxlength="24" value="${esc(c.cta)}" placeholder="Buy via WhatsApp"></label>
             <label class="field"><span class="field__label">Pesan WhatsApp</span><input class="input input--lg" data-pk="msg" maxlength="300" value="${esc(c.msg)}" placeholder="Otomatis: nama paket"></label>
           </div>
@@ -350,7 +355,7 @@
       if (pf === 'note') t.note = el.value;
       else {
         const c = t.items[Number(el.closest('.pk').dataset.i)];
-        c[pf] = pf === 'items' ? el.value.split('\n') : el.value;
+        c[pf] = pf === 'items' ? el.value.split('\n') : pf === 'credits' || pf === 'days' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
         const row = el.closest('.pk');
         if (pf === 'name') row.querySelector('.fq__q').innerHTML = el.value ? esc(el.value) : '<em>Paket baru</em>';
         if (pf === 'price') row.querySelector('.pk__price').textContent = priceOf(c);
@@ -397,7 +402,7 @@
     const pa = e.target.closest('[data-pk]')?.dataset.pk;
     if (pa === 'add') {
       const items = cur[pkTray().dataset.pkTray][pkTab].items, last = items[items.length - 1];
-      items.push({ kind: last ? last.kind : '', name: '', price: '', valid: '', items: last ? [...last.items] : [], cta: '', msg: '' });
+      items.push({ kind: last ? last.kind : '', name: '', price: '', valid: '', items: last ? [...last.items] : [], cta: '', msg: '', credits: 0, days: 0 });
       openPk = items.length - 1;
       redrawPk('name', { anim: true });
       pkTray().querySelector('.pk.is-open')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

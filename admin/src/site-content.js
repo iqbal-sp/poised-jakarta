@@ -37,28 +37,42 @@ const FAQ = [
 // Pricing tickets, per tab on the site (Regular, Express, First Timer, SCBD Perks). Copied from
 // prototypes/home-v1/pricing-data.js, which stays the site's own copy; a saved value replaces it through
 // window.PoisedPricing. cta / msg left empty = "Buy via WhatsApp" and the usual prefilled message.
+// credits / days (not shown on the site): how many sessions a ticket gives and for how many days from the first booked
+// session — menu Paket counts with them. 0 = not a package (SCBD).
 export const PRICING_TABS = [['regular', 'Regular'], ['express', 'Express'], ['first', 'First Timer'], ['scbd', 'SCBD Perks']];
-const pk = (kind, name, price, valid, items, cta = '', msg = '') => ({ kind, name, price, valid, items, cta, msg });
+const pk = (kind, name, price, valid, items, [credits, days], cta = '', msg = '') => ({ kind, name, price, valid, items, cta, msg, credits, days });
 const PRICING = {
   regular: { note: 'Valid for use across all Regular and Express Classes.', items: [
-    pk('Regular Class Credits', '1 class', '300.000', 'Valid once used, or within 8 days', ['All Regular and Express Classes', 'Book via WhatsApp']),
-    pk('Regular Class Credits', '3 classes', '850.000', 'Valid for 3 weeks', ['All Regular and Express Classes', 'Book via WhatsApp']),
-    pk('Regular Class Credits', '5 classes', '1.325.000', 'Valid for 5 weeks', ['All Regular and Express Classes', 'Book via WhatsApp']),
-    pk('Regular Class Credits', '10 classes', '2.500.000', 'Valid for 8 weeks', ['All Regular and Express Classes', 'Book via WhatsApp']),
+    pk('Regular Class Credits', '1 class', '300.000', 'Valid once used, or within 8 days', ['All Regular and Express Classes', 'Book via WhatsApp'], [1, 8]),
+    pk('Regular Class Credits', '3 classes', '850.000', 'Valid for 3 weeks', ['All Regular and Express Classes', 'Book via WhatsApp'], [3, 21]),
+    pk('Regular Class Credits', '5 classes', '1.325.000', 'Valid for 5 weeks', ['All Regular and Express Classes', 'Book via WhatsApp'], [5, 35]),
+    pk('Regular Class Credits', '10 classes', '2.500.000', 'Valid for 8 weeks', ['All Regular and Express Classes', 'Book via WhatsApp'], [10, 56]),
   ] },
   express: { note: 'Valid for Express Classes only.', items: [
-    pk('Express Classes Credits', '5 classes', '1.250.000', 'Valid for 3 weeks', ['Express Classes only', 'Book via WhatsApp']),
-    pk('Express Classes Credits', '10 classes', '2.300.000', 'Valid for 5 weeks', ['Express Classes only', 'Book via WhatsApp']),
+    pk('Express Classes Credits', '5 classes', '1.250.000', 'Valid for 3 weeks', ['Express Classes only', 'Book via WhatsApp'], [5, 21]),
+    pk('Express Classes Credits', '10 classes', '2.300.000', 'Valid for 5 weeks', ['Express Classes only', 'Book via WhatsApp'], [10, 35]),
   ] },
   first: { note: 'We all start somewhere. At the Barre, at Pilates, at Yoga… Come and move with us.', items: [
-    pk('First-timer package', '3 classes', '575.000', 'Valid for 2 weeks', ['First-time clients only', 'One-time purchase per person']),
+    pk('First-timer package', '3 classes', '575.000', 'Valid for 2 weeks', ['First-time clients only', 'One-time purchase per person'], [3, 14]),
   ] },
   scbd: { note: 'Good things happen close to home. A little perk for our SCBD community. Move well. Feel good. Stay close.', items: [
     pk('SCBD community', 'SCBD Perks', '10% off', 'Regular Class Credits',
-      ['SCBD residents and employees only', 'Proof of residence or employment', 'Valid for Regular Class Credits'],
+      ['SCBD residents and employees only', 'Proof of residence or employment', 'Valid for Regular Class Credits'], [0, 0],
       'Ask via WhatsApp', "Hi Poised! I'd like to use the SCBD perk (10% off Regular Class Credits)."),
   ] },
 };
+// The tickets menu Paket sells: Regular and Express ones that give more than one session (First Timer and SCBD stay
+// written down by hand, one class at a time). saved = the stored pricing.packages value, if any.
+export function packageTypes(saved) {
+  const v = saved || PRICING, out = [];
+  for (const kind of ['regular', 'express']) {
+    (v[kind]?.items || []).forEach((c, i) => {
+      if (c.credits > 1 && c.days > 0) out.push({ id: `${kind}:${i}`, kind, label: `${c.kind} · ${c.name}`, price: c.price, credits: c.credits, days: c.days });
+    });
+  }
+  return out;
+}
+
 // a price written as a number (300000, 300.000, Rp 300.000) is shown with IDR in front; anything else (10% off) as typed
 export const isAmount = p => /^\d{1,3}(\.\d{3})*$/.test(p);
 
@@ -316,6 +330,11 @@ function cleanPackages(f, value) {
     if (s.length > max) throw new Error(`${label} terlalu panjang (maks ${max} karakter).`);
     return s;
   };
+  const count = (v, label, max) => {
+    const n = v === undefined || v === null || v === '' ? 0 : Number(v);
+    if (!Number.isInteger(n) || n < 0 || n > max) throw new Error(`${label} harus angka 0–${max}.`);
+    return n;
+  };
   const out = {};
   for (const [id, tab] of PRICING_TABS) {
     const t = value[id];
@@ -344,6 +363,8 @@ function cleanPackages(f, value) {
           items,
           cta: line(c?.cta, `${at}: label tombol`, 24, { need: false }),
           msg: line(c?.msg, `${at}: pesan WhatsApp`, 300, { need: false }),
+          credits: count(c?.credits, `${at}: jumlah sesi`, 100),
+          days: count(c?.days, `${at}: masa berlaku (hari)`, 365),
         };
       }),
     };

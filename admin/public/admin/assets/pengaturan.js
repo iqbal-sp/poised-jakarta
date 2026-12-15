@@ -108,11 +108,11 @@
     return `<section class="tray" id="tray-data">
       <div class="tray__head"><span class="tray__title">Data peserta</span><span class="tray__meta">unduh, lalu bersihkan yang lama</span></div>
       <div class="tray__card">
-        ${rowHTML('Unduh data', 'File Excel: satu baris per nama, plus ringkasan per sesi.', `<div class="st-dl">
+        ${rowHTML('Unduh data', 'File Excel: satu baris per nama, ringkasan per sesi, dan daftar paket.', `<div class="st-dl">
           <label class="st-dl__f"><span>Dari</span><input class="input input--lg" type="date" id="dl-from"></label>
           <label class="st-dl__f"><span>Sampai</span><input class="input input--lg" type="date" id="dl-to"></label>
           <button type="button" class="btn st-dl__go" id="dl-go">${icon('chart', 16)}Unduh Excel</button></div>`)}
-        ${rowHTML('Bersihkan data lama', 'Menghapus sesi, nama dan bukti transfer sebelum tanggal itu, untuk selamanya. Unduh datanya dulu.', `<div class="st-clr">
+        ${rowHTML('Bersihkan data lama', 'Menghapus sesi, nama, bukti transfer dan paket yang sudah selesai sebelum tanggal itu, untuk selamanya. Paket yang masih berjalan tetap aman. Unduh datanya dulu.', `<div class="st-clr">
           <select class="select input--lg st-clr__sel" id="clr-age" aria-label="Umur data">
             <option value="3">Lebih lama dari 3 bulan</option><option value="6" selected>Lebih lama dari 6 bulan</option><option value="12">Lebih lama dari 12 bulan</option></select>
           <button type="button" class="btn btn--danger st-clr__go" id="clr-go" disabled>Hapus data lama</button>

@@ -101,3 +101,25 @@ test('settings are cleaned and the site defaults are on the pages', async () => 
   assert.ok(home.includes(SETTING.address.def.split('\n').join(' ')), 'footer address');
   assert.ok(contact.includes(waDisplay(SITE_WA)) && home.includes('Opening hours — TBD'));
 });
+
+test('paket: what is left, until when, and what it can pay for', async () => {
+  const { waKey, shape, cannotUse } = await import('../src/packages.js');
+  assert.equal(waKey('0812-3456-789'), '628123456789');
+  assert.equal(waKey('+62 812 3456 789'), '628123456789');
+  assert.equal(waKey('8123456789'), '628123456789');
+  const row = { id: 1, credits: 5, valid_days: 35, status: 'active', expires_on: null, cleared_used: 0, cleared_first: null, kind: 'regular' };
+  const use = (date, o = {}) => ({ date, status: 'lunas', credit_back: 0, ...o });
+  const fresh = shape(row, [], '2026-12-15');
+  assert.equal(fresh.state, 'belum'); assert.equal(fresh.expires, null); assert.equal(fresh.left, 5);
+  const p = shape(row, [use('2026-12-16'), use('2026-12-18', { attended: 'tidak' }), use('2026-12-20', { credit_back: 1 }), use('2026-12-21', { status: 'batal' })], '2026-12-15');
+  assert.equal(p.used, 2);                                    // the no-show counts, the returned credit and Batal do not
+  assert.equal(p.first, '2026-12-16'); assert.equal(p.expires, '2027-01-19'); assert.equal(p.state, 'aktif');
+  assert.equal(cannotUse(p, { date: '2027-01-19', category: 'Barre' }), null);
+  assert.match(cannotUse(p, { date: '2027-01-20', category: 'Barre' }), /lewat masa berlaku/);
+  assert.match(cannotUse({ ...p, kind: 'express' }, { date: '2026-12-22', category: 'Barre' }), /Express/);
+  assert.equal(cannotUse({ ...p, kind: 'express' }, { date: '2026-12-22', category: 'Express' }), null);
+  const full = shape({ ...row, credits: 2 }, [use('2026-12-16'), use('2026-12-17')], '2026-12-15');
+  assert.equal(full.state, 'habis'); assert.match(cannotUse(full, { date: '2026-12-18', category: 'Barre' }), /habis/);
+  assert.equal(shape(row, [use('2026-10-01')], '2026-12-15').state, 'kedaluwarsa');
+  assert.equal(shape({ ...row, cleared_used: 3, cleared_first: '2026-12-01' }, [use('2026-12-16')], '2026-12-15').used, 4);
+});

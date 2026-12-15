@@ -45,8 +45,12 @@ npm test                           # unit tests for the pure helpers
 | GET | `/api/admin/week` | `?start=YYYY-MM-DD` (any day; snapped to Monday) | D1 Jadwal: stats + days + sessions |
 | GET | `/api/admin/sessions/:id` | | D2 Detail sesi: participants, waitlist, cancelled |
 | PATCH | `/api/admin/sessions/:id` | `{ teacher_id?, capacity?, status?: 'scheduled' \| 'cancelled' }` | D2 "Ubah sesi ini" (this date only) |
-| POST | `/api/admin/sessions/:id/bookings` | `{ name, phone?, status?, show_name? }` | D2 "Tambah nama" (full session → `waitlist`, else `ditahan`) |
-| PATCH | `/api/admin/bookings/:id` | `{ name?, phone?, status?, show_name? }` | D2 status dropdown / checkbox |
+| POST | `/api/admin/sessions/:id/bookings` | `{ name, phone?, status?, show_name?, package_id? }` | D2 "Tambah nama" (full session → `waitlist`, else `ditahan`; with a package → `lunas`) |
+| PATCH | `/api/admin/bookings/:id` | `{ name?, phone?, status?, show_name?, package_id?, attended?: '' \| 'tidak', credit_back? }` | D2 status dropdown / checkbox / "Pakai paket"; Paket: kehadiran, kembalikan kredit |
+| GET / POST | `/api/admin/packages` | POST `{ name, phone, type: 'regular:2', paid_on?, note? }` | Paket: the list (+ the types sold, from Konten › Pricing) / Tambah paket |
+| GET | `/api/admin/packages/lookup` | `?phone=&session=` | the packages of a WhatsApp number, each with `why` it cannot pay for that session (null = it can) |
+| GET / PATCH | `/api/admin/packages/:id` | PATCH `{ name?, phone?, credits?, valid_days?, paid_on?, expires_on? (null = counted), note?, status?: 'active' \| 'void' }` | Paket: one package and the sessions it paid for / Ubah paket |
+| POST / GET / DELETE | `/api/admin/packages/:id/proof` | the image itself | Paket: bukti transfer (private) |
 | GET | `/api/admin/templates` | | D3 Jadwal mingguan tetap |
 | PUT | `/api/admin/templates` | `{ rows: [{ id?, weekday 1–7, start, end, class_id?, title?, category?, teacher_id?, capacity? }] }` (the whole list) | D3 "Simpan perubahan" |
 | POST | `/api/admin/weeks/release` | `{ start: YYYY-MM-DD }` (any day of the week) | D1 "Rilis minggu": put that week on the schedule from the template |
@@ -56,8 +60,8 @@ npm test                           # unit tests for the pure helpers
 | GET | `/api/media/:id.:ext` | | the uploaded photo (public) |
 | POST / GET / DELETE | `/api/admin/bookings/:id/proof` | the image itself (POST, resized in the browser) | D2 bukti transfer: upload / view (admins only, `private, no-store`) / remove |
 | GET | `/api/admin/data` | `?before=YYYY-MM-DD` | Pengaturan › Data peserta: what is stored, and what clearing before that date would remove |
-| POST | `/api/admin/data/clear` | `{ before }` (not later than 4 weeks ago) | "Hapus data lama": sessions, names and proofs before that date |
-| GET | `/api/admin/export.xlsx` | `?from=&to=` | "Unduh Excel": sheets Peserta (one row per name) and Sesi (one row per session) |
+| POST | `/api/admin/data/clear` | `{ before }` (not later than 4 weeks ago) | "Hapus data lama": sessions, names and proofs before that date, and packages that ended before it (running ones keep their count) |
+| GET | `/api/admin/export.xlsx` | `?from=&to=` | "Unduh Excel": sheets Peserta (one row per name), Sesi (one row per session), Paket and Riwayat |
 | GET | `/api/admin/settings` | | D6: fields, values (WhatsApp shown as +62 …, Instagram as @…), admin emails, who is signed in |
 | PUT | `/api/admin/settings` | `{ values?: { key: value }, admins?: [emails] }` | D6 Simpan. You can't remove the email you are signed in with; max 3 admins |
 | GET | `/api/admin/catalog` | | D5: categories, classes (with teacher ids), teachers (with class ids) |
@@ -66,7 +70,7 @@ npm test                           # unit tests for the pure helpers
 
 Rules worth knowing:
 - **Terisi** = `ditahan` + `lunas`. **Belum bayar** = `ditahan`. Waitlist order = when the name was added.
-- **Konten never edits the site's files.** The HTML in `prototypes/home-v1` stays the default; D1 table `content` holds only what an admin changed, and the site Worker applies it per page (a few seconds after Simpan). `npm test` checks that every default in `src/site-content.js` is still on its page, so update that file when the site's copy changes. Pricing packages, Studio/You photos and the class/teacher lists are not in Konten yet.
+- **Konten never edits the site's files.** The HTML in `prototypes/home-v1` stays the default; D1 table `content` holds only what an admin changed, and the site Worker applies it per page (a few seconds after Simpan). `npm test` checks that every default in `src/site-content.js` is still on its page, so update that file when the site's copy changes. Studio/You photos are not in Konten yet; the class/teacher lists are in Kelas & Pengajar.
 - **Weeks are released by hand.** Nothing appears on the schedule until the admin releases that week (`/api/admin/weeks/release`): it makes the week's sessions from the weekly template, for days from today on. Pressing it again only adds what is missing. `GET /api/admin/week` says whether the week is released and how many template rows are still missing (`release`).
 - Saving the weekly template changes **already released** sessions from today on: rows removed → their sessions go if nobody is booked; rows changed → their sessions follow (bookings kept), except dates the admin changed by hand (`overridden`). It never releases new weeks.
 - Writes need a JSON body and are refused from another origin.
@@ -109,9 +113,22 @@ npx wrangler d1 execute poised-admin --remote --command "UPDATE settings SET val
 New addresses must also be verified destinations of Cloudflare Email Routing, or the login code never arrives:
 `npx wrangler email routing addresses create a@example.com` (the owner clicks the link Cloudflare emails them).
 
+## Paket (class credits)
+
+Packages are bought over WhatsApp and written down by an admin (menu Paket); nothing is paid through the dashboard.
+The types sold are the Regular and Express tickets in Konten › Pricing with more than one session (`credits`, `days`);
+First Timer, SCBD and single classes stay per class. A package is found again by its WhatsApp number (`wa`, digits from
+62…). What is left and until when is never stored — `src/packages.js` counts it from the bookings that use it:
+
+- **used** = names in a session (Ditahan/Lunas) with that package, unless the admin gave the credit back. A no-show
+  ("Tidak datang") still uses the credit, as the FAQ says; cancelling in time is Batal and does not.
+- **starts** at the first session booked with it; **expires** = starts + `valid_days` − 1, unless set by hand.
+- It can pay for a session when it is not cancelled, has a credit left, the session is not after it expires, and —
+  for Express credits — the session is an Express class. Checked on every add, attach, status change and credit change.
+
 ## Activity log
 
 Every admin action is written to `activity` (src/activity.js) in the same batch as the change: names added and changed,
-statuses, proofs, session edits, week releases, the weekly template, Konten, Kelas & Pengajar, Pengaturan, Excel
+statuses, proofs, packages (bought, used, no-shows, credits given back, corrections), session edits, week releases, the weekly template, Konten, Kelas & Pengajar, Pengaturan, Excel
 downloads, clearing old data, sign-in and sign-out. Shown in Pengaturan › Riwayat aktivitas and in the Riwayat tab of a
 session; exported as the sheet "Riwayat"; cleared with the old data.

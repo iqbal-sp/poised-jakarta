@@ -2,6 +2,7 @@
 import { HttpError, str, int, bool01, oneOf, isValidDate, TIME } from './http.js';
 import { jakartaToday, addDays, weekday, mondayOf, daysBetween } from './dates.js';
 import { entry, record } from './activity.js';
+import { waKey, cannotUse, sessionPackages, packagesWhere, brief } from './packages.js';
 
 // for the activity log: "— Raks Sharki, 14 Des 18:15"
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -90,13 +91,20 @@ export async function getSession(env, id) {
   if (!row || row.id === null) throw new HttpError(404, 'Sesi tidak ditemukan.');
   const { results } = await env.DB.prepare(
     `SELECT b.id, b.name, b.phone, b.status, b.show_name, b.created_at, b.updated_at, b.created_by, b.updated_by,
-            p.uploaded_at AS proof_at, p.uploaded_by AS proof_by
+            b.package_id, b.attended, b.credit_back, p.uploaded_at AS proof_at, p.uploaded_by AS proof_by
      FROM bookings b LEFT JOIN booking_proofs p ON p.booking_id = b.id
      WHERE b.session_id = ?1 ORDER BY b.created_at, b.id`
   ).bind(id).all();
-  const bookings = results.map(b => ({ ...b, show_name: !!b.show_name, proof_at: b.proof_at || null }));
+  const session = shapeSession(row);
+  // Paket: the package each name uses, or one of theirs that could pay for this session
+  const { byId, byWa } = await sessionPackages(env.DB, session, results);
+  const bookings = results.map(b => ({
+    ...b, show_name: !!b.show_name, proof_at: b.proof_at || null, credit_back: !!b.credit_back,
+    package: brief(byId.get(b.package_id)) || null,
+    can_use: b.package_id || b.status === 'batal' ? null : brief((byWa.get(waKey(b.phone)) || [])[0]) || null,
+  }));
   return {
-    session: shapeSession(row),
+    session,
     participants: bookings.filter(b => b.status === 'ditahan' || b.status === 'lunas'),
     waitlist: bookings.filter(b => b.status === 'waitlist'),
     cancelled: bookings.filter(b => b.status === 'batal'),
@@ -144,22 +152,44 @@ function bookingFields(body, { partial }) {
   if (!partial || 'phone' in body) out.phone = str(body.phone ?? '', 'No. WhatsApp', { max: 30, pattern: PHONE });
   if ('status' in body) out.status = oneOf(body.status, 'Status', BOOKING_STATUSES);
   if ('show_name' in body) out.show_name = bool01(body.show_name, 'Tampilkan nama');
+  if ('package_id' in body) out.package_id = body.package_id === null ? null : int(body.package_id, 'Paket', { min: 1, max: 1e12 });
+  if ('attended' in body) out.attended = oneOf(body.attended, 'Kehadiran', ['', 'tidak']);
+  if ('credit_back' in body) out.credit_back = bool01(body.credit_back, 'Kembalikan kredit');
   return out;
 }
+
+// A package paying for a seat: it must be this person's (same WhatsApp number) and able to pay for this session.
+// counts: whether the seat uses a credit now (Ditahan/Lunas and the credit not given back).
+async function checkPackage(env, pkgId, phone, s, counts) {
+  const [pk] = await packagesWhere(env.DB, 'p.id = ?', [pkgId]);
+  if (!pk) throw new HttpError(400, 'Paket tidak ditemukan.');
+  if (waKey(phone) !== pk.wa) throw new HttpError(400, `Paket ini milik nomor lain (${pk.name}).`);
+  const why = counts ? cannotUse(pk, s) : pk.status === 'void' ? 'Paket ini sudah dibatalkan.' : (pk.kind === 'express' && s.category !== 'Express' ? 'Kredit Express hanya untuk kelas Express.' : null);
+  if (why) throw new HttpError(400, why);
+  return pk;
+}
+const pkSaid = pk => `paket ${pk.label}, sisa ${pk.left - 1} dari ${pk.credits}`;
 
 export async function addBooking(env, sessionId, body, email = null) {
   const f = bookingFields(body, { partial: false });
   const s = await env.DB.prepare(
-    `SELECT s.title, s.date, s.start_time, s.capacity, s.status, COALESCE(SUM(b.status IN ('ditahan', 'lunas')), 0) AS filled
+    `SELECT s.title, s.date, s.start_time, s.category, s.capacity, s.status, COALESCE(SUM(b.status IN ('ditahan', 'lunas')), 0) AS filled
      FROM sessions s LEFT JOIN bookings b ON b.session_id = s.id WHERE s.id = ?1 GROUP BY s.id`
   ).bind(sessionId).first();
   if (!s) throw new HttpError(404, 'Sesi tidak ditemukan.');
   // a full session puts new names on the waitlist unless the admin chose otherwise
-  const status = f.status || (s.filled >= s.capacity ? 'waitlist' : 'ditahan');
+  let status = f.status || (s.filled >= s.capacity ? 'waitlist' : 'ditahan');
+  let how = STATUS_LABEL[status], pk = null;
+  if (f.package_id) {
+    if (status === 'batal') throw new HttpError(400, 'Status tidak valid.');
+    if (status === 'ditahan') status = 'lunas';                 // a package has been paid for
+    pk = await checkPackage(env, f.package_id, f.phone, s, status === 'lunas');
+    how = status === 'lunas' ? pkSaid(pk) : `Waitlist, ${pk.label}`;
+  }
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO bookings (session_id, name, phone, status, show_name, created_by, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(sessionId, f.name, f.phone, status, f.show_name ?? 1, email, email),
-    entry(env.DB, email, 'booking.add', `menambahkan ${f.name} (${STATUS_LABEL[status]})${ctx(s)}`, { session_id: sessionId }),
+    env.DB.prepare('INSERT INTO bookings (session_id, name, phone, status, show_name, package_id, created_by, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(sessionId, f.name, f.phone, status, f.show_name ?? 1, f.package_id || null, email, email),
+    entry(env.DB, email, 'booking.add', `menambahkan ${f.name} (${how})${ctx(s)}`, { session_id: sessionId, package_id: pk?.id || null }),
   ]);
   return getSession(env, sessionId);
 }
@@ -169,11 +199,26 @@ export async function updateBooking(env, id, body, email = null) {
   const keys = Object.keys(f);
   if (!keys.length) throw new HttpError(400, 'Tidak ada perubahan.');
   const old = await env.DB.prepare(
-    `SELECT b.name, b.phone, b.status, b.show_name, b.session_id, s.title, s.date, s.start_time
+    `SELECT b.name, b.phone, b.status, b.show_name, b.session_id, b.package_id, b.attended, b.credit_back,
+            s.title, s.date, s.start_time, s.category
      FROM bookings b JOIN sessions s ON s.id = b.session_id WHERE b.id = ?`
   ).bind(id).first();
   if (!old) throw new HttpError(404, 'Nama tidak ditemukan.');
   const said = [];
+  // Paket: a name that uses a package is Lunas (never Ditahan); a credit is checked whenever it starts being used
+  const pkgId = 'package_id' in f ? f.package_id : old.package_id;
+  if (pkgId && (f.status || old.status) === 'ditahan') { f.status = 'lunas'; if (!keys.includes('status')) keys.push('status'); }
+  let pk = null;
+  if (pkgId) {
+    const isCounted = st => st === 'ditahan' || st === 'lunas';
+    const nowUses = old.package_id === pkgId && isCounted(old.status) && !old.credit_back;
+    const willUse = isCounted(f.status || old.status) && !('credit_back' in f ? f.credit_back : old.credit_back);
+    pk = await checkPackage(env, pkgId, f.phone ?? old.phone, old, willUse && !nowUses);
+    if (old.package_id !== pkgId) said.push(`memakai paket ${pk.label} untuk ${old.name}`);
+  }
+  if ('package_id' in f && !f.package_id && old.package_id) said.push(`melepas paket dari ${old.name} (bayar per kelas)`);
+  if ('attended' in f && f.attended !== old.attended) said.push(f.attended === 'tidak' ? `menandai ${old.name} tidak datang (kredit tetap terpakai)` : `menandai ${old.name} hadir`);
+  if ('credit_back' in f && f.credit_back !== old.credit_back) said.push(f.credit_back ? `mengembalikan kredit paket ${old.name}` : `memakai lagi kredit paket ${old.name}`);
   if ('status' in f && f.status !== old.status) said.push(`mengubah status ${old.name}: ${STATUS_LABEL[old.status]} → ${STATUS_LABEL[f.status]}`);
   if ('name' in f && f.name !== old.name) said.push(`mengganti nama ${old.name} → ${f.name}`);
   if ('phone' in f && f.phone !== old.phone) said.push(`mengubah nomor WhatsApp ${f.name || old.name}`);
@@ -181,7 +226,7 @@ export async function updateBooking(env, id, body, email = null) {
   const stmts = [env.DB.prepare(
     `UPDATE bookings SET ${keys.map(k => `${k} = ?`).join(', ')}, updated_by = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
   ).bind(...keys.map(k => f[k]), email, id)];
-  if (said.length) stmts.push(entry(env.DB, email, 'booking.update', `${said.join('; ')}${ctx(old)}`, { session_id: old.session_id, booking_id: id }));
+  if (said.length) stmts.push(entry(env.DB, email, 'booking.update', `${said.join('; ')}${ctx(old)}`, { session_id: old.session_id, booking_id: id, package_id: pkgId || old.package_id || null }));
   await env.DB.batch(stmts);
   return getSession(env, old.session_id);
 }

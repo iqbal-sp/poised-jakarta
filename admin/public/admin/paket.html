@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Paket · Admin Poised Jakarta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=45">
+</head>
+<body data-nav="paket" data-page="paket">
+  <div class="app">
+    <aside id="sidebar"></aside>
+    <main class="main" id="main">
+      <!-- the list -->
+      <div id="list-view" hidden>
+        <header class="ph">
+          <div class="ph__row">
+            <div>
+              <h1 class="ph__title">Paket</h1>
+              <p class="ph__sub">Catat paket yang dibeli lewat WhatsApp. Sisa sesi dan masa berlaku dihitung otomatis dari jadwal.</p>
+            </div>
+            <div class="ph__actions"><button class="btn btn--glaze btn-float" type="button" id="add-open">Tambah paket</button></div>
+          </div>
+        </header>
+        <div class="pg-bar">
+          <div class="tabs" id="tabs" role="tablist" aria-label="Status paket"></div>
+          <label class="pg-search"><span class="sr-only">Cari nama atau nomor</span><input class="input" type="search" id="q" placeholder="Cari nama atau nomor WhatsApp" autocomplete="off"></label>
+        </div>
+        <div class="tray__card" id="table"><p class="loading">Memuat…</p></div>
+      </div>
+
+      <!-- one package -->
+      <div id="detail-view" hidden>
+        <header class="ph">
+          <a class="ph__back" id="back" href="/admin/paket"></a>
+          <div class="ph__row">
+            <div>
+              <h1 class="ph__title" id="d-title">…</h1>
+              <p class="ph__sub" id="d-sub"></p>
+            </div>
+            <div class="ph__actions"><button class="btn btn--edit" type="button" id="edit-open">Ubah paket</button></div>
+          </div>
+        </header>
+        <section class="facts" id="d-facts" aria-label="Ringkasan paket"></section>
+        <section class="pg-left" id="d-left" aria-label="Sisa sesi"></section>
+        <section class="tray">
+          <div class="tray__head"><span class="tray__title">Info paket</span></div>
+          <div class="tray__card"><div class="pg-info" id="d-info"></div></div>
+        </section>
+        <section class="tray">
+          <div class="tray__head"><span class="tray__title">Sesi yang dipakai</span><span class="tray__meta" id="d-uses-meta"></span></div>
+          <div class="tray__card" id="d-uses"></div>
+        </section>
+        <section class="tray">
+          <div class="tray__head"><span class="tray__title">Riwayat</span></div>
+          <div class="tray__card" id="d-log"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Tambah paket -->
+  <dialog class="dlg dlg--pkg" id="add-dlg" aria-labelledby="add-title">
+    <form class="dlg__body" method="dialog" id="add-form">
+      <div><h2 class="dlg__title" id="add-title">Tambah paket</h2><p class="dlg__sub">Setelah pembayaran di WhatsApp diterima.</p></div>
+      <div class="pg-form">
+        <label class="field"><span class="field__label">Nama</span><input class="input" name="name" required maxlength="80" autocomplete="off" placeholder="Nama lengkap"></label>
+        <label class="field"><span class="field__label">No. WhatsApp</span><input class="input" name="phone" required maxlength="30" inputmode="tel" autocomplete="off" placeholder="+62"></label>
+        <label class="field pg-wide"><span class="field__label">Jenis paket</span><select class="select" name="type" id="add-type" required></select></label>
+        <label class="field"><span class="field__label">Tanggal bayar</span><input class="input" name="paid_on" type="date" required></label>
+        <label class="field"><span class="field__label">Bukti transfer <span class="pg-opt">(opsional)</span></span>
+          <span class="pg-file"><input class="pg-file__input" type="file" name="proof" accept="image/jpeg,image/png,image/webp"><span class="pg-file__btn" id="add-file-label">Pilih foto</span></span></label>
+        <label class="field pg-wide"><span class="field__label">Catatan <span class="pg-opt">(opsional)</span></span><input class="input" name="note" maxlength="300" autocomplete="off"></label>
+      </div>
+      <div class="hint" id="add-same" hidden><span id="add-same-text"></span></div>
+      <p class="form-error" id="add-error" hidden></p>
+      <div class="dlg__foot">
+        <span></span>
+        <span class="dlg__btns"><button class="btn" type="button" id="add-close">Batal</button><button class="btn btn--glaze" type="submit" id="add-save">Simpan paket</button></span>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ubah paket -->
+  <dialog class="dlg dlg--pkg" id="edit-dlg" aria-labelledby="edit-title">
+    <form class="dlg__body" method="dialog" id="edit-form">
+      <div><h2 class="dlg__title" id="edit-title">Ubah paket</h2><p class="dlg__sub" id="edit-sub"></p></div>
+      <div class="pg-form">
+        <label class="field"><span class="field__label">Nama</span><input class="input" name="name" required maxlength="80" autocomplete="off"></label>
+        <label class="field"><span class="field__label">No. WhatsApp</span><input class="input" name="phone" required maxlength="30" inputmode="tel" autocomplete="off"></label>
+        <label class="field"><span class="field__label">Jumlah sesi</span><input class="input" name="credits" type="number" min="1" max="100" inputmode="numeric" required></label>
+        <label class="field"><span class="field__label">Masa berlaku (hari)</span><input class="input" name="valid_days" type="number" min="1" max="365" inputmode="numeric" required></label>
+        <label class="field"><span class="field__label">Tanggal bayar</span><input class="input" name="paid_on" type="date" required></label>
+        <label class="field"><span class="field__label">Berlaku s/d <span class="pg-opt">(kosong = otomatis)</span></span><input class="input" name="expires_on" type="date"></label>
+        <label class="field pg-wide"><span class="field__label">Catatan</span><input class="input" name="note" maxlength="300" autocomplete="off"></label>
+      </div>
+      <div class="hint"><span>Ubah jumlah sesi atau tanggal hanya untuk koreksi atau kompensasi. Semua perubahan tercatat di Riwayat.</span></div>
+      <p class="form-error" id="edit-error" hidden></p>
+      <div class="dlg__foot">
+        <button class="btn btn--text btn--danger" type="button" id="edit-void"></button>
+        <span class="dlg__btns"><button class="btn" type="button" id="edit-close">Batal</button><button class="btn btn--glaze" type="submit">Simpan perubahan</button></span>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dlg dlg--proof" id="proof-dlg" aria-labelledby="proof-title">
+    <div class="dlg__body">
+      <div><h2 class="dlg__title" id="proof-title">Bukti transfer</h2><p class="dlg__sub" id="proof-sub"></p></div>
+      <a class="proof-img" id="proof-open" href="#" target="_blank" rel="noopener" title="Buka ukuran penuh"></a>
+      <div class="dlg__foot">
+        <button class="btn btn--text btn--danger" type="button" id="proof-del">Hapus bukti</button>
+        <span class="dlg__btns"><button class="btn" type="button" id="proof-close">Tutup</button><button class="btn" type="button" id="proof-replace">Ganti foto</button></span>
+      </div>
+    </div>
+  </dialog>
+  <input type="file" id="proof-input" accept="image/jpeg,image/png,image/webp" hidden>
+
+  <script src="/admin/assets/icons.js?v=2"></script>
+  <script src="/admin/assets/app.js?v=13"></script>
+  <script src="/admin/assets/paket.js?v=2"></script>
+</body>
+</html>

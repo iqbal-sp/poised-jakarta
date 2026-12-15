@@ -53,6 +53,7 @@ window.Admin = (() => {
   // ---- sidebar
   const NAV = [
     ['jadwal', 'Jadwal', 'jadwal', '/admin/'],
+    ['paket', 'Paket', 'wallet', '/admin/paket'],
     ['konten', 'Konten', 'konten', '/admin/konten'],
     ['kelas', 'Kelas & Pengajar', 'pengajar', '/admin/kelas'],
     ['pengaturan', 'Pengaturan', 'pengaturan', '/admin/pengaturan'],

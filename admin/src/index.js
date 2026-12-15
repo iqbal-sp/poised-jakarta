@@ -16,6 +16,9 @@ import { getCatalog, saveClass, saveTeacher } from './catalog.js';
 import { getSettings, saveSettings } from './settings.js';
 import { uploadProof, serveProof, deleteProof, dataStats, clearOld, exportXlsx } from './records.js';
 import { listActivity } from './activity.js';
+import {
+  listPackages, getPackage, createPackage, updatePackage, lookup, uploadPackageProof, servePackageProof, deletePackageProof,
+} from './packages.js';
 
 const PUBLIC = 'public', AUTH = 'auth', ADMIN = 'admin';
 
@@ -47,6 +50,14 @@ const routes = [
   ['POST', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, request, m, email }) => uploadProof(request, env, id(m), email), ADMIN],
   ['GET', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, m }) => serveProof(env, id(m)), ADMIN],
   ['DELETE', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, m, email }) => deleteProof(env, id(m), email), ADMIN],
+  ['GET', /^\/api\/admin\/packages$/, ({ env }) => listPackages(env), ADMIN],
+  ['POST', /^\/api\/admin\/packages$/, async ({ env, request, email }) => createPackage(env, await readJson(request), email), ADMIN],
+  ['GET', /^\/api\/admin\/packages\/lookup$/, ({ env, url }) => lookup(env, url), ADMIN],
+  ['GET', /^\/api\/admin\/packages\/(\d+)$/, ({ env, m }) => getPackage(env, id(m)), ADMIN],
+  ['PATCH', /^\/api\/admin\/packages\/(\d+)$/, async ({ env, m, request, email }) => updatePackage(env, id(m), await readJson(request), email), ADMIN],
+  ['POST', /^\/api\/admin\/packages\/(\d+)\/proof$/, ({ env, request, m, email }) => uploadPackageProof(request, env, id(m), email), ADMIN],
+  ['GET', /^\/api\/admin\/packages\/(\d+)\/proof$/, ({ env, m }) => servePackageProof(env, id(m)), ADMIN],
+  ['DELETE', /^\/api\/admin\/packages\/(\d+)\/proof$/, ({ env, m, email }) => deletePackageProof(env, id(m), email), ADMIN],
   ['GET', /^\/api\/admin\/activity$/, ({ env, url }) => listActivity(env, url), ADMIN],
   ['GET', /^\/api\/admin\/data$/, ({ env, url }) => dataStats(env, url.searchParams.get('before')), ADMIN],
   ['POST', /^\/api\/admin\/data\/clear$/, async ({ env, request, email }) => clearOld(env, await readJson(request), email), ADMIN],
