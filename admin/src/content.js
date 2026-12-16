@@ -1,6 +1,6 @@
 // Menu Konten: read and save the website's text and photos, and keep the uploaded photos.
 import { HttpError, json } from './http.js';
-import { FIELDS, SECTIONS, publicSchema, cleanValue, sameValue } from './site-content.js';
+import { FIELDS, SECTIONS, publicSchema, cleanValue, sameValue, toTabs } from './site-content.js';
 import { entry } from './activity.js';
 
 // "Hero: Tagline, Foto Yoga" — which section each changed key belongs to, for the activity log
@@ -24,6 +24,7 @@ export async function savedContent(db) {
   for (const r of results) {
     if (!FIELDS[r.key]) continue;                       // a key we no longer use
     try { out[r.key] = JSON.parse(r.value); } catch { /* skip a broken row */ }
+    if (r.key === 'pricing.packages' && out[r.key]) out[r.key] = toTabs(out[r.key]);   // saved before categories could change
   }
   return out;
 }

@@ -41,7 +41,7 @@ const FAQ = [
 // session — menu Paket counts with them. 0 = not a package (SCBD).
 export const PRICING_TABS = [['regular', 'Regular'], ['express', 'Express'], ['first', 'First Timer'], ['scbd', 'SCBD Perks']];
 const pk = (kind, name, price, valid, items, [credits, days], cta = '', msg = '') => ({ kind, name, price, valid, items, cta, msg, credits, days });
-const PRICING = {
+const PRICING_KEYED = {
   regular: { note: 'Valid for use across all Regular and Express Classes.', items: [
     pk('Regular Class Credits', '1 class', '300.000', 'Valid once used, or within 8 days', ['All Regular and Express Classes', 'Book via WhatsApp'], [1, 8]),
     pk('Regular Class Credits', '3 classes', '850.000', 'Valid for 3 weeks', ['All Regular and Express Classes', 'Book via WhatsApp'], [3, 21]),
@@ -61,12 +61,21 @@ const PRICING = {
       'Ask via WhatsApp', "Hi Poised! I'd like to use the SCBD perk (10% off Regular Class Credits)."),
   ] },
 };
+// Pricing is a list of tabs (categories) the admin can add, rename and remove: { tabs: [{ id, label, note, items }] }.
+// A value saved before tabs could change ({ regular: {…}, express: {…} … }) is read as the same four tabs.
+export function toTabs(v) {
+  if (v && Array.isArray(v.tabs)) return v;
+  return { tabs: PRICING_TABS.filter(([id]) => v?.[id]).map(([id, label]) => ({ id, label, ...v[id] })) };
+}
+const PRICING = toTabs(PRICING_KEYED);
+export const PRICING_MAX_TABS = 6;
+
 // The tickets menu Paket sells: Regular and Express ones that give more than one session (First Timer and SCBD stay
 // written down by hand, one class at a time). saved = the stored pricing.packages value, if any.
 export function packageTypes(saved) {
-  const v = saved || PRICING, out = [];
+  const v = toTabs(saved || PRICING), out = [];
   for (const kind of ['regular', 'express']) {
-    (v[kind]?.items || []).forEach((c, i) => {
+    (v.tabs.find(t => t.id === kind)?.items || []).forEach((c, i) => {
       if (c.credits > 1 && c.days > 0) out.push({ id: `${kind}:${i}`, kind, label: `${c.kind} · ${c.name}`, price: c.price, credits: c.credits, days: c.days });
     });
   }
@@ -75,6 +84,17 @@ export function packageTypes(saved) {
 
 // a price written as a number (300000, 300.000, Rp 300.000) is shown with IDR in front; anything else (10% off) as typed
 export const isAmount = p => /^\d{1,3}(\.\d{3})*$/.test(p);
+
+// the Instagram wheel in You, as on the pages (link '' = the studio's Instagram)
+const IG = 'https://www.instagram.com/poisedjakarta/';
+const YOU_PHOTOS = [
+  { src: '/assets/you/wheel-07.webp?v=1207', link: 'https://www.instagram.com/poisedjakarta/p/DgThtUwTEqM/', cap: 'The beauty of controlled movement', alt: 'A woman stretching a resistance band overhead against a plaster wall' },
+  { src: '/assets/you/walk.webp?v=1208', link: 'https://www.instagram.com/poisedjakarta/p/DgKu7xrTHMv/', cap: 'New beginnings', alt: 'A woman walking through the bright studio' },
+  { src: '/assets/you/group-window.webp?v=1208', link: '', cap: '', alt: 'A class standing together by the studio windows' },
+  { src: '/assets/you/three-friends.webp?v=1208', link: '', cap: '', alt: 'Three friends under the glowing Poised sign' },
+  { src: '/assets/you/notebook.webp?v=1208', link: '', cap: '', alt: 'Reaching for a Poised notebook on a wooden shelf' },
+  { src: '/assets/you/group-hearts.webp?v=1208', link: '', cap: '', alt: 'A class making hearts on their mats' },
+];
 
 // Field types: text (one line) · textarea (one paragraph) · photo (an image URL) · faq (list of {q, a}).
 // half: sits next to the following half field. Targets: [page, selector, how, keys?] — how is
@@ -208,6 +228,7 @@ export const SECTIONS = [
         T('you.text', 'Kutipan', 'At Poised, we value the collective energy of you — who are working on the greatest project you will ever work on:', { type: 'textarea', max: 240 }),
         T('you.self', 'Kata penutup', 'yourself.', { half: true, max: 24 }),
         T('you.cta', 'Label tombol', 'Follow us on Instagram', { half: true, max: 32 }),
+        { key: 'you.photos', label: 'Foto di roda Instagram', type: 'gallery', def: YOU_PHOTOS, min: 1, max: 500, px: 900 },
         { key: 'you.link', label: 'Link tombol', type: 'url', def: 'https://www.instagram.com/poisedjakarta/', max: 300,
           hint: 'Ke mana tombol ini membuka, mis. akun Instagram atau TikTok. Kosongkan untuk kembali ke akun Instagram di Pengaturan.' },
       ] },
@@ -217,6 +238,7 @@ export const SECTIONS = [
       ['index', '.yw__self-word', 'text', ['you.self']], ['m', '.m-you__self', 'text', ['you.self']],
       ['index', '.yw__cta .roll', 'roll', ['you.cta']], ['m', '.m-you__cta .roll', 'roll', ['you.cta']],
       ['index', 'a.yw__cta', 'href', ['you.link']], ['m', 'a.m-you__cta', 'href', ['you.link']],
+      ['index', '[data-yw-wheel]', 'wheel', ['you.photos']], ['m', '[data-yw-wheel]', 'wheel', ['you.photos']],
     ],
   },
   {
@@ -319,11 +341,15 @@ export function cleanValue(key, value) {
     return u.href;
   }
   if (f.type === 'packages') return cleanPackages(f, value);
+  if (f.type === 'gallery') return cleanGallery(f, value);
   throw new Error(`Kolom "${key}" tidak bisa diubah.`);
 }
 
-function cleanPackages(f, value) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Daftar paket tidak valid.');
+function cleanPackages(f, raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Daftar paket tidak valid.');
+  const value = toTabs(raw);
+  if (!value.tabs.length) throw new Error('Sisakan minimal satu kategori.');
+  if (value.tabs.length > PRICING_MAX_TABS) throw new Error(`Maksimal ${PRICING_MAX_TABS} kategori.`);
   const line = (v, label, max, { need = true } = {}) => {
     const s = typeof v === 'string' ? oneLine(v).replace(/[<>]/g, '') : '';
     if (need && !s) throw new Error(`${label} wajib diisi.`);
@@ -335,13 +361,18 @@ function cleanPackages(f, value) {
     if (!Number.isInteger(n) || n < 0 || n > max) throw new Error(`${label} harus angka 0–${max}.`);
     return n;
   };
-  const out = {};
-  for (const [id, tab] of PRICING_TABS) {
-    const t = value[id];
-    if (!t || !Array.isArray(t.items)) throw new Error(`Paket ${tab} tidak valid.`);
+  const out = { tabs: [] }, seenId = new Set(), seenLabel = new Set();
+  for (const t of value.tabs) {
+    const tab = line(t?.label, 'Nama kategori', 20);
+    const id = String(t?.id || '');
+    if (!/^[a-z0-9-]{1,40}$/.test(id) || seenId.has(id)) throw new Error(`Kategori ${tab} tidak valid.`);
+    if (seenLabel.has(tab.toLowerCase())) throw new Error(`Ada dua kategori bernama “${tab}”.`);
+    seenId.add(id); seenLabel.add(tab.toLowerCase());
+    if (!Array.isArray(t.items)) throw new Error(`Paket ${tab} tidak valid.`);
     if (!t.items.length) throw new Error(`${tab}: sisakan minimal satu paket.`);
     if (t.items.length > f.max) throw new Error(`${tab}: maksimal ${f.max} paket.`);
-    out[id] = {
+    out.tabs.push({
+      id, label: tab,
       note: line(t.note, `${tab} · catatan di bawah tiket`, 200),
       items: t.items.map((c, i) => {
         const at = `${tab} · paket ${i + 1}`;
@@ -367,9 +398,34 @@ function cleanPackages(f, value) {
           days: count(c?.days, `${at}: masa berlaku (hari)`, 365),
         };
       }),
-    };
+    });
   }
   return out;
+}
+
+// You: the photos of the Instagram wheel (1 or more; the wheel always has 12 slices — fewer photos repeat to fill
+// it, more take turns: you-more.js swaps them in on the hidden side of the wheel). 500 is only a safety cap.
+function cleanGallery(f, value) {
+  if (!Array.isArray(value)) throw new Error('Daftar foto tidak valid.');
+  if (value.length < f.min) throw new Error('Sisakan minimal satu foto.');
+  if (value.length > f.max) throw new Error(`Maksimal ${f.max} foto.`);
+  const own = new Set(f.def.map(p => p.src));
+  return value.map((p, i) => {
+    const at = `Foto ${i + 1}`;
+    const src = typeof p?.src === 'string' ? p.src : '';
+    if (!(own.has(src) || MEDIA_URL.test(src))) throw new Error(`${at}: foto tidak valid.`);
+    const cap = typeof p?.cap === 'string' ? oneLine(p.cap).replace(/[<>]/g, '') : '';
+    if (cap.length > 60) throw new Error(`${at}: keterangan terlalu panjang (maks 60 karakter).`);
+    let link = typeof p?.link === 'string' ? p.link.trim() : '';
+    if (link) {
+      if (!/^https?:\/\//i.test(link)) link = `https://${link}`;
+      let u; try { u = new URL(link); } catch { throw new Error(`${at}: link tidak valid.`); }
+      if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.') || u.href.length > 300) throw new Error(`${at}: link tidak valid.`);
+      link = u.href;
+    }
+    const alt = typeof p?.alt === 'string' ? oneLine(p.alt).replace(/[<>]/g, '').slice(0, 120) : '';
+    return { src, link, cap, alt };
+  });
 }
 
 export const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -416,9 +472,24 @@ function handler(how, vals, { mediaOrigin = '' } = {}) {
     case 'faq-d': return { element(el) { el.setInnerContent(faqDesktop(v), { html: true }); } };
     case 'faq-m': return { element(el) { el.setInnerContent(faqPhone(v), { html: true }); } };
     case 'href': return { element(el) { el.setAttribute('href', v); } };
+    case 'wheel': {
+      // 12 slices: the first photos in order, repeated to fill the wheel if fewer; the repeats are hidden from screen readers
+      const ph = v, li = [];
+      for (let k = 0; k < 12; k++) {
+        const p = ph[k % ph.length], dup = k >= ph.length;
+        const src = p.src.startsWith('/api/') ? mediaOrigin + p.src : p.src;
+        li.push(`<li class="yw__wedge" style="--k:${k}"${dup ? ' aria-hidden="true"' : ''}><a href="${esc(p.link || IG)}" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="View"${dup ? ' tabindex="-1"' : ''}>`
+          + `<img class="yw__img" src="${esc(src)}" alt="${dup ? '' : esc(p.alt || p.cap || 'A moment at Poised')}" loading="lazy" decoding="async"><span class="yw__scrim" aria-hidden="true"></span>${p.cap ? `<span class="yw__cap">${esc(p.cap)}</span>` : ''}</a></li>`);
+      }
+      // more than 12: the whole list for you-more.js, which swaps photos in on the hidden side as the wheel turns
+      const more = ph.length > 12 ? `<script type="application/json" data-yw-more>${JSON.stringify(ph.map(p => ({
+        src: p.src.startsWith('/api/') ? mediaOrigin + p.src : p.src, link: p.link || IG, cap: p.cap, alt: p.alt || p.cap || 'A moment at Poised',
+      }))).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script>` : '';
+      return { element(el) { el.setInnerContent(li.join(''), { html: true }); if (more) el.after(more, { html: true }); } };
+    }
     case 'pricing': {
       // read by pricing-data.js, which loads at the end of <body>
-      const tag = `<script>window.PoisedPricing=${JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')};</script>`;
+      const tag = `<script>window.PoisedPricing=${JSON.stringify(toTabs(v)).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')};</script>`;
       return { element(el) { el.append(tag, { html: true }); } };
     }
     default: return null;

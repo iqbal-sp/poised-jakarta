@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/admin/assets/app.css?v=46">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=66">
 </head>
 <body data-nav="jadwal">
   <div class="app">
@@ -18,13 +18,13 @@
         <div class="ph__row">
           <div>
             <h1 class="ph__title">Jadwal</h1>
-            <p class="ph__sub">Pilih hari, lalu buka sesi untuk catat peserta dan status bayarnya.</p>
+            <p class="ph__sub">Siapkan jadwal per minggu, rilis ke website, lalu buka sesi untuk catat peserta.</p>
           </div>
           <div class="ph__actions">
             <div class="wp" id="picker">
               <button class="wp__label" type="button" id="open-cal" aria-haspopup="dialog" aria-expanded="false"></button>
             </div>
-            <a class="btn btn--glaze" href="/admin/jadwal-mingguan">Atur Jadwal</a>
+            <button class="btn btn--glaze btn--icon" type="button" id="add-sess"></button>
           </div>
         </div>
       </header>
@@ -32,10 +32,8 @@
       <div class="note note--quiet" id="sync-note" hidden>
         <span class="note__text"><span class="note__dot"></span>Jadwal masih mengikuti website. Sesi yang dirilis atau diubah di sini bisa tertimpa saat website diperbarui.</span>
       </div>
-      <div class="note" id="release-note" hidden>
-        <span class="note__text"><span class="note__dot"></span><span id="release-text"></span></span>
-        <button class="btn btn--glaze" type="button" id="release-btn">Rilis minggu</button>
-      </div>
+      <!-- the week: draft (only the dashboard sees it) or on the website -->
+      <div class="wk" id="week-bar" hidden></div>
 
       <section class="stats" id="stats" aria-label="Ringkasan minggu ini"></section>
 
@@ -47,8 +45,28 @@
   </div>
   <div class="cal" id="cal" role="dialog" aria-label="Pilih tanggal" hidden></div>
 
-  <script src="/admin/assets/icons.js?v=2"></script>
-  <script src="/admin/assets/app.js?v=13"></script>
-  <script src="/admin/assets/jadwal.js?v=13"></script>
+  <!-- Tambah sesi (one date) -->
+  <dialog class="dlg dlg--sess" id="sess-dlg" aria-labelledby="sess-title">
+    <form class="dlg__body" method="dialog" id="sess-form">
+      <div><h2 class="dlg__title" id="sess-title">Tambah sesi</h2><p class="dlg__sub" id="sess-sub"></p></div>
+      <div class="sx-form">
+        <label class="field sx-wide"><span class="field__label">Tanggal</span><input class="input" name="date" type="date" required></label>
+        <label class="field sx-wide"><span class="field__label">Kelas</span><select class="select" name="class_id" required></select></label>
+        <label class="field sx-wide"><span class="field__label">Nama di jadwal</span><input class="input" name="title" maxlength="80" autocomplete="off" placeholder="Sama dengan nama kelas"></label>
+        <label class="field"><span class="field__label">Mulai</span><input class="input" name="start" type="time" required></label>
+        <label class="field"><span class="field__label">Selesai</span><input class="input" name="end" type="time" required></label>
+        <label class="field"><span class="field__label">Kategori</span><select class="select" name="category"></select></label>
+        <label class="field"><span class="field__label">Kuota</span><input class="input" name="capacity" type="number" min="1" max="50" inputmode="numeric"></label>
+        <label class="field sx-wide"><span class="field__label">Pengajar</span><select class="select" name="teacher_id"></select></label>
+      </div>
+      <p class="form-error" id="sess-error" hidden></p>
+      <div class="dlg__foot"><span></span>
+        <span class="dlg__btns"><button class="btn" type="button" id="sess-close">Batal</button><button class="btn btn--glaze" type="submit" id="sess-save">Tambah sesi</button></span></div>
+    </form>
+  </dialog>
+
+  <script src="/admin/assets/icons.js?v=4"></script>
+  <script src="/admin/assets/app.js?v=19"></script>
+  <script src="/admin/assets/jadwal.js?v=19"></script>
 </body>
 </html>

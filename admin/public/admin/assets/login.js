@@ -14,7 +14,11 @@
   })();
 
   async function post(path, body) {
-    const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+    let res;
+    try { res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin', signal: ctl.signal }); }
+    catch { throw new Error(ctl.signal.aborted ? 'Koneksi terlalu lambat, server belum menjawab. Coba lagi.' : 'Tidak terhubung ke server. Cek koneksi internet, lalu coba lagi.'); }
+    finally { clearTimeout(t); }
     let data = {};
     try { data = await res.json(); } catch { /* empty */ }
     if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan. Coba lagi.');
@@ -22,7 +26,14 @@
   }
 
   const showError = (el, msg, field) => { el.textContent = msg; el.hidden = !msg; if (field) field.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
-  const busy = (form, on) => { const b = form.querySelector('.lg__btn'); b.disabled = on; };
+  // the button says what it is waiting for: "Mengirim kode…" / "Memeriksa…" (after 3 s, that it is still going)
+  const busy = (form, on, label) => {
+    const b = form.querySelector('.lg__btn'), t = b.querySelector('span');
+    b.disabled = on; b.classList.toggle('is-busy', on); b.setAttribute('aria-busy', String(on));
+    clearTimeout(b._slow);
+    if (on) { b._label ??= t.textContent; t.textContent = label; b._slow = setTimeout(() => { t.textContent = `Masih ${label.charAt(0).toLowerCase()}${label.slice(1)}`; }, 3000); }
+    else if (b._label) t.textContent = b._label;
+  };
 
   // already signed in? straight to the dashboard
   fetch('/api/auth/session', { credentials: 'same-origin' }).then(r => r.json()).then(d => { if (d.email) location.replace(next); }).catch(() => {});
@@ -40,7 +51,7 @@
     email = emailInput.value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError(emailError, 'Tulis alamat email yang benar.', emailInput);
     showError(emailError, '', emailInput);
-    busy(stepEmail, true);
+    busy(stepEmail, true, 'Mengirim kode…');
     try {
       await sendCode();
       $('sent-to').textContent = email;
@@ -85,9 +96,10 @@
   stepCode.addEventListener('submit', async e => {
     e.preventDefault();
     if (code().length !== 6) { digitsBox.classList.add('is-invalid'); return showError(codeError, 'Isi 6 digit kodenya.'); }
-    busy(stepCode, true);
+    busy(stepCode, true, 'Memeriksa kode…');
     try {
       await post('/api/auth/verify', { email, code: code() });
+      stepCode.querySelector('.lg__btn span').textContent = 'Berhasil, membuka dashboard…';
       location.replace(next);
     } catch (err) {
       digitsBox.classList.add('is-invalid'); showError(codeError, err.message);

@@ -105,14 +105,15 @@ export async function getPackage(env, id) {
 // GET /api/admin/packages/lookup?phone=&session= — the packages of this number, and whether each can pay for the session
 export async function lookup(env, url) {
   const wa = waKey(url.searchParams.get('phone'));
-  if (wa.length < 9) return { items: [] };
+  if (wa.length < 9) return { items: [], source: null };
   const sid = url.searchParams.get('session');
   const s = sid ? await env.DB.prepare('SELECT date, category FROM sessions WHERE id = ?').bind(int(sid, 'Sesi', { min: 1, max: 1e12 })).first() : null;
+  const member = await env.DB.prepare('SELECT source, trial_at FROM members WHERE wa = ?').bind(wa).first();
   const items = (await packagesWhere(env.DB, 'p.wa = ?', [wa]))
     .filter(p => p.state !== 'batal')
     .map(p => ({ ...p, why: s ? cannotUse(p, s) : null }))
     .sort((a, b) => (!!a.why - !!b.why) || String(a.expires || '9999').localeCompare(String(b.expires || '9999')));
-  return { items };
+  return { items, source: member?.source || null, trial_at: member?.trial_at || null };   // + what is remembered for this number
 }
 
 // For Detail sesi: the package of each name that uses one, and for the others an active package that could pay.

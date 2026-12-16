@@ -28,31 +28,176 @@ window.Admin = (() => {
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   // ---- API
+  // no connection (or the server did not answer at all): one plain message, marked err.network
+  const OFFLINE = 'Tidak terhubung ke server. Cek koneksi internet, lalu coba lagi.';
+  // a request that gets no answer within its time is stopped: 20 s (60 s for uploads and the Excel file). A change that
+  // timed out may or may not have reached the server, so the message says to check before trying again.
+  const SLOW_GET = 'Koneksi terlalu lambat, server belum menjawab. Coba lagi.';
+  const SLOW_WRITE = 'Koneksi terlalu lambat. Perubahan ini belum pasti tersimpan — muat ulang halaman untuk mengecek, lalu coba lagi.';
+  async function send(path, opts = {}, ms = 20000) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+    const write = (opts.method || 'GET') !== 'GET';
+    try { return await fetch(path, { credentials: 'same-origin', ...opts, signal: ctl.signal }); }
+    catch (e) {
+      const err = new Error(ctl.signal.aborted ? (write ? SLOW_WRITE : SLOW_GET) : OFFLINE);
+      err.network = true; err.timeout = ctl.signal.aborted; err.write = write; throw err;
+    } finally { clearTimeout(t); }
+  }
   async function api(path, { method = 'GET', body } = {}) {
-    const res = await fetch(path, {
-      method, credentials: 'same-origin',
+    const res = await send(path, {
+      method,
       headers: body !== undefined ? { 'content-type': 'application/json' } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     if (res.status === 401) { location.replace(`/admin/login?next=${encodeURIComponent(location.pathname + location.search)}`); throw new Error('Silakan masuk dulu.'); }
     let data = {};
     try { data = await res.json(); } catch { /* empty */ }
-    if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan. Coba lagi.');
+    if (!res.ok) { const err = new Error(data.error || 'Terjadi kesalahan. Coba lagi.'); err.status = res.status; throw err; }
     return data;
   }
 
-  // ---- toast
-  let toastEl, toastTimer;
-  function toast(msg, { error = false } = {}) {
-    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.append(toastEl); }
-    toastEl.textContent = msg; toastEl.classList.toggle('is-error', error);
-    requestAnimationFrame(() => toastEl.classList.add('is-on'));
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), error ? 4000 : 2200);
+  // ---- toast: what just happened. A popover, so it sits above open dialogs and bottom sheets (the top layer);
+  // shown again each time so the newest is on top. Success leaves after 4 s; an error stays until closed.
+  let toastEl, toastTimer, toastOut;
+  const canPop = typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
+  function hideToast() {
+    if (!toastEl) return;
+    toastEl.classList.remove('is-on');
+    clearTimeout(toastOut);
+    toastOut = setTimeout(() => { if (canPop && !toastEl.classList.contains('is-on')) try { toastEl.hidePopover(); } catch { /* already hidden */ } }, 300);
+  }
+  function toast(msg, { error = false, sticky = error, busy = false } = {}) {
+    if (!toastEl) {
+      toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
+      if (canPop) toastEl.popover = 'manual';
+      toastEl.addEventListener('click', e => { if (e.target.closest('.toast__x')) hideToast(); });
+      document.body.append(toastEl);
+    }
+    toastEl.innerHTML = `<span class="toast__ic">${busy ? '<span class="spin" aria-hidden="true"></span>' : icon(error ? 'alert' : 'check', 16)}</span><span class="toast__msg">${esc(msg)}</span>`
+      + (sticky ? `<button type="button" class="toast__x" aria-label="Tutup">${icon('close', 14)}</button>` : '');
+    toastEl.classList.toggle('is-error', error); toastEl.classList.toggle('is-busy', busy);
+    toastEl.setAttribute('role', error ? 'alert' : 'status');
+    clearTimeout(toastOut);
+    if (canPop) { try { toastEl.hidePopover(); } catch { /* not shown */ } try { toastEl.showPopover(); } catch { /* not supported */ } }
+    toastEl.classList.remove('is-on'); void toastEl.offsetWidth;            // replay the rise for a new message
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer); if (!sticky) toastTimer = setTimeout(hideToast, busy ? 25000 : 4000);
+  }
+  // a message for the next page (an action that ends by going somewhere else)
+  const toastNext = msg => { try { sessionStorage.setItem('poised-toast', msg); } catch { /* private mode */ } };
+
+  // ---- a button while its action runs: spinner + "Menyimpan…" (after 3 s "Masih menyimpan…"), then ✓ for a moment.
+  // const b = busyButton(btn, 'Menyimpan…'); … b.done('Tersimpan', after) | b.fail()
+  function busyButton(btn, label = 'Menyimpan…', { slow = `Masih ${label.charAt(0).toLowerCase()}${label.slice(1)}` } = {}) {
+    const orig = btn.innerHTML;
+    btn.disabled = true; btn.classList.remove('is-done'); btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true');
+    const set = t => { btn.innerHTML = `<span class="spin" aria-hidden="true"></span><span>${esc(t)}</span>`; };
+    set(label);
+    const tSlow = setTimeout(() => set(slow), 3000);
+    const end = () => { clearTimeout(tSlow); btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy'); };
+    return {
+      done(text = 'Tersimpan', after) {
+        end(); btn.classList.add('is-done'); btn.innerHTML = `${icon('check', 16)}<span>${esc(text)}</span>`;
+        setTimeout(() => { btn.classList.remove('is-done'); btn.innerHTML = orig; btn.disabled = false; after?.(); }, 1600);
+      },
+      fail() { end(); btn.innerHTML = orig; btn.disabled = false; },
+    };
+  }
+
+  // ---- confirm, then wait, in the same dialog: the question → "Menghapus…" (what is happening, and after 3 s that it is
+  // still going) → ✓ and close; a refusal or failure is said in the dialog. Resolves to run()'s result, or null.
+  // opts: { title, body, confirm, danger, busy, busyText, done, run, help: { href, label } (shown with a refusal) }
+  let cfm;
+  function confirmAction(o) {
+    if (!cfm) {
+      cfm = document.createElement('dialog');
+      cfm.className = 'dlg dlg--confirm';
+      cfm.setAttribute('aria-labelledby', 'cfm-title');
+      cfm.innerHTML = `<div class="dlg__body">
+          <div><h2 class="dlg__title" id="cfm-title"></h2><p class="dlg__sub cfm__body" id="cfm-body"></p></div>
+          <p class="cfm__status" id="cfm-status" aria-live="polite" hidden></p>
+          <div class="cfm__error" id="cfm-error" role="alert" hidden><span class="cfm__error-ic">${icon('alert', 16)}</span><span><span id="cfm-error-text"></span> <a id="cfm-help" hidden></a></span></div>
+          <div class="dlg__foot"><span></span><span class="dlg__btns"><button class="btn" type="button" id="cfm-cancel">Batal</button><button class="btn" type="button" id="cfm-go"></button></span></div>
+        </div>`;
+      document.body.append(cfm);
+    }
+    const q = id => cfm.querySelector(`#${id}`);
+    const go = q('cfm-go'), cancel = q('cfm-cancel'), body = q('cfm-body'), status = q('cfm-status'), errBox = q('cfm-error');
+    return new Promise(resolve => {
+      let busy = false, finished = false;
+      const reset = () => {
+        q('cfm-title').textContent = o.title; body.textContent = o.body || ''; body.hidden = !o.body;
+        status.hidden = true; errBox.hidden = true;
+        go.hidden = false; go.disabled = false; go.className = `btn ${o.danger === false ? 'btn--glaze' : 'btn--danger-solid'}`; go.textContent = o.confirm || 'Hapus';
+        cancel.disabled = false; cancel.textContent = 'Batal';
+      };
+      const finish = v => { if (finished) return; finished = true; cleanup(); resolve(v); };
+      const onCancel = e => { if (busy) e.preventDefault(); else finish(null); };      // Esc while it runs does nothing
+      const onClose = () => finish(null);
+      async function onGo() {
+        busy = true; errBox.hidden = true;
+        go.disabled = true; cancel.disabled = true;
+        go.innerHTML = `<span class="spin" aria-hidden="true"></span><span>${esc(o.busy || 'Menghapus…')}</span>`;
+        if (o.busyText) { body.textContent = o.busyText; body.hidden = false; }
+        const tSlow = setTimeout(() => { status.textContent = 'Masih memproses, koneksi agak lambat. Jangan tutup halaman ini.'; status.hidden = false; }, 3000);
+        try {
+          const out = await o.run();
+          clearTimeout(tSlow); status.hidden = true;
+          go.innerHTML = `${icon('check', 16)}<span>${esc(o.done || 'Selesai')}</span>`; go.classList.add('is-done');
+          await new Promise(r => setTimeout(r, 650));
+          busy = false; finish(out); closeDialog(cfm);
+        } catch (err) {
+          clearTimeout(tSlow); status.hidden = true; busy = false;
+          const net = !err.status || err.status >= 500;              // nothing reached the server, or it failed: try again
+          q('cfm-error-text').textContent = err.timeout ? 'Koneksi terlalu lambat, belum ada jawaban dari server. Aksi ini belum pasti berhasil — tutup dan muat ulang halaman untuk mengecek, atau coba lagi.'
+            : net ? 'Belum berhasil. Cek koneksi internet, lalu coba lagi. Tidak ada data yang berubah.' : err.message;
+          const help = q('cfm-help');
+          help.hidden = net || !o.help; if (o.help && !net) { help.href = o.help.href; help.textContent = o.help.label; }
+          errBox.hidden = false;
+          if (o.busyText) body.textContent = o.body || '';
+          cancel.disabled = false;
+          if (net) { go.disabled = false; go.textContent = 'Coba lagi'; cancel.textContent = 'Batal'; }
+          else { go.hidden = true; cancel.textContent = 'Tutup'; }
+        }
+      }
+      function cleanup() { go.removeEventListener('click', onGo); cancel.removeEventListener('click', onCancelBtn); cfm.removeEventListener('cancel', onCancel); cfm.removeEventListener('close', onClose); }
+      function onCancelBtn() { if (!busy) { finish(null); closeDialog(cfm); } }
+      reset();
+      go.addEventListener('click', onGo); cancel.addEventListener('click', onCancelBtn);
+      cfm.addEventListener('cancel', onCancel); cfm.addEventListener('close', onClose);
+      cfm.showModal();
+      cancel.focus();
+    });
+  }
+
+  // ---- a change saved right in a row: the control spins, then ✓ and a short green glow on the row.
+  // mark.saving(control) → mark.saved(control, row) | mark.clear(control)
+  // what (e.g. "status Intan Sari"): after 3 s a toast says it is still saving, since the control has no room for text
+  const mark = {
+    saving(el, what) {
+      el?.classList.remove('is-ok'); el?.classList.add('is-saving'); el?.setAttribute('aria-busy', 'true');
+      if (el) { clearTimeout(el._slow); el._slow = setTimeout(() => toast(`Masih menyimpan${what ? ` ${what}` : ''}… koneksi agak lambat.`, { busy: true }), 3000); }
+    },
+    saved(el, row) {
+      if (el) clearTimeout(el._slow);
+      if (el) { el.classList.remove('is-saving'); el.removeAttribute('aria-busy'); el.classList.add('is-ok'); clearTimeout(el._ok); el._ok = setTimeout(() => el.classList.remove('is-ok'), 1400); }
+      if (row) { row.classList.remove('row-ok'); void row.offsetWidth; row.classList.add('row-ok'); }
+    },
+    clear(el) { if (el) clearTimeout(el._slow); el?.classList.remove('is-saving', 'is-ok'); el?.removeAttribute('aria-busy'); },
+  };
+
+  // a row that was removed: it folds away before the list is redrawn
+  function fadeOut(el) {
+    if (!el || REDUCED()) return Promise.resolve();
+    const h = el.offsetHeight;
+    return el.animate([{ opacity: 1, height: `${h}px` }, { opacity: 0, height: '0px', paddingTop: 0, paddingBottom: 0 }],
+      { duration: 320, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }).finished.catch(() => {});
   }
 
   // ---- sidebar
   const NAV = [
     ['jadwal', 'Jadwal', 'jadwal', '/admin/'],
+    ['member', 'Member', 'member', '/admin/member'],
     ['paket', 'Paket', 'wallet', '/admin/paket'],
     ['konten', 'Konten', 'konten', '/admin/konten'],
     ['kelas', 'Kelas & Pengajar', 'pengajar', '/admin/kelas'],
@@ -78,7 +223,7 @@ window.Admin = (() => {
       </div>`;
     // phones and tablets (≤ 1024px, app.css): the sidebar gives way to a bottom navigation bar and a slim top bar with
     // the wordmark and the account button (email + Keluar in a small menu)
-    const short = { kelas: 'Kelas', pengaturan: 'Pengaturan' };
+    const short = { kelas: 'Kelas', pengaturan: 'Atur' };
     const bnav = document.createElement('nav');
     bnav.className = 'bnav'; bnav.setAttribute('aria-label', 'Menu admin');
     bnav.innerHTML = NAV.map(([id, label, ic, href]) =>
@@ -95,7 +240,8 @@ window.Admin = (() => {
     me.addEventListener('click', () => { const open = menu.hidden; menu.hidden = !open; me.setAttribute('aria-expanded', String(open)); });
     document.addEventListener('click', e => { if (!menu.hidden && !top.contains(e.target)) { menu.hidden = true; me.setAttribute('aria-expanded', 'false'); } });
 
-    const out = async () => {
+    const out = async e => {
+      const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin" aria-hidden="true"></span>Keluar…';
       await api('/api/auth/logout', { method: 'POST', body: {} }).catch(() => {});
       location.replace('/admin/login');
     };
@@ -214,12 +360,41 @@ window.Admin = (() => {
   // the site's own images live on the site; while working locally show them from the live site
   const sitePhoto = v => (v && v.startsWith('/assets/') && location.hostname !== 'poisedjakarta.com' ? `https://poisedjakarta.com${v}` : v);
 
-  async function start(render) {
-    const { email } = await fetch('/api/auth/session', { credentials: 'same-origin' }).then(r => r.json()).catch(() => ({}));
-    if (!email) { location.replace(`/admin/login?next=${encodeURIComponent(location.pathname + location.search)}`); return; }
-    sidebar(email);
-    try { await render({ email }); } catch (err) { toast(err.message, { error: true }); console.error(err); }
+  // ---- loading and failing to load, where the content would be
+  const loadingHTML = (text = 'Memuat…') => `<p class="loading" role="status"><span class="spin" aria-hidden="true"></span>${esc(text)}</p>`;
+  // el: where it failed; retry: what "Coba lagi" runs (it gets the error box back while it works)
+  function inlineError(el, err, retry, { title = 'Belum bisa dimuat' } = {}) {
+    if (!el) return;
+    el.innerHTML = `<div class="inl-err" role="alert"><span class="inl-err__ic">${icon('alert', 18)}</span>
+      <div class="inl-err__text"><b>${esc(title)}</b><span>${esc(err?.timeout ? err.message : err?.network ? OFFLINE : err?.message || OFFLINE)}</span></div>
+      ${retry ? '<button type="button" class="btn inl-err__go">Coba lagi</button>' : ''}</div>`;
+    el.querySelector('.inl-err__go')?.addEventListener('click', e => { busyButton(e.currentTarget, 'Memuat…'); retry(); });
+  }
+  // the whole page could not load: one card under the title, "Coba lagi" loads the page again
+  function pageError(err) {
+    const main = document.getElementById('main'); if (!main) { toast(err.message, { error: true }); return; }
+    main.querySelectorAll('.loading').forEach(n => n.remove());
+    let box = main.querySelector('.page-err');
+    if (!box) { box = document.createElement('section'); box.className = 'page-err'; const at = [...main.querySelectorAll('.ph')].find(h => h.offsetParent); if (at) at.after(box); else main.prepend(box); }
+    inlineError(box, err, () => location.reload(), { title: 'Halaman ini belum bisa dimuat' });
   }
 
-  return { compact, uploadPhoto, preparePhoto, sitePhoto, api, toast, icon, esc, fmt, addDays, mondayOf, weekday, HARI, HARI_PENDEK, BULAN, start, setTabs, ink, swap, hideSoft, closeDialog, firstPaint };
+  async function start(render) {
+    let email;
+    try {
+      const r = await fetch('/api/auth/session', { credentials: 'same-origin' });
+      ({ email } = await r.json());
+    } catch {                                    // offline: say so (signing in again would not help)
+      document.body.classList.add('is-offline-start');
+      const main = document.getElementById('main');
+      if (main) { main.innerHTML = '<section class="page-err"></section>'; inlineError(main.firstElementChild, { network: true }, () => location.reload(), { title: 'Dashboard belum bisa dibuka' }); }
+      return;
+    }
+    if (!email) { location.replace(`/admin/login?next=${encodeURIComponent(location.pathname + location.search)}`); return; }
+    sidebar(email);
+    try { const m = sessionStorage.getItem('poised-toast'); if (m) { sessionStorage.removeItem('poised-toast'); setTimeout(() => toast(m), 300); } } catch { /* private mode */ }
+    try { await render({ email }); } catch (err) { console.error(err); pageError(err); }
+  }
+
+  return { compact, uploadPhoto, preparePhoto, sitePhoto, api, toast, toastNext, busyButton, confirmAction, fadeOut, mark, loadingHTML, inlineError, pageError, OFFLINE, send, icon, esc, fmt, addDays, mondayOf, weekday, HARI, HARI_PENDEK, BULAN, start, setTabs, ink, swap, hideSoft, closeDialog, firstPaint };
 })();

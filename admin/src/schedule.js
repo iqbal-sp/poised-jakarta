@@ -11,6 +11,7 @@ const ctx = s => (s ? ` — ${s.title}, ${shortDate(s.date)} ${s.start_time}` : 
 const STATUS_LABEL = { ditahan: 'Ditahan', lunas: 'Lunas', waitlist: 'Waitlist', batal: 'Batal' };
 
 export const BOOKING_STATUSES = ['ditahan', 'lunas', 'waitlist', 'batal'];
+export const SOURCES = ['CP', 'INV', 'Internal'];          // Asal: where a name comes from (required for new names)
 export const CATEGORIES = ['Barre', 'Pilates', 'Yoga', 'Movements', 'Express'];
 const PHONE = /^[+0-9 ()-]*$/;
 
@@ -39,6 +40,21 @@ async function siteSync(env) {
   const row = await env.DB.prepare(`SELECT value FROM settings WHERE key = 'site_schedule_sync'`).first();
   return row?.value === 'true';
 }
+
+// =========================================================== weeks: draft → on the website
+// A week is a draft until "Rilis ke website" (table weeks). A week without a row is on the website (as before).
+const ON_WEBSITE = `NOT EXISTS (SELECT 1 FROM weeks w WHERE w.start = date(s.date, 'weekday 0', '-6 days') AND w.published = 0)`;
+async function weekRow(env, start) {
+  return env.DB.prepare('SELECT published, published_at, published_by FROM weeks WHERE start = ?').bind(start).first();
+}
+// make sure a week has a row before sessions are added to it: a new week starts as a draft; a week that already
+// had sessions without a row was on the website, and stays there
+async function ensureWeek(env, start) {
+  const n = await env.DB.prepare('SELECT count(*) AS n FROM sessions WHERE date BETWEEN ?1 AND ?2').bind(start, addDays(start, 6)).first();
+  await env.DB.prepare('INSERT OR IGNORE INTO weeks (start, published, published_at) VALUES (?1, ?2, ?3)')
+    .bind(start, n.n > 0 ? 1 : 0, n.n > 0 ? new Date().toISOString() : null).run();
+}
+const weekLabel = start => `${shortDate(start)} – ${shortDate(addDays(start, 6))}`;
 
 // =========================================================== admin: month overview (calendar popover)
 export async function getCalendar(env, monthParam) {
@@ -82,7 +98,26 @@ export async function getWeek(env, startParam) {
   const missing = daysBetween(start > today ? start : today, end)
     .reduce((n, date) => n + tpl.filter(t => t.weekday === weekday(date) && !have.has(`${t.id}|${date}`)).length, 0);
   const release = { released: sessions.length > 0, missing, can_release: end >= today && missing > 0 };
-  return { week: { start, end, today }, stats, release, site_sync: await siteSync(env), days };
+  // draft or on the website; and what a new week could start from
+  const row = await weekRow(env, start);
+  const state = !sessions.length && !row ? 'empty' : row ? (row.published ? 'published' : 'draft') : 'published';
+  // the weeks this one can be copied from: earlier weeks with sessions, newest first
+  const { results: copyable } = await env.DB.prepare(
+    `SELECT date(date, 'weekday 0', '-6 days') AS start, count(*) AS sessions FROM sessions
+     WHERE status = 'scheduled' AND date < ?1 GROUP BY 1 ORDER BY 1 DESC LIMIT 8`).bind(start).all();
+  // per weekday (Mon … Sun), for the preview of what a copy brings
+  if (copyable.length) {
+    const { results: per } = await env.DB.prepare(
+      `SELECT date(date, 'weekday 0', '-6 days') AS wk, CAST(strftime('%w', date) AS INTEGER) AS wd, count(*) AS n FROM sessions
+       WHERE status = 'scheduled' AND date BETWEEN ?1 AND ?2 GROUP BY 1, 2`).bind(copyable[copyable.length - 1].start, addDays(start, -1)).all();
+    for (const w of copyable) {
+      w.days = [0, 0, 0, 0, 0, 0, 0];
+      for (const r of per) if (r.wk === w.start) w.days[(r.wd + 6) % 7] = r.n;
+    }
+  }
+  const publish = { state, published_at: row?.published_at || null, published_by: row?.published_by || null,
+    past: end < today, sessions: live.length, copy_from: copyable };
+  return { week: { start, end, today }, stats, release, publish, site_sync: await siteSync(env), days };
 }
 
 // =========================================================== admin: one session (D2)
@@ -91,7 +126,7 @@ export async function getSession(env, id) {
   if (!row || row.id === null) throw new HttpError(404, 'Sesi tidak ditemukan.');
   const { results } = await env.DB.prepare(
     `SELECT b.id, b.name, b.phone, b.status, b.show_name, b.created_at, b.updated_at, b.created_by, b.updated_by,
-            b.package_id, b.attended, b.credit_back, p.uploaded_at AS proof_at, p.uploaded_by AS proof_by
+            b.package_id, b.attended, b.credit_back, b.source, p.uploaded_at AS proof_at, p.uploaded_by AS proof_by
      FROM bookings b LEFT JOIN booking_proofs p ON p.booking_id = b.id
      WHERE b.session_id = ?1 ORDER BY b.created_at, b.id`
   ).bind(id).all();
@@ -114,7 +149,7 @@ export async function getSession(env, id) {
 // "Ubah sesi ini": teacher / capacity / cancel, for this date only.
 export async function updateSession(env, id, body, email = null) {
   const before = await env.DB.prepare(
-    `SELECT s.title, s.date, s.start_time, s.capacity, s.status, s.teacher_id, COALESCE(t.call_name, t.name) AS teacher
+    `SELECT s.title, s.date, s.start_time, s.end_time, s.class_id, s.capacity, s.status, s.teacher_id, COALESCE(t.call_name, t.name) AS teacher
      FROM sessions s LEFT JOIN teachers t ON t.id = s.teacher_id WHERE s.id = ?`).bind(id).first();
   if (!before) throw new HttpError(404, 'Sesi tidak ditemukan.');
   const sets = [], binds = [];
@@ -128,6 +163,16 @@ export async function updateSession(env, id, body, email = null) {
     }
   }
   if ('capacity' in body) { sets.push('capacity = ?'); binds.push(int(body.capacity, 'Kuota', { min: 1, max: 50 })); }
+  // Jadwal per minggu: this date's time and class can change too
+  const more = await sessionFields(env, Object.fromEntries(['class_id', 'start', 'end', 'title', 'category'].filter(k => k in body).map(k => [k, body[k]])), { partial: true });
+  if (more.class_id) {
+    sets.push('class_id = ?'); binds.push(more.class_id);
+    if (!more.title) { sets.push('title = ?'); binds.push(more._class.name); }
+    if (!more.category) { sets.push('category = ?'); binds.push(more._class.category); }
+  }
+  for (const [k, col] of [['start_time', 'start_time'], ['end_time', 'end_time'], ['title', 'title'], ['category', 'category']]) if (more[k]) { sets.push(`${col} = ?`); binds.push(more[k]); }
+  const newStart = more.start_time || before.start_time, newEnd = more.end_time || before.end_time;
+  if ((more.start_time || more.end_time) && newEnd <= newStart) throw new HttpError(400, 'Jam selesai harus setelah jam mulai.');
   if ('status' in body) { sets.push('status = ?'); binds.push(oneOf(body.status, 'Status sesi', ['scheduled', 'cancelled'])); }
   if (!sets.length) throw new HttpError(400, 'Tidak ada perubahan.');
   const said = [];
@@ -137,11 +182,14 @@ export async function updateSession(env, id, body, email = null) {
   }
   if ('capacity' in body && Number(body.capacity) !== before.capacity) said.push(`mengubah kuota: ${before.capacity} → ${Number(body.capacity)}`);
   if ('status' in body && body.status !== before.status) said.push(body.status === 'cancelled' ? 'membatalkan sesi' : 'mengaktifkan lagi sesi');
+  if ((more.start_time && more.start_time !== before.start_time) || (more.end_time && more.end_time !== before.end_time)) said.push(`mengubah jam: ${before.start_time}–${before.end_time} → ${newStart}–${newEnd}`);
+  if (more.class_id && more.class_id !== before.class_id) said.push(`mengganti kelas: ${before.title} → ${more.title || more._class.name}`);
   const stmts = [env.DB.prepare(
     `UPDATE sessions SET ${sets.join(', ')}, overridden = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
   ).bind(...binds, id)];
   if (said.length) stmts.push(entry(env.DB, email, 'session.update', `${said.join('; ')}${ctx(before)}`, { session_id: id }));
-  await env.DB.batch(stmts);
+  try { await env.DB.batch(stmts); }
+  catch (err) { if (taken(err)) throw new HttpError(400, 'Sudah ada sesi dengan nama dan jam yang sama di tanggal itu.'); throw err; }
   return getSession(env, id);
 }
 
@@ -155,8 +203,21 @@ function bookingFields(body, { partial }) {
   if ('package_id' in body) out.package_id = body.package_id === null ? null : int(body.package_id, 'Paket', { min: 1, max: 1e12 });
   if ('attended' in body) out.attended = oneOf(body.attended, 'Kehadiran', ['', 'tidak']);
   if ('credit_back' in body) out.credit_back = bool01(body.credit_back, 'Kembalikan kredit');
+  if (!partial || 'source' in body) {
+    if (!SOURCES.includes(body.source)) throw new HttpError(400, 'Pilih asal: CP, INV atau Internal.');
+    out.source = body.source;
+  }
   return out;
 }
+
+// the person's Asal is remembered by WhatsApp number, for the next time they are written down
+const rememberSource = (env, phone, source, email) => {
+  const wa = waKey(phone);
+  return wa.length >= 9 && source ? [env.DB.prepare(
+    `INSERT INTO members (wa, source, updated_at, updated_by) VALUES (?1, ?2, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?3)
+     ON CONFLICT(wa) DO UPDATE SET source = excluded.source, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+  ).bind(wa, source, email)] : [];
+};
 
 // A package paying for a seat: it must be this person's (same WhatsApp number) and able to pay for this session.
 // counts: whether the seat uses a credit now (Ditahan/Lunas and the credit not given back).
@@ -187,9 +248,10 @@ export async function addBooking(env, sessionId, body, email = null) {
     how = status === 'lunas' ? pkSaid(pk) : `Waitlist, ${pk.label}`;
   }
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO bookings (session_id, name, phone, status, show_name, package_id, created_by, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(sessionId, f.name, f.phone, status, f.show_name ?? 1, f.package_id || null, email, email),
-    entry(env.DB, email, 'booking.add', `menambahkan ${f.name} (${how})${ctx(s)}`, { session_id: sessionId, package_id: pk?.id || null }),
+    env.DB.prepare('INSERT INTO bookings (session_id, name, phone, status, show_name, package_id, source, created_by, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(sessionId, f.name, f.phone, status, f.show_name ?? 1, f.package_id || null, f.source, email, email),
+    ...rememberSource(env, f.phone, f.source, email),
+    entry(env.DB, email, 'booking.add', `menambahkan ${f.name} (${how}, ${f.source})${ctx(s)}`, { session_id: sessionId, package_id: pk?.id || null }),
   ]);
   return getSession(env, sessionId);
 }
@@ -199,7 +261,7 @@ export async function updateBooking(env, id, body, email = null) {
   const keys = Object.keys(f);
   if (!keys.length) throw new HttpError(400, 'Tidak ada perubahan.');
   const old = await env.DB.prepare(
-    `SELECT b.name, b.phone, b.status, b.show_name, b.session_id, b.package_id, b.attended, b.credit_back,
+    `SELECT b.name, b.phone, b.status, b.show_name, b.session_id, b.package_id, b.attended, b.credit_back, b.source,
             s.title, s.date, s.start_time, s.category
      FROM bookings b JOIN sessions s ON s.id = b.session_id WHERE b.id = ?`
   ).bind(id).first();
@@ -222,10 +284,12 @@ export async function updateBooking(env, id, body, email = null) {
   if ('status' in f && f.status !== old.status) said.push(`mengubah status ${old.name}: ${STATUS_LABEL[old.status]} → ${STATUS_LABEL[f.status]}`);
   if ('name' in f && f.name !== old.name) said.push(`mengganti nama ${old.name} → ${f.name}`);
   if ('phone' in f && f.phone !== old.phone) said.push(`mengubah nomor WhatsApp ${f.name || old.name}`);
+  if ('source' in f && f.source !== old.source) said.push(`mengubah asal ${old.name}: ${old.source || '—'} → ${f.source}`);
   if ('show_name' in f && f.show_name !== old.show_name) said.push(`${f.show_name ? 'menampilkan' : 'menyembunyikan'} nama ${old.name} di website`);
   const stmts = [env.DB.prepare(
     `UPDATE bookings SET ${keys.map(k => `${k} = ?`).join(', ')}, updated_by = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
   ).bind(...keys.map(k => f[k]), email, id)];
+  if ('source' in f) stmts.push(...rememberSource(env, f.phone ?? old.phone, f.source, email));
   if (said.length) stmts.push(entry(env.DB, email, 'booking.update', `${said.join('; ')}${ctx(old)}`, { session_id: old.session_id, booking_id: id, package_id: pkgId || old.package_id || null }));
   await env.DB.batch(stmts);
   return getSession(env, old.session_id);
@@ -332,23 +396,119 @@ export async function saveTemplates(env, body, email = null) {
 // ---- releasing a week: the admin decides when a week goes on the schedule (the studio posts one week at a time).
 // Makes the sessions of that week from the weekly template, for days from today on. Sessions that already exist are
 // kept as they are, so pressing it again only adds what is missing (e.g. a row added to the template later).
-export async function releaseWeek(env, body, email = null) {
+// Fill a week: from the weekly pattern, from last week (copied a week on), or start empty. Only days from today on.
+export async function fillWeek(env, body, email = null) {
   const startParam = typeof body.start === 'string' ? body.start : '';
-  if (!isValidDate(startParam)) throw new HttpError(400, 'Pilih minggu yang akan dirilis.');
+  if (!isValidDate(startParam)) throw new HttpError(400, 'Pilih minggunya.');
   const start = mondayOf(startParam), end = addDays(start, 6), today = jakartaToday();
   if (end < today) throw new HttpError(400, 'Minggu itu sudah lewat.');
-  const dates = daysBetween(start > today ? start : today, end);
+  const from = oneOf(body.from, 'Isi dari', ['template', 'last', 'copy', 'empty']);
+  // copy: from any earlier week (source = its Monday); last = the week before
+  const source = from === 'last' ? addDays(start, -7) : from === 'copy' ? (isValidDate(body.source || '') ? mondayOf(body.source) : null) : null;
+  if (from === 'copy' && (!source || source >= start)) throw new HttpError(400, 'Pilih minggu yang mau disalin.');
+  await ensureWeek(env, start);
   const before = await env.DB.prepare('SELECT count(*) AS n FROM sessions WHERE date BETWEEN ?1 AND ?2').bind(start, end).first();
-  await env.DB.batch(dates.map(date => env.DB.prepare(
-    `INSERT OR IGNORE INTO sessions (date, start_time, end_time, title, category, class_id, teacher_id, capacity, template_id)
-     SELECT ?1, t.start_time, t.end_time, t.title, t.category, t.class_id, t.teacher_id, t.capacity, t.id
-     FROM templates t
-     WHERE t.weekday = ?2 AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.template_id = t.id AND s.date = ?1)`
-  ).bind(date, weekday(date))));
+  const first = start > today ? start : today;
+  if (from === 'template') {
+    await env.DB.batch(daysBetween(first, end).map(date => env.DB.prepare(
+      `INSERT OR IGNORE INTO sessions (date, start_time, end_time, title, category, class_id, teacher_id, capacity, template_id)
+       SELECT ?1, t.start_time, t.end_time, t.title, t.category, t.class_id, t.teacher_id, t.capacity, t.id
+       FROM templates t
+       WHERE t.weekday = ?2 AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.template_id = t.id AND s.date = ?1)`
+    ).bind(date, weekday(date))));
+  } else if (source) {
+    const shift = `+${Math.round((Date.parse(start) - Date.parse(source)) / 864e5)} days`;
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO sessions (date, start_time, end_time, title, category, class_id, teacher_id, capacity, overridden)
+       SELECT date(s.date, ?4), s.start_time, s.end_time, s.title, s.category, s.class_id, s.teacher_id, s.capacity, 1
+       FROM sessions s WHERE s.date BETWEEN ?1 AND ?2 AND s.status = 'scheduled' AND date(s.date, ?4) >= ?3
+         AND (s.class_id IS NULL OR s.class_id NOT IN (SELECT id FROM classes WHERE removed_at IS NOT NULL))`,
+    ).bind(source, addDays(source, 6), first, shift).run();
+  }
   const week = await getWeek(env, start);
-  const after = week.days.reduce((n, d) => n + d.sessions.length, 0);
-  if (after - before.n > 0) await record(env.DB, email, 'week.release', `merilis minggu ${shortDate(start)} – ${shortDate(end)} (${after - before.n} sesi)`);
-  return { created: after - before.n, ...week };
+  const created = week.days.reduce((n, d) => n + d.sessions.length, 0) - before.n;
+  const how = from === 'template' ? 'dari jadwal rutin' : source ? `dari minggu ${weekLabel(source)}` : 'kosong';
+  await record(env.DB, email, 'week.fill', `menyiapkan minggu ${weekLabel(start)} ${how}${created > 0 ? ` (${created} sesi)` : ''}`);
+  return { created, ...week };
+}
+// the old "Rilis minggu" button: fill from the pattern
+export const releaseWeek = (env, body, email) => fillWeek(env, { ...body, from: 'template' }, email);
+
+// "Rilis ke website" / "Tarik dari website"
+export async function publishWeek(env, body, email = null) {
+  const startParam = typeof body.start === 'string' ? body.start : '';
+  if (!isValidDate(startParam)) throw new HttpError(400, 'Pilih minggunya.');
+  const start = mondayOf(startParam), on = bool01(body.published, 'Rilis');
+  if (on) {
+    const n = await env.DB.prepare(`SELECT count(*) AS n FROM sessions WHERE date BETWEEN ?1 AND ?2 AND status = 'scheduled'`).bind(start, addDays(start, 6)).first();
+    if (!n.n) throw new HttpError(400, 'Minggu ini belum punya sesi. Tambah sesi dulu, lalu rilis.');
+  }
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO weeks (start, published, published_at, published_by, updated_at) VALUES (?1, ?2, ?3, ?4, ?3)
+      ON CONFLICT(start) DO UPDATE SET published = excluded.published, published_at = excluded.published_at, published_by = excluded.published_by, updated_at = excluded.updated_at`)
+      .bind(start, on, new Date().toISOString(), email),
+    entry(env.DB, email, 'week.publish', on ? `merilis jadwal ${weekLabel(start)} ke website` : `menarik jadwal ${weekLabel(start)} dari website (jadi draf)`),
+  ]);
+  return getWeek(env, start);
+}
+
+// one session on a date: class (gives the name, category and kuota unless set), times, teacher
+async function sessionFields(env, body, { partial }) {
+  const out = {};
+  if (!partial || 'class_id' in body) {
+    const c = await env.DB.prepare('SELECT id, name, category, default_capacity FROM classes WHERE id = ? AND removed_at IS NULL').bind(str(body.class_id ?? '', 'Kelas', { min: 1, max: 80 })).first();
+    if (!c) throw new HttpError(400, 'Kelas tidak ditemukan.');
+    out.class_id = c.id; out._class = c;
+  }
+  if (!partial || 'start' in body) out.start_time = str(body.start ?? '', 'Jam mulai', { min: 5, max: 5, pattern: TIME });
+  if (!partial || 'end' in body) out.end_time = str(body.end ?? '', 'Jam selesai', { min: 5, max: 5, pattern: TIME });
+  if ('title' in body && body.title) out.title = str(body.title, 'Nama di jadwal', { min: 1, max: 80 });
+  if ('category' in body && body.category) out.category = oneOf(body.category, 'Kategori', CATEGORIES);
+  if ('capacity' in body && body.capacity !== '' && body.capacity != null) out.capacity = int(body.capacity, 'Kuota', { min: 1, max: 50 });
+  if ('teacher_id' in body) {
+    if (!body.teacher_id) out.teacher_id = null;
+    else {
+      const t = await env.DB.prepare('SELECT id FROM teachers WHERE id = ? AND removed_at IS NULL').bind(str(body.teacher_id, 'Pengajar', { min: 1, max: 60 })).first();
+      if (!t) throw new HttpError(400, 'Pengajar tidak ditemukan.');
+      out.teacher_id = t.id;
+    }
+  }
+  return out;
+}
+const taken = err => /UNIQUE/i.test(String(err?.message || err));
+
+export async function createSession(env, body, email = null) {
+  const date = typeof body.date === 'string' ? body.date : '';
+  if (!isValidDate(date)) throw new HttpError(400, 'Tanggal tidak valid.');
+  if (date < jakartaToday()) throw new HttpError(400, 'Tanggal itu sudah lewat.');
+  const f = await sessionFields(env, body, { partial: false });
+  if (f.end_time <= f.start_time) throw new HttpError(400, 'Jam selesai harus setelah jam mulai.');
+  const title = f.title || f._class.name, category = f.category || f._class.category, capacity = f.capacity || f._class.default_capacity || 11;
+  const start = mondayOf(date);
+  await ensureWeek(env, start);
+  try {
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO sessions (date, start_time, end_time, title, category, class_id, teacher_id, capacity, overridden)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`).bind(date, f.start_time, f.end_time, title, category, f.class_id, f.teacher_id ?? null, capacity),
+      entry(env.DB, email, 'session.add', `menambah sesi ${title} — ${shortDate(date)} ${f.start_time}`),
+    ]);
+  } catch (err) {
+    if (taken(err)) throw new HttpError(400, `Sudah ada ${title} jam ${f.start_time} di tanggal itu.`);
+    throw err;
+  }
+  return getWeek(env, start);
+}
+
+// Hapus: only a session nobody was written down for (otherwise cancel it, so its names stay on record)
+export async function deleteSession(env, id, email = null) {
+  const s = await env.DB.prepare('SELECT title, date, start_time, (SELECT count(*) FROM bookings b WHERE b.session_id = sessions.id) AS n FROM sessions WHERE id = ?').bind(id).first();
+  if (!s) throw new HttpError(404, 'Sesi tidak ditemukan.');
+  if (s.n) throw new HttpError(409, `Sesi ini sudah punya ${s.n} nama, jadi tidak bisa dihapus. Batalkan sesinya saja — catatannya tetap tersimpan.`);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(id),
+    entry(env.DB, email, 'session.delete', `menghapus sesi ${s.title} — ${shortDate(s.date)} ${s.start_time}`),
+  ]);
+  return getWeek(env, mondayOf(s.date));
 }
 
 // =========================================================== admin: dropdown options
@@ -383,7 +543,7 @@ export async function siteReleases(db) {
   if (sync?.value === 'true') return null;
   const { results } = await db.prepare(
     `SELECT ${SESSION_COLUMNS} ${SESSION_FROM}
-     WHERE s.date >= ?1 AND s.status = 'scheduled'
+     WHERE s.date >= ?1 AND s.status = 'scheduled' AND ${ON_WEBSITE}
      GROUP BY s.id ORDER BY s.date, s.start_time, s.title`,
   ).bind(jakartaToday()).all();
   const weeks = [];
@@ -410,7 +570,7 @@ export async function getPublicSchedule(env, fromParam, toParam) {
 
   const { results } = await env.DB.prepare(
     `SELECT ${SESSION_COLUMNS} ${SESSION_FROM}
-     WHERE s.date BETWEEN ?1 AND ?2 AND s.status = 'scheduled'
+     WHERE s.date BETWEEN ?1 AND ?2 AND s.status = 'scheduled' AND ${ON_WEBSITE}
      GROUP BY s.id ORDER BY s.date, s.start_time, s.title`
   ).bind(from, to).all();
   const ids = results.map(r => r.id);

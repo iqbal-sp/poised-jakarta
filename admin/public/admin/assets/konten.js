@@ -10,7 +10,7 @@
   const fields = {};                    // key → field (with def)
   let base = {}, cur = {};              // values as saved / as edited (defaults filled in)
   let active = null, openFaq = -1, uploading = 0, photoKey = null, faqAnim = false;
-  let pkTab = 'regular', openPk = -1, pkAnim = false;      // Pricing: the tab shown and the open ticket
+  let pkTab = '', openPk = -1, pkAnim = false;      // Pricing: the tab shown and the open ticket
 
   const clone = v => JSON.parse(JSON.stringify(v));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -129,6 +129,7 @@
           </button>`).join('')}
         </div></div>`;
     }
+    if (f.type === 'gallery') return `<div class="field ct-wide" data-gallery="${f.key}">${galleryHTML(f)}</div>`;
     if (f.type === 'url') {
       return `<label class="field ct-wide"><span class="field__label">${esc(f.label)}</span>
         <input class="input input--lg" type="url" inputmode="url" data-key="${f.key}" maxlength="${f.max}" value="${esc(v)}" placeholder="${esc(f.def)}">
@@ -165,13 +166,55 @@
     }).join('');
   }
 
-  // ---------------- Pricing: one tab per ticket set on the site; each ticket opens like a FAQ question
-  const PK_TABS = [['regular', 'Regular'], ['express', 'Express'], ['first', 'First Timer'], ['scbd', 'SCBD Perks']];
+  // ---------------- You: the Instagram wheel's photos — add, replace, order, remove (no real limit)
+  function galleryHTML(f) {
+    const list = cur[f.key];
+    return `<div class="ct-photos__head"><span class="field__label">${esc(f.label)}</span><span class="ct-hint">${list.length} foto. ${list.length < 12 ? 'Roda selalu 12 potong, jadi foto diulang sampai penuh.' : list.length > 12 ? 'Roda menampilkan 12 sekaligus; foto lainnya bergantian masuk saat roda berputar.' : 'Pas mengisi 12 potong roda.'}</span></div>
+      <div class="gl">${list.map((p, i) => `<div class="gl__row" data-i="${i}">
+        <button type="button" class="gl__img" data-gl="replace" aria-label="Ganti foto ${i + 1}"><img src="${esc(photoSrc(p.src))}" alt=""><span>Ganti</span></button>
+        <div class="gl__f">
+          <input class="input" data-gl="cap" maxlength="60" value="${esc(p.cap)}" placeholder="Keterangan di foto (opsional)">
+          <input class="input" data-gl="link" maxlength="300" value="${esc(p.link)}" placeholder="Link post Instagram (opsional)">
+        </div>
+        <div class="gl__acts">
+          <select class="select select--sm" data-gl="order" aria-label="Urutan foto ${i + 1}">${list.map((_, n) => `<option value="${n}"${n === i ? ' selected' : ''}>${n + 1}</option>`).join('')}</select>
+          <button type="button" class="btn btn--text btn--danger" data-gl="del"${list.length <= f.min ? ' disabled' : ''}>Hapus</button>
+        </div>
+      </div>`).join('')}</div>
+      <button type="button" class="btn gl__add" data-gl="add"${list.length >= f.max ? ' disabled' : ''}>${icon('plus', 16)}Tambah foto</button>`;
+  }
+  const glInput = document.createElement('input');
+  glInput.type = 'file'; glInput.accept = 'image/jpeg,image/png,image/webp'; glInput.hidden = true; document.body.append(glInput);
+  let glPick = null;                                           // { key, i } — i null = a new photo
+  function redrawGallery(key) {
+    const box = editor.querySelector(`[data-gallery="${key}"]`); if (box) box.innerHTML = galleryHTML(fields[key]);
+    refresh();
+  }
+  glInput.addEventListener('change', async () => {
+    const file = glInput.files[0], pick = glPick; if (!file || !pick) return;
+    const box = editor.querySelector(`[data-gallery="${pick.key}"]`);
+    const btn = pick.i === null ? box?.querySelector('[data-gl="add"]') : box?.querySelector(`.gl__row[data-i="${pick.i}"] [data-gl="replace"]`);
+    const state = btn ? Admin.busyButton(btn, 'Mengunggah…') : null;
+    uploading++; refresh();
+    try {
+      const url = await Admin.uploadPhoto(file, { px: fields[pick.key].px || 900 });
+      if (pick.i === null) cur[pick.key].push({ src: url, link: '', cap: '', alt: '' });
+      else cur[pick.key][pick.i].src = url;
+      toast(pick.i === null ? 'Foto ditambahkan. Klik Simpan supaya tampil di website.' : 'Foto diganti. Klik Simpan supaya tampil di website.');
+    } catch (err) { toast(err.message || 'Foto gagal diunggah.', { error: true }); }
+    finally { uploading--; state?.fail(); redrawGallery(pick.key); }
+  });
+
+  // ---------------- Pricing: one tab per category on the site; each ticket opens like a FAQ question
+  // categories are the admin's: { tabs: [{ id, label, note, items }] }; ptab = the one shown
+  const MAX_TABS = 6;
+  const ptab = key => cur[key].tabs.find(t => t.id === pkTab) || cur[key].tabs[0];
+  const slugId = (label, taken) => { let b = label.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'kategori', id = b, n = 2; while (taken.has(id)) id = `${b}-${n++}`; return id; };
   const isAmount = p => /^\d{1,3}(\.\d{3})*$/.test(p) || /^\d+$/.test(p);
   const priceOf = c => (c.price ? (isAmount(c.price) ? `IDR ${c.price}` : c.price) : '');
 
   function pkRowsHTML(key) {
-    const items = cur[key][pkTab].items, max = fields[key].max;
+    const items = ptab(key).items, max = fields[key].max;
     return items.map((c, i) => {
       const open = i === openPk;
       const title = c.name ? esc(c.name) : '<em>Paket baru</em>';
@@ -207,19 +250,24 @@
           </div>
         </div>` : ''}
       </div>`;
-    }).join('') + (items.length >= max ? `<p class="pk__max">Maksimal ${max} paket per tab, sesuai jumlah tiket di website.</p>` : '');
+    }).join('') + (items.length >= max ? `<p class="pk__max">Maksimal ${max} paket per kategori, sesuai tempat tiket di website. Butuh lebih? Tambah kategori baru di tab “+ Kategori”.</p>` : '');
   }
 
   function pkBodyHTML(key) {
-    const t = cur[key][pkTab];
-    return `<label class="field pk__note"><span class="field__label">Catatan di bawah tiket</span>
-        <input class="input input--lg" data-pk="note" maxlength="200" value="${esc(t.note)}"></label>
+    const t = ptab(key), many = cur[key].tabs.length > 1;
+    return `<div class="pk__cat">
+        <label class="field"><span class="field__label">Nama kategori (tab di website)</span>
+          <input class="input input--lg" data-pk="label" maxlength="20" value="${esc(t.label)}" placeholder="mis. Private"></label>
+        <label class="field"><span class="field__label">Catatan di bawah tiket</span>
+          <input class="input input--lg" data-pk="note" maxlength="200" value="${esc(t.note)}"></label>
+        ${many ? `<button type="button" class="btn btn--text btn--danger pk__catdel" data-pk="tab-del">Hapus kategori ini</button>` : ''}
+      </div>
       <div class="fq-list pk-list">${pkRowsHTML(key)}</div>`;
   }
 
   function trayHTML(s, t, first) {
     if (t.packages) {
-      const key = t.packages.key, n = cur[key][pkTab].items.length;
+      const key = t.packages.key, n = ptab(key).items.length;
       return `<section class="tray" data-pk-tray="${key}">
         <div class="tray__head">
           <span class="tray__title">${esc(t.packages.label)}</span>
@@ -286,14 +334,15 @@
   function drawPkTabs() {
     const tray = pkTray(); if (!tray) return;
     const key = tray.dataset.pkTray;
-    const dirty = id => !same(cur[key][id], base[key][id]);
-    Admin.setTabs(tray.querySelector('.pk-tabs'), PK_TABS.map(([id, label]) => ({
-      key: id, html: `${esc(label)} <b>${cur[key][id].items.length}</b>${dirty(id) ? '<i class="tab__mark" title="Belum disimpan"></i>' : ''}`,
-    })), pkTab);
+    const dirty = t => !same(t, base[key].tabs.find(b => b.id === t.id));
+    if (!cur[key].tabs.some(t => t.id === pkTab)) pkTab = cur[key].tabs[0].id;
+    Admin.setTabs(tray.querySelector('.pk-tabs'), [...cur[key].tabs.map(t => ({
+      key: t.id, html: `${esc(t.label || 'Tanpa nama')} <b>${t.items.length}</b>${dirty(t) ? '<i class="tab__mark" title="Belum disimpan"></i>' : ''}`,
+    })), ...(cur[key].tabs.length < MAX_TABS ? [{ key: '__add', html: `${icon('plus', 14)}Kategori` }] : [])], pkTab);
   }
   function redrawPk(focus, { anim = false, body = false } = {}) {
     const tray = pkTray(); if (!tray) return;
-    const key = tray.dataset.pkTray, n = cur[key][pkTab].items.length;
+    const key = tray.dataset.pkTray, n = ptab(key).items.length;
     pkAnim = anim;
     if (body) tray.querySelector('.pk-body').innerHTML = pkBodyHTML(key);
     else tray.querySelector('.pk-list').innerHTML = pkRowsHTML(key);
@@ -325,7 +374,8 @@
   async function save() {
     const keys = dirtyKeys();
     if (!keys.length) return;
-    saveBtn.disabled = true; saveBtn.textContent = 'Menyimpan…';
+    const state = Admin.busyButton(saveBtn, 'Menyimpan…');
+    let ok = false;
     try {
       const r = await api('/api/admin/content', { method: 'PUT', body: { values: Object.fromEntries(keys.map(k => [k, cur[k]])) } });
       base = filled(r.values);
@@ -334,13 +384,13 @@
       editor.querySelectorAll('[data-key]').forEach(el => { if (el !== focused && el.value !== cur[el.dataset.key]) el.value = cur[el.dataset.key]; });
       editor.querySelectorAll('.ct-photo.is-new').forEach(b => b.classList.remove('is-new'));
       if (pkTray() && keys.includes(pkTray().dataset.pkTray)) redrawPk(null, { body: true });
-      toast('Tersimpan. Website sudah diperbarui.');
+      editor.querySelectorAll('[data-gallery]').forEach(g => { if (keys.includes(g.dataset.gallery)) redrawGallery(g.dataset.gallery); });
+      ok = true;
+      toast(`${keys.length} perubahan tersimpan. Website sudah diperbarui.`);
     } catch (err) {
       toast(err.message, { error: true });
-    } finally {
-      saveBtn.textContent = 'Simpan';
-      refresh();
     }
+    if (ok) state.done('Tersimpan', refresh); else { state.fail(); refresh(); }
   }
 
   // ---------------- events (one set, delegated)
@@ -349,10 +399,16 @@
   editor.addEventListener('input', e => {
     const el = e.target;
     if (el.dataset.key) { cur[el.dataset.key] = el.value; refresh(); return; }
+    if (el.dataset.gl === 'cap' || el.dataset.gl === 'link') {
+      const key = el.closest('[data-gallery]').dataset.gallery;
+      cur[key][Number(el.closest('.gl__row').dataset.i)][el.dataset.gl] = el.value;
+      refresh(); return;
+    }
     const pf = el.dataset.pk;
     if (pf && pf !== 'order') {
-      const key = pkTray().dataset.pkTray, t = cur[key][pkTab];
+      const key = pkTray().dataset.pkTray, t = ptab(key);
       if (pf === 'note') t.note = el.value;
+      else if (pf === 'label') t.label = el.value;
       else {
         const c = t.items[Number(el.closest('.pk').dataset.i)];
         c[pf] = pf === 'items' ? el.value.split('\n') : pf === 'credits' || pf === 'days' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
@@ -373,8 +429,14 @@
   });
 
   editor.addEventListener('change', e => {
+    if (e.target.dataset.gl === 'order') {
+      const key = e.target.closest('[data-gallery]').dataset.gallery, list = cur[key];
+      const from = Number(e.target.closest('.gl__row').dataset.i), [it] = list.splice(from, 1);
+      list.splice(Number(e.target.value), 0, it);
+      redrawGallery(key); return;
+    }
     if (e.target.dataset.pk === 'order') {
-      const items = cur[pkTray().dataset.pkTray][pkTab].items;
+      const items = ptab(pkTray().dataset.pkTray).items;
       const to = Number(e.target.value), [it] = items.splice(openPk, 1);
       items.splice(to, 0, it);
       openPk = to;
@@ -390,26 +452,70 @@
   });
 
   editor.addEventListener('click', e => {
+    const gl = e.target.closest('[data-gl]');
+    if (gl && (gl.dataset.gl === 'add' || gl.dataset.gl === 'replace' || gl.dataset.gl === 'del')) {
+      const key = gl.closest('[data-gallery]').dataset.gallery, row = gl.closest('.gl__row'), i = row ? Number(row.dataset.i) : null;
+      if (gl.dataset.gl === 'del') {
+        if (!gl.classList.contains('is-armed')) {
+          gl.classList.add('is-armed'); gl.textContent = 'Klik lagi';
+          clearTimeout(gl._t); gl._t = setTimeout(() => { gl.classList.remove('is-armed'); gl.textContent = 'Hapus'; }, 3000);
+          return;
+        }
+        cur[key].splice(i, 1); redrawGallery(key);
+        toast('Foto dihapus dari daftar. Klik Simpan supaya website ikut berubah.');
+        return;
+      }
+      if (gl.disabled || gl.classList.contains('is-busy')) return;
+      glPick = { key, i: gl.dataset.gl === 'add' ? null : i }; glInput.value = ''; glInput.click();
+      return;
+    }
     const photo = e.target.closest('.ct-photo');
     if (photo) { if (!photo.classList.contains('is-busy')) { photoKey = photo; fileInput.value = ''; fileInput.click(); } return; }
 
     const tab = e.target.closest('.pk-tabs .tab');
-    if (tab) { if (tab.dataset.key !== pkTab) { pkTab = tab.dataset.key; openPk = -1; redrawPk(null, { body: true }); } return; }
+    if (tab) {
+      if (tab.dataset.key === '__add') {
+        // a new category: a name, a note, one ticket to fill in (copied from the shown one's look)
+        const key = pkTray().dataset.pkTray, taken = new Set(cur[key].tabs.map(t => t.id)), from = ptab(key).items[0];
+        const id = slugId('kategori baru', taken);
+        cur[key].tabs.push({ id, label: 'Kategori baru', note: '', items: [{ kind: '', name: '', price: '', valid: '', items: from ? [...from.items] : [], cta: '', msg: '', credits: 0, days: 0 }] });
+        pkTab = id; openPk = 0;
+        redrawPk(null, { body: true, anim: true });
+        const inp = pkTray().querySelector('[data-pk="label"]'); inp?.focus(); inp?.select();
+        toast('Kategori baru ditambahkan. Isi namanya dan paket pertamanya, lalu Simpan.');
+        return;
+      }
+      if (tab.dataset.key !== pkTab) { pkTab = tab.dataset.key; openPk = -1; redrawPk(null, { body: true }); }
+      return;
+    }
 
     const pkRow = e.target.closest('.pk .fq__row');
     if (pkRow) { const i = Number(pkRow.closest('.pk').dataset.i); openPk = openPk === i ? -1 : i; redrawPk(openPk === i ? 'name' : null, { anim: true }); return; }
 
     const pa = e.target.closest('[data-pk]')?.dataset.pk;
     if (pa === 'add') {
-      const items = cur[pkTray().dataset.pkTray][pkTab].items, last = items[items.length - 1];
+      const items = ptab(pkTray().dataset.pkTray).items, last = items[items.length - 1];
       items.push({ kind: last ? last.kind : '', name: '', price: '', valid: '', items: last ? [...last.items] : [], cta: '', msg: '', credits: 0, days: 0 });
       openPk = items.length - 1;
       redrawPk('name', { anim: true });
       pkTray().querySelector('.pk.is-open')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       return;
     }
+    if (pa === 'tab-del') {
+      const key = pkTray().dataset.pkTray, t = ptab(key), btn = e.target.closest('[data-pk="tab-del"]');
+      if (!btn.classList.contains('is-armed')) {
+        btn.classList.add('is-armed'); btn.textContent = `Klik lagi untuk menghapus “${t.label}”`;
+        clearTimeout(btn._t); btn._t = setTimeout(() => { btn.classList.remove('is-armed'); btn.textContent = 'Hapus kategori ini'; }, 3000);
+        return;
+      }
+      cur[key].tabs = cur[key].tabs.filter(x => x.id !== t.id);
+      pkTab = cur[key].tabs[0].id; openPk = -1;
+      redrawPk(null, { body: true });
+      toast(`Kategori ${t.label} dihapus dari daftar. Klik Simpan supaya website ikut berubah.`);
+      return;
+    }
     if (pa === 'del') {
-      const items = cur[pkTray().dataset.pkTray][pkTab].items, btn = e.target.closest('[data-pk="del"]');
+      const items = ptab(pkTray().dataset.pkTray).items, btn = e.target.closest('[data-pk="del"]');
       if (!btn.classList.contains('is-armed')) {
         btn.classList.add('is-armed'); btn.textContent = 'Klik lagi untuk menghapus';
         clearTimeout(btn._t); btn._t = setTimeout(() => { btn.classList.remove('is-armed'); btn.textContent = 'Hapus paket'; }, 3000);

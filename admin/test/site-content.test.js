@@ -16,11 +16,12 @@ test('every default is on the pages it is used on', () => {
       const def = FIELDS[k].def;
       if (FIELDS[k].type === 'packages') {                  // the tickets: every word of them is in pricing-data.js
         const js = readFileSync(new URL('pricing-data.js', SITE), 'utf8').replace(/\\'/g, "'");
-        for (const t of Object.values(def)) for (const p of [t.note, ...t.items.flatMap(c => [c.kind, c.name, c.price, c.valid, ...c.items, c.cta, c.msg])])
+        for (const t of def.tabs) for (const p of [t.note, ...t.items.flatMap(c => [c.kind, c.name, c.price, c.valid, ...c.items, c.cta, c.msg])])
           assert.ok(js.includes(p), `${k} → "${p}" not found in pricing-data.js`);
         continue;
       }
-      const parts = Array.isArray(def) ? def.flatMap(it => [it.q, it.a]) : [def.replace(/^\//, '')];
+      const parts = FIELDS[k].type === 'gallery' ? def.flatMap(p => [p.src.replace(/^\//, ''), p.link, p.cap, p.alt].filter(Boolean))
+        : Array.isArray(def) ? def.flatMap(it => [it.q, it.a]) : [def.replace(/^\//, '')];
       for (const p of parts) assert.ok(html.includes(p), `${k} → "${p.slice(0, 50)}" not found in ${PAGE_FILES[page]}`);
     }
   }
@@ -52,15 +53,30 @@ test('the button link and the pricing tickets', () => {
   assert.equal(cleanValue('you.link', ''), FIELDS['you.link'].def);
   assert.throws(() => cleanValue('you.link', 'javascript:alert(1)'), /tidak valid/);
   const p = JSON.parse(JSON.stringify(FIELDS['pricing.packages'].def));
-  p.regular.items[0].price = 'Rp 325000';
-  p.regular.items[0].name = '<b>1 class</b>';
+  const tab = id => p.tabs.find(t => t.id === id);
+  tab('regular').items[0].price = 'Rp 325000';
+  tab('regular').items[0].name = '<b>1 class</b>';
   const v = cleanValue('pricing.packages', p);
-  assert.equal(v.regular.items[0].price, '325.000');
-  assert.equal(v.regular.items[0].name, 'b1 class/b');
-  assert.equal(v.scbd.items[0].price, '10% off');
+  assert.equal(v.tabs[0].items[0].price, '325.000');
+  assert.equal(v.tabs[0].items[0].name, 'b1 class/b');
+  assert.equal(v.tabs.find(t => t.id === 'scbd').items[0].price, '10% off');
   assert.deepEqual(cleanValue('pricing.packages', FIELDS['pricing.packages'].def), FIELDS['pricing.packages'].def);
-  p.express.items = [];
+  // a new category, and a value saved before categories could change
+  const more = { tabs: [...v.tabs, { id: 'private', label: 'Private', note: 'One to one.', items: [v.tabs[0].items[0]] }] };
+  assert.equal(cleanValue('pricing.packages', more).tabs.length, 5);
+  assert.throws(() => cleanValue('pricing.packages', { tabs: [...more.tabs, { ...more.tabs[4], id: 'private-2' }] }), /dua kategori/);
+  const keyed = Object.fromEntries(v.tabs.map(({ id, label, ...t }) => [id, t]));
+  assert.deepEqual(cleanValue('pricing.packages', keyed), v);
+  tab('express').items = [];
   assert.throws(() => cleanValue('pricing.packages', p), /minimal satu paket/);
+  // You: photos
+  const ph = FIELDS['you.photos'].def;
+  assert.deepEqual(cleanValue('you.photos', ph), ph);
+  assert.throws(() => cleanValue('you.photos', []), /minimal satu/);
+  assert.throws(() => cleanValue('you.photos', [{ src: 'https://evil.example/x.jpg' }]), /tidak valid/);
+  assert.equal(cleanValue('you.photos', [{ src: '/api/media/0123456789abcdef0123456789abcdef.webp', link: 'instagram.com/p/x' }])[0].link, 'https://instagram.com/p/x');
+  const many = Array.from({ length: 30 }, (_, i) => ({ src: `/api/media/${String(i).padStart(32, '0')}.webp` }));
+  assert.equal(cleanValue('you.photos', many).length, 30);         // more than the 12 slices: they take turns
   assert.equal(rulesFor('m', { 'pricing.packages': v }).length, 1);
 });
 

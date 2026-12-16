@@ -150,7 +150,6 @@
       ${isNew ? '' : `<div class="kp-del">
         <button type="button" class="btn btn--text btn--danger" data-remove>${kelas ? 'Hapus kelas ini' : 'Hapus pengajar ini'}</button>
         <p class="kp-del__hint">${kelas ? 'Untuk kelas yang sudah tidak diadakan.' : 'Untuk pengajar yang sudah tidak aktif.'} Hilang dari dashboard dan website; riwayat sesi lama tetap tersimpan.</p>
-        <p class="kp-del__err" id="remove-error" hidden></p>
       </div>`}
     </form>`;
   }
@@ -255,9 +254,8 @@
     const body = {};
     for (const f of fields) if (draft[f] !== null && draft[f] !== undefined) body[f] = f === 'capacity' ? Number(draft[f]) : draft[f];
     if (!isNew) delete body.category;
-    busy = true; refreshSave();
-    const btn = panelEl.querySelector('#save'), label = btn.textContent;
-    btn.textContent = 'Menyimpan…';
+    busy = true;
+    const btn = panelEl.querySelector('#save'), state = Admin.busyButton(btn, isNew ? 'Menambahkan…' : 'Menyimpan…');
     try {
       const r = await api(isNew ? K().url : `${K().url}/${sel}`, { method: isNew ? 'POST' : 'PATCH', body });
       data = r.catalog;
@@ -271,36 +269,39 @@
         panelEl.querySelector('#form-title').textContent = base.name;
         const x = item(keep), sub = panelEl.querySelector('#form-sub');
         if (sub) sub.textContent = tab === 'kelas' ? `${x.category} · ${x.teachers.length ? `${x.teachers.length} pengajar` : 'belum ada pengajar'}` : `Pengajar · ${x.classes.length ? `${x.classes.length} kelas` : 'belum ada kelas'}`;
-        btn.textContent = label; syncInputs(); refreshSave();
+        syncInputs();
+        state.done('Tersimpan', refreshSave);
       }
       writeHash();
-      toast(isNew ? `${base.name} ditambahkan.` : 'Tersimpan. Website sudah diperbarui.');
+      toast(isNew ? `${base.name} ditambahkan. Website sudah diperbarui.` : `${base.name} tersimpan. Website sudah diperbarui.`);
     } catch (err) {
-      busy = false; btn.textContent = label; refreshSave();
+      busy = false; state.fail(); refreshSave();
       toast(err.message, { error: true });
     }
   }
 
   // Hapus: refused (with where it is still used) while the weekly template or an upcoming session needs it
-  async function removeItem(btn) {
+  async function removeItem() {
     const x = item(sel); if (!x || busy) return;
-    const what = tab === 'kelas' ? 'kelas' : 'pengajar';
-    if (!confirm(`Hapus ${what} ${x.name}? ${tab === 'kelas' ? 'Kelas ini' : 'Pengajar ini'} hilang dari dashboard dan website. Sesi lama tetap mencatat namanya.`)) return;
-    const err = panelEl.querySelector('#remove-error');
-    busy = true; btn.disabled = true; err.hidden = true;
-    try {
-      const r = await api(`${K().url}/${sel}`, { method: 'DELETE' });
-      data = r.catalog; busy = false;
-      draft = base = null;
-      if (Admin.compact()) { panelEl.classList.remove('is-open'); scrim.classList.remove('is-on'); document.documentElement.classList.remove('is-locked'); sel = null; }
-      else sel = (tab === 'kelas' ? data.classes.find(c => chip === 'all' || c.category === chip) : data.teachers[0])?.id || null;
-      drawHead(); drawList(false);
-      select(sel, { animate: true });
-      toast(`${x.name} dihapus.`);
-    } catch (e) {
-      busy = false; btn.disabled = false;
-      err.textContent = e.message; err.hidden = false;
-    }
+    const kelas = tab === 'kelas', id = sel, url = `${K().url}/${sel}`;
+    const r = await Admin.confirmAction({
+      title: `Hapus ${kelas ? 'kelas' : 'pengajar'} ${x.name}?`,
+      body: `${kelas ? 'Kelas ini' : 'Pengajar ini'} hilang dari dashboard dan website. Sesi lama tetap mencatat namanya.`,
+      confirm: 'Hapus', busy: 'Menghapus…', done: 'Terhapus',
+      busyText: `Sedang menghapus ${x.name} dari dashboard dan website…`,
+      help: { href: '/admin/', label: 'Buka Jadwal' },
+      run: () => api(url, { method: 'DELETE' }),
+    });
+    if (!r) return;
+    // the sheet goes down (phones), the row folds away, then the list is drawn again
+    draft = base = null;
+    if (Admin.compact()) { panelEl.classList.remove('is-open'); scrim.classList.remove('is-on'); document.documentElement.classList.remove('is-locked'); sel = null; }
+    await Admin.fadeOut(listEl.querySelector(`.kr[data-id="${CSS.escape(id)}"]`));
+    data = r.catalog;
+    if (!Admin.compact()) sel = (kelas ? data.classes.find(c => chip === 'all' || c.category === chip) : data.teachers[0])?.id || null;
+    drawHead(); drawList(false);
+    select(sel, { animate: true });
+    toast(`${x.name} dihapus dari dashboard dan website.`);
   }
 
   // after a save the server tidies the text (spaces, blank lines): show what was saved, but never under the cursor
@@ -315,8 +316,9 @@
 
   async function setVisible(id, on, input) {
     const x = item(id); if (!x) return;
-    const row = input?.closest('.kr');
-    row?.classList.add('is-saving');
+    const row = input?.closest('.kr') || listEl.querySelector(`.kr[data-id="${CSS.escape(id)}"]`);
+    const box = row?.querySelector('[data-vis]');
+    row?.classList.add('is-saving'); Admin.mark.saving(box, x.name);
     try {
       const r = await api(`${K().url}/${id}`, { method: 'PATCH', body: { visible: on } });
       data = r.catalog;
@@ -328,8 +330,11 @@
         const off = items.filter(c => !c.visible).length;
         tray.querySelector('.tray__meta').textContent = `${items.length} ${K().one}${off ? ` · ${off} belum tampil` : ''}`;
       }
+      if (box) box.checked = on;
+      Admin.mark.saved(box, row);
       toast(on ? `${x.name} tampil di website.` : `${x.name} disembunyikan dari website.`);
     } catch (err) {
+      Admin.mark.clear(box);
       if (input) input.checked = !on;
       toast(err.message, { error: true });
     } finally { row?.classList.remove('is-saving'); }
@@ -379,7 +384,7 @@
   });
   panelEl.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) { closeSheet(); return; }
-    if (e.target.closest('[data-remove]')) { removeItem(e.target.closest('[data-remove]')); return; }
+    if (e.target.closest('[data-remove]')) { removeItem(); return; }
     const pick = e.target.closest('[data-pick]');
     if (pick) { pickFor === pick ? closePick() : openPick(pick); return; }
     if (e.target.closest('[data-photo]') && !uploading) { fileInput.value = ''; fileInput.click(); }

@@ -35,15 +35,34 @@ window.POISED_PRICING = {
   },
 };
 // menu Konten › Pricing in the dashboard: the site Worker puts the saved tickets in window.PoisedPricing (<head>)
+// { tabs: [{ id, label, note, items }] } — the admin can add, rename and remove categories, so the tab buttons of the
+// page (desktop and phone) are made again from it before pricing.js / m.js read them.
 if (window.PoisedPricing) {
   const P = window.POISED_PRICING, D = window.PoisedPricing;
   const amount = p => /^\d{1,3}(\.\d{3})*$/.test(p);
-  P.order.forEach(id => {
-    const t = D[id];
-    if (!t || !Array.isArray(t.items) || !t.items.length) return;
-    P.notes[id] = t.note || P.notes[id];
-    P.sets[id] = t.items.slice(0, 4).map(c => ({ ...c, cur: amount(c.price) ? 'IDR' : '', items: c.items || [] }));
-  });
+  const tabs = Array.isArray(D.tabs) ? D.tabs.filter(t => t && t.id && Array.isArray(t.items) && t.items.length) : [];
+  if (tabs.length) {
+    P.order = tabs.map(t => t.id);
+    P.tabs = Object.fromEntries(tabs.map(t => [t.id, t.label]));
+    P.notes = Object.fromEntries(tabs.map(t => [t.id, t.note || '']));
+    P.sets = Object.fromEntries(tabs.map(t => [t.id, t.items.slice(0, 4).map(c => ({ ...c, cur: amount(c.price) ? 'IDR' : '', items: c.items || [] }))]));
+    document.querySelectorAll('[data-pr-tab]').forEach((b, i, all) => {
+      if (i) return;
+      const box = b.parentElement, cls = b.className;
+      all.forEach(x => x.remove());
+      P.order.forEach((id, k) => {
+        const t = document.createElement('button');
+        t.className = cls; t.type = 'button'; t.setAttribute('role', 'tab');
+        t.setAttribute('aria-selected', String(k === 0)); t.dataset.prTab = id; t.textContent = P.tabs[id];
+        box.append(t);
+      });
+      // more tabs than fit (phones): the row scrolls, its edge fades, and a chosen tab comes into view
+      if (box.scrollWidth > box.clientWidth + 1) box.classList.add('is-scroll');
+      const edge = () => box.classList.toggle('is-end', box.scrollLeft + box.clientWidth >= box.scrollWidth - 2);
+      box.addEventListener('scroll', edge, { passive: true });
+      box.addEventListener('click', e => { const t = e.target.closest('[data-pr-tab]'); if (t && box.classList.contains('is-scroll')) t.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
+    });
+  }
 }
 // helpers both pages use
 window.POISED_PRICING.esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

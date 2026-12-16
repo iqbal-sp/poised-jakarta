@@ -192,16 +192,12 @@ export async function saveTeacher(env, id, body, { create = false, email = null 
 
 // ---------------- Hapus: a class or teacher leaves the dashboard and the website. Refused while the weekly template or
 // a session from today on still uses it — the admin changes those first, so nothing on the schedule points at it.
-const HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 async function stillUsed(db, col, id) {
   const today = jakartaToday();
-  const [tpl, ses] = await db.batch([
-    db.prepare(`SELECT weekday, start_time, title FROM templates WHERE ${col} = ? ORDER BY weekday, start_time`).bind(id),
-    db.prepare(`SELECT date, start_time, title FROM sessions WHERE ${col} = ? AND date >= ? AND status = 'scheduled' ORDER BY date, start_time`).bind(id, today),
-  ]);
+  // (the weekly pattern is no longer part of the flow, so only sessions from today on count)
+  const ses = await db.prepare(`SELECT date, start_time, title FROM sessions WHERE ${col} = ? AND date >= ? AND status = 'scheduled' ORDER BY date, start_time`).bind(id, today).all();
   const where = [];
-  if (tpl.results.length) where.push(`Jadwal mingguan tetap (${tpl.results.slice(0, 3).map(r => `${HARI[r.weekday]} ${r.start_time}${col === 'teacher_id' ? ` ${r.title}` : ''}`).join(', ')}${tpl.results.length > 3 ? ', …' : ''})`);
   if (ses.results.length) where.push(`${ses.results.length} sesi mendatang (mulai ${Number(ses.results[0].date.slice(8))} ${BLN[Number(ses.results[0].date.slice(5, 7)) - 1]} ${ses.results[0].start_time})`);
   return where;
 }
@@ -211,7 +207,7 @@ export async function removeClass(env, id, email) {
   const c = await db.prepare('SELECT id, name FROM classes WHERE id = ? AND removed_at IS NULL').bind(id).first();
   if (!c) throw new HttpError(404, 'Kelas tidak ditemukan.');
   const where = await stillUsed(db, 'class_id', id);
-  if (where.length) throw new HttpError(409, `${c.name} masih dipakai di ${where.join(' dan ')}. Ganti atau hapus dulu di sana, lalu coba lagi.`);
+  if (where.length) throw new HttpError(409, `${c.name} masih dipakai di ${where.join(' dan ')}. Ganti atau hapus dulu sesinya di halaman Jadwal, lalu coba lagi.`);
   const { results: tl } = await db.prepare('SELECT teacher_id FROM class_teachers WHERE class_id = ?').bind(id).all();
   await markEdited(db, [
     db.prepare('UPDATE classes SET removed_at = ?, visible = 0, updated_at = ? WHERE id = ?').bind(now(), now(), id),
@@ -227,7 +223,7 @@ export async function removeTeacher(env, id, email) {
   const t = await db.prepare('SELECT id, name FROM teachers WHERE id = ? AND removed_at IS NULL').bind(id).first();
   if (!t) throw new HttpError(404, 'Pengajar tidak ditemukan.');
   const where = await stillUsed(db, 'teacher_id', id);
-  if (where.length) throw new HttpError(409, `${t.name} masih mengajar di ${where.join(' dan ')}. Ganti pengajarnya dulu di sana, lalu coba lagi.`);
+  if (where.length) throw new HttpError(409, `${t.name} masih mengajar di ${where.join(' dan ')}. Ganti pengajarnya dulu di halaman Jadwal, lalu coba lagi.`);
   await markEdited(db, [
     db.prepare('UPDATE teachers SET removed_at = ?, visible = 0, updated_at = ? WHERE id = ?').bind(now(), now(), id),
     db.prepare('DELETE FROM class_teachers WHERE teacher_id = ?').bind(id),

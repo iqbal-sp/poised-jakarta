@@ -53,23 +53,29 @@ Admin.start(async () => {
   $('add-close').addEventListener('click', () => closeDialog(addDlg));
   addForm.addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = $('add-save'); btn.disabled = true; btn.textContent = 'Menyimpan…';
+    $('add-error').hidden = true;
+    const file = addForm.proof.files[0];
+    const state = Admin.busyButton($('add-save'), 'Menyimpan paket…');
     try {
       const out = await api('/api/admin/packages', { method: 'POST', body: {
         name: addForm.name.value, phone: addForm.phone.value, type: addForm.type.value, paid_on: addForm.paid_on.value, note: addForm.note.value,
       } });
-      const file = addForm.proof.files[0];
-      if (file) await sendProof(out.package.id, file).catch(err => toast(`Paket tersimpan, tapi bukti gagal diunggah: ${err.message}`, { error: true }));
-      closeDialog(addDlg);
-      toast(`Paket ${out.package.name} tersimpan`);
-      location.href = `/admin/paket?id=${out.package.id}`;
-    } catch (err) { $('add-error').textContent = err.message; $('add-error').hidden = false; }
-    finally { btn.disabled = false; btn.textContent = 'Simpan paket'; }
+      let proofFailed = '';
+      if (file) {
+        $('add-save').querySelector('span:last-child').textContent = 'Mengunggah bukti…';
+        await sendProof(out.package.id, file).catch(err => { proofFailed = err.message; });
+      }
+      state.done('Tersimpan');
+      // the next page says it (this one is about to go)
+      Admin.toastNext(proofFailed ? `Paket ${out.package.name} tersimpan, tapi bukti transfer gagal diunggah (${proofFailed}). Upload lagi di Info paket.`
+        : `Paket ${out.package.label} untuk ${out.package.name} tersimpan.`);
+      setTimeout(() => { location.href = `/admin/paket?id=${out.package.id}`; }, 500);
+    } catch (err) { state.fail(); $('add-error').textContent = err.message; $('add-error').hidden = false; }
   });
 
   async function sendProof(id, file) {
     const blob = await Admin.preparePhoto(file, { px: 1600, quality: 0.82 });
-    const res = await fetch(`/api/admin/packages/${id}/proof`, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': blob.type }, body: blob });
+    const res = await Admin.send(`/api/admin/packages/${id}/proof`, { method: 'POST', headers: { 'content-type': blob.type }, body: blob }, 60000);
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out.error || 'Bukti gagal diunggah.');
     return out;
@@ -180,7 +186,10 @@ Admin.start(async () => {
     const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const logTime = iso => { const d = new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString(); return `${Number(d.slice(8, 10))} ${BLN[Number(d.slice(5, 7)) - 1]} · ${d.slice(11, 16)}`; };
     async function drawLog() {
-      const { items } = await api(`/api/admin/activity?package=${id}&limit=100`).catch(() => ({ items: [] }));
+      if (!$('d-log').childElementCount) $('d-log').innerHTML = Admin.loadingHTML('Memuat riwayat…');
+      let items;
+      try { ({ items } = await api(`/api/admin/activity?package=${id}&limit=100`)); }
+      catch (err) { Admin.inlineError($('d-log'), err, drawLog, { title: 'Riwayat belum bisa dimuat' }); return; }
       swap($('d-log'), items.length ? `<div class="log">${items.map(it => `<div class="log__row">
           <span class="log__who" title="${esc(it.actor)}"><i aria-hidden="true">${esc(who(it.actor)[0].toUpperCase())}</i>${esc(who(it.actor))}</span>
           <span class="log__what">${esc(it.summary)}</span><span class="log__when">${logTime(it.at)}</span></div>`).join('')}</div>`
@@ -192,10 +201,13 @@ Admin.start(async () => {
     $('d-uses').addEventListener('change', async e => {
       const sel = e.target.closest('[data-att]'); if (!sel) return;
       sel.className = `status-select pg-attsel is-${sel.value === 'tidak' ? 'ditahan' : 'lunas'}`; sel.disabled = true;
+      const bid = sel.dataset.att; Admin.mark.saving(sel, 'kehadiran');
       try {
-        await api(`/api/admin/bookings/${sel.dataset.att}`, { method: 'PATCH', body: { attended: sel.value } });
+        await api(`/api/admin/bookings/${bid}`, { method: 'PATCH', body: { attended: sel.value } });
         data = await api(`/api/admin/packages/${id}`); draw();
-        toast(sel.value === 'tidak' ? 'Ditandai tidak datang. Kredit tetap terpakai.' : 'Ditandai hadir');
+        const row = $('d-uses').querySelector(`[data-id="${bid}"]`);
+        Admin.mark.saved(row?.querySelector('[data-att]'), row);
+        toast(sel.value === 'tidak' ? 'Ditandai tidak datang. Kredit tetap terpakai.' : 'Ditandai hadir.');
       } catch (err) { toast(err.message, { error: true }); data = await api(`/api/admin/packages/${id}`); draw(); }
     });
 
@@ -203,12 +215,14 @@ Admin.start(async () => {
     $('d-uses').addEventListener('click', async e => {
       const b = e.target.closest('[data-back]'); if (!b) return;
       const on = b.dataset.on === '1';
-      const row = b.closest('[data-id]'); row.classList.add('is-saving'); b.disabled = true;
+      const row = b.closest('[data-id]'), bid = b.dataset.back; row.classList.add('is-saving');
+      const state = Admin.busyButton(b, on ? 'Mengembalikan…' : 'Menyimpan…');
       try {
-        await api(`/api/admin/bookings/${b.dataset.back}`, { method: 'PATCH', body: { credit_back: on } });
+        await api(`/api/admin/bookings/${bid}`, { method: 'PATCH', body: { credit_back: on } });
         data = await api(`/api/admin/packages/${id}`); draw();
-        toast(on ? 'Kredit dikembalikan' : 'Kredit dipakai lagi');
-      } catch (err) { toast(err.message, { error: true }); row.classList.remove('is-saving'); b.disabled = false; }
+        Admin.mark.saved(null, $('d-uses').querySelector(`[data-id="${bid}"]`));
+        toast(on ? `Kredit dikembalikan. Sisa sekarang ${data.package.left}.` : `Kredit dipakai lagi. Sisa sekarang ${data.package.left}.`);
+      } catch (err) { state.fail(); toast(err.message, { error: true }); row.classList.remove('is-saving'); }
     });
 
     // Ubah paket
@@ -222,21 +236,30 @@ Admin.start(async () => {
       editDlg.showModal();
     });
     $('edit-close').addEventListener('click', () => closeDialog(editDlg));
-    async function savePkg(body, msg) {
+    async function savePkg(body, msg, btn, label) {
+      $('edit-error').hidden = true;
+      const state = Admin.busyButton(btn, label);
       try {
         data = await api(`/api/admin/packages/${id}`, { method: 'PATCH', body });
-        closeDialog(editDlg); draw(); toast(msg);
-      } catch (err) { $('edit-error').textContent = err.message; $('edit-error').hidden = false; }
+        state.done('Tersimpan');
+        setTimeout(() => { closeDialog(editDlg); draw(); toast(msg); }, 500);
+      } catch (err) { state.fail(); $('edit-error').textContent = err.message; $('edit-error').hidden = false; }
     }
     ef.addEventListener('submit', e => {
       e.preventDefault();
       savePkg({ name: ef.name.value, phone: ef.phone.value, credits: Number(ef.credits.value), valid_days: Number(ef.valid_days.value),
-        paid_on: ef.paid_on.value, expires_on: ef.expires_on.value || null, note: ef.note.value }, 'Paket diperbarui');
+        paid_on: ef.paid_on.value, expires_on: ef.expires_on.value || null, note: ef.note.value },
+      `Paket ${ef.name.value.trim()} diperbarui.`, ef.querySelector('[type="submit"]'), 'Menyimpan…');
     });
-    $('edit-void').addEventListener('click', () => {
-      const p = data.package, voiding = p.status !== 'void';
-      if (voiding && !confirm(`Batalkan paket ${p.label} milik ${p.name}? Paket tidak bisa dipakai lagi, tapi tetap tercatat.`)) return;
-      savePkg({ status: voiding ? 'void' : 'active' }, voiding ? 'Paket dibatalkan' : 'Paket aktif lagi');
+    $('edit-void').addEventListener('click', async () => {
+      const p = data.package;
+      if (p.status === 'void') { savePkg({ status: 'active' }, 'Paket aktif lagi dan bisa dipakai.', $('edit-void'), 'Mengaktifkan…'); return; }
+      const r = await Admin.confirmAction({
+        title: `Batalkan paket ${p.name}?`, body: `${p.label}. Paket tidak bisa dipakai lagi, tapi tetap tercatat beserta riwayatnya.`,
+        confirm: 'Batalkan paket', busy: 'Membatalkan…', done: 'Dibatalkan',
+        run: () => api(`/api/admin/packages/${id}`, { method: 'PATCH', body: { status: 'void' } }),
+      });
+      if (r) { data = r; closeDialog(editDlg); draw(); toast(`Paket ${p.name} dibatalkan.`); }
     });
 
     // bukti transfer
@@ -254,15 +277,20 @@ Admin.start(async () => {
     $('d-info').addEventListener('click', e => { const b = e.target.closest('[data-proof]'); if (b) b.dataset.proof === 'view' ? openProof() : pick(); });
     proofInput.addEventListener('change', async () => {
       const f = proofInput.files[0]; if (!f) return;
-      try { data = await sendProof(id, f); draw(); if (proofDlg.open) openProof(); toast('Bukti transfer disimpan'); }
-      catch (err) { toast(err.message, { error: true }); }
+      const btn = proofDlg.open ? $('proof-replace') : $('d-info').querySelector('[data-proof]');
+      const state = btn ? Admin.busyButton(btn, 'Mengunggah…') : null;
+      try { data = await sendProof(id, f); state?.fail(); draw(); if (proofDlg.open) openProof(); toast(`Bukti transfer ${data.package.name} disimpan.`); }
+      catch (err) { state?.fail(); toast(err.message, { error: true }); }
     });
     $('proof-close').addEventListener('click', () => closeDialog(proofDlg));
     $('proof-replace').addEventListener('click', pick);
     $('proof-del').addEventListener('click', async () => {
-      if (!confirm(`Hapus bukti transfer paket ${data.package.name}?`)) return;
-      try { data = await api(`/api/admin/packages/${id}/proof`, { method: 'DELETE' }); closeDialog(proofDlg); draw(); toast('Bukti transfer dihapus'); }
-      catch (err) { toast(err.message, { error: true }); }
+      const r = await Admin.confirmAction({
+        title: `Hapus bukti transfer paket ${data.package.name}?`, body: 'Fotonya hilang dari dashboard. Paketnya tetap aktif.',
+        confirm: 'Hapus bukti', busy: 'Menghapus…', done: 'Terhapus',
+        run: () => api(`/api/admin/packages/${id}/proof`, { method: 'DELETE' }),
+      });
+      if (r) { data = r; closeDialog(proofDlg); draw(); toast(`Bukti transfer ${data.package.name} dihapus.`); }
     });
   }
 });

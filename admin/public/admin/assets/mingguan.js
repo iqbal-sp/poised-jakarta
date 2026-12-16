@@ -87,13 +87,16 @@ Admin.start(async () => {
 
   // ---- save the whole list
   $('save').addEventListener('click', async () => {
-    const btn = $('save'); btn.disabled = true;
+    const btn = $('save'), state = Admin.busyButton(btn, 'Menyimpan…');
     try {
       const body = { rows: rows.map(({ key, ...r }) => ({ ...r, class_id: r.class_id || null, teacher_id: r.teacher_id || null })) };
       const res = await api('/api/admin/templates', { method: 'PUT', body });
-      rows = withKeys(res.rows); setDirty(false); render(); toast('Jadwal mingguan disimpan');
+      rows = withKeys(res.rows); render();
+      state.done('Tersimpan', () => setDirty(false));
+      toast('Jadwal mingguan disimpan. Sesi yang sudah dirilis mulai hari ini ikut berubah.');
     } catch (err) {
-      toast(err.message, { error: true }); btn.disabled = false;
+      state.fail();
+      toast(err.message, { error: true });
       const m = err.message.match(/^Baris (\d+)/);       // jump to the day of the row the server complained about
       if (m) { const r = rows[Number(m[1]) - 1]; if (r) { day = r.weekday; render(); } }
     }

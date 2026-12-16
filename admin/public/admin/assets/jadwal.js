@@ -1,7 +1,7 @@
 // D1 Jadwal: one week — 3 stats, a calendar to jump to any week, day tabs, the sessions of the chosen day, and
 // "Rilis minggu" when the week (or part of it) is not on the schedule yet.
 Admin.start(async () => {
-  const { api, toast, icon, esc, fmt, addDays, mondayOf, HARI_PENDEK, setTabs, swap, hideSoft, firstPaint } = Admin;
+  const { api, toast, icon, esc, fmt, addDays, mondayOf, HARI_PENDEK, setTabs, swap, hideSoft, firstPaint, closeDialog } = Admin;
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   let start = params.get('start') || '', day = params.get('day') || '', week = null, painted = false;
@@ -25,17 +25,50 @@ Admin.start(async () => {
     $('open-cal').innerHTML = `${icon('jadwal', 16)}<span>${fmt.range(week.week.start, week.week.end)}</span>`;
     $('sync-note').hidden = !week.site_sync;
     renderRelease(); renderStats(); renderTabs(); renderList();
+    // a week not prepared yet shows only the three ways to start it
+    const blank = week.publish.state === 'empty' && !week.publish.past;
+    $('stats').hidden = blank; $('day-tabs').closest('section').hidden = blank;
     painted = true;
   }
 
+  // ---------------- the week: empty → prepare it; draft → check, then "Rilis ke website"; on the website → live
+  const stamp = iso => { const d = new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString(); return `${fmt.short(d.slice(0, 10))} ${d.slice(11, 16)}`; };
   function renderRelease() {
-    const r = week.release, note = $('release-note');
-    note.hidden = !r.can_release;
-    if (!r.can_release) return;
-    $('release-text').textContent = r.released
-      ? `${r.missing} sesi dari jadwal mingguan belum ada di minggu ini.`
-      : `Minggu ini belum dirilis. ${r.missing} sesi dari jadwal mingguan siap dimasukkan.`;
-    $('release-btn').textContent = r.released ? 'Tambahkan' : 'Rilis minggu';
+    const p = week.publish, r = week.release, bar = $('week-bar'), range = fmt.range(week.week.start, week.week.end);
+    const who = e => (e ? e.split('@')[0] : '');
+    const extra = '';
+    // 1 Siapkan → 2 Sesuaikan → 3 Rilis: where this week is
+    const steps = n => `<ol class="wk__steps" aria-label="Langkah">${['Siapkan', 'Sesuaikan per tanggal', 'Rilis ke website'].map((t, k) =>
+      `<li class="${k < n ? 'is-done' : k === n ? 'is-now' : ''}"${k === n ? ' aria-current="step"' : ''}><span>${k < n ? icon('check', 12) : k + 1}</span>${t}</li>`).join('')}</ol>`;
+    if (p.state === 'empty') {
+      bar.hidden = p.past;
+      bar.className = 'wk wk--empty';
+      const has = p.copy_from.length;
+      bar.innerHTML = `${steps(0)}
+        <div class="wk__head"><span class="wk__icon">${icon('jadwal', 20)}</span>
+          <div><h2 class="wk__title">Belum ada jadwal untuk ${esc(range)}</h2>
+          <p class="wk__lead">${has ? 'Paling cepat: salin minggu yang mirip, lalu sesuaikan per tanggal.' : 'Tambah sesinya satu per satu.'} Belum tampil di website sampai kamu rilis.</p></div></div>
+        ${has ? `<div class="wk__copy">
+          <label class="wk__label" for="copy-src">Salin dari</label>
+          <select class="select" id="copy-src">${p.copy_from.map((w, i) =>
+            `<option value="${w.start}">${i === 0 && w.start === addDays(week.week.start, -7) ? 'Minggu lalu · ' : ''}${esc(fmt.range(w.start, addDays(w.start, 6)))}</option>`).join('')}</select>
+          <div class="wk__preview" id="copy-preview"></div>
+          <div class="wk__go"><button type="button" class="btn btn--glaze" data-wk="fill-copy" id="copy-go"></button>
+            <span class="wk__or">atau</span><button type="button" class="btn btn--text" data-wk="add-first">mulai dari kosong</button></div>
+        </div>` : `<div class="wk__go"><button type="button" class="btn btn--glaze" data-wk="add-first">${icon('plus', 16)}Tambah sesi pertama</button></div>`}`;
+      if (has) { drawPreview(); $('copy-src').addEventListener('change', drawPreview); }
+      return;
+    }
+    bar.hidden = false;
+    if (p.state === 'draft') {
+      bar.className = 'wk wk--draft';
+      bar.innerHTML = `${steps(1)}<div class="wk__row"><div class="wk__text"><span class="wk__pill is-draft">Draf</span><span><b>Belum tampil di website.</b> ${p.sessions ? `${p.sessions} sesi. Cek dan ubah per tanggal, lalu rilis.` : 'Tambah sesinya, lalu rilis.'}</span></div>
+        <div class="wk__acts">${extra}<button type="button" class="btn btn--glaze" data-wk="publish"${p.sessions ? '' : ' disabled'}>Rilis ke website</button></div></div>`;
+    } else {
+      bar.className = 'wk wk--live';
+      bar.innerHTML = `<div class="wk__text"><span class="wk__pill is-live">Tampil di website</span><span>${p.published_at ? `Dirilis ${esc(stamp(p.published_at))}${p.published_by ? ` oleh ${esc(who(p.published_by))}` : ''}. ` : ''}Perubahan sesi langsung tampil.</span></div>
+        <div class="wk__acts">${p.past ? '' : `${extra}<button type="button" class="btn btn--text wk__pull" data-wk="unpublish">Tarik dari website</button>`}</div>`;
+    }
   }
 
   const scheduled = () => week.days.flatMap(d => d.sessions).filter(s => s.status === 'scheduled');
@@ -136,13 +169,17 @@ Admin.start(async () => {
     return `<div class="tray">
       <div class="tray__head"><span class="tray__title">${Admin.HARI[dt.getUTCDay()]}</span><span class="tray__meta">${fmt.short(d.date)}</span>
         <span class="tray__right">${d.sessions.length ? `${live} sesi` : ''}</span></div>
-      <div class="tray__card">${d.sessions.length ? head + d.sessions.map(row).join('') : '<div class="tbl__empty">Belum ada sesi di hari ini.</div>'}</div>
+      <div class="tray__card">${d.sessions.length ? head + d.sessions.map(row).join('')
+        : `<div class="tbl__empty">Belum ada sesi di hari ini.${d.date >= week.week.today ? ` <button type="button" class="btn btn--text" data-add="${d.date}">Tambah sesi</button>` : ''}</div>`}</div>
     </div>`;
   }
 
   function renderList() {
-    const days = day === 'all' ? week.days.filter(d => d.sessions.length) : week.days.filter(d => d.date === day);
-    swap($('list'), days.length ? days.map(tray).join('')
+    // a week being prepared shows every day from today on (so sessions can be added to an empty day)
+    const editing = week.publish.state !== 'empty' && !week.publish.past;
+    const days = day === 'all' ? week.days.filter(d => d.sessions.length || (editing && d.date >= week.week.today)) : week.days.filter(d => d.date === day);
+    swap($('list'), week.publish.state === 'empty' && !week.publish.past ? ''
+      : days.length ? days.map(tray).join('')
       : '<div class="tray"><div class="tray__card"><div class="tbl__empty">Belum ada sesi di minggu ini.</div></div></div>', { animate: painted });
   }
 
@@ -152,18 +189,112 @@ Admin.start(async () => {
     day = b.dataset.day; renderTabs(); renderList(); syncUrl();
   });
 
-  $('release-btn').addEventListener('click', async () => {
-    const r = week.release;
-    const ok = confirm(r.released
-      ? `Tambahkan ${r.missing} sesi dari jadwal mingguan ke ${fmt.range(week.week.start, week.week.end)}?`
-      : `Rilis ${r.missing} sesi untuk ${fmt.range(week.week.start, week.week.end)}? Sesinya langsung bisa dicatat bookingnya.`);
-    if (!ok) return;
-    const btn = $('release-btn'); btn.disabled = true;
+  // what a copy brings: sessions per day of the chosen week
+  function drawPreview() {
+    const w = week.publish.copy_from.find(x => x.start === $('copy-src').value); if (!w) return;
+    const names = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    $('copy-preview').innerHTML = w.days.map((n, k) => `<span class="wk__day${n ? '' : ' is-zero'}"><b>${n}</b>${names[k]}</span>`).join('');
+    $('copy-go').textContent = `Salin ${w.sessions} sesi`;
+  }
+
+  // ---------------- preparing and releasing the week
+  const range = () => fmt.range(week.week.start, week.week.end);
+  async function fill(from, btn) {
+    const source = from === 'copy' ? $('copy-src').value : undefined;
+    const state = btn ? Admin.busyButton(btn, from === 'empty' ? 'Menyiapkan…' : 'Menyalin…') : null;
     try {
-      const res = await api('/api/admin/weeks/release', { method: 'POST', body: { start } });
-      week = res; render(); toast(`${res.created} sesi dirilis.`);
-    } catch (err) { toast(err.message, { error: true }); } finally { btn.disabled = false; }
+      const res = await api('/api/admin/weeks/fill', { method: 'POST', body: { start, from, source } });
+      week = res; state?.fail(); render();
+      toast(from === 'empty' ? `Minggu ${range()} siap diisi. Tambah sesi di tiap hari.`
+        : `${res.created} sesi disalin dari ${fmt.range(source, addDays(source, 6))} sebagai draf. Sesuaikan per tanggal, lalu rilis.`);
+    } catch (err) { state?.fail(); toast(err.message, { error: true }); }
+  }
+  $('week-bar').addEventListener('click', async e => {
+    const b = e.target.closest('[data-wk]'); if (!b || b.disabled) return;
+    const what = b.dataset.wk;
+    if (what === 'add-first') return openAddSession();
+    if (what.startsWith('fill-')) return fill(what.slice(5), b);
+    if (what === 'publish') {
+      const res = await Admin.confirmAction({
+        title: `Rilis jadwal ${range()} ke website?`,
+        body: `${week.publish.sessions} sesi langsung tampil di website dan bisa dibooking lewat WhatsApp.`,
+        confirm: 'Rilis ke website', danger: false, busy: 'Merilis…', done: 'Dirilis',
+        busyText: `Sedang menampilkan jadwal ${range()} di website…`,
+        run: () => api('/api/admin/weeks/publish', { method: 'POST', body: { start, published: true } }),
+      });
+      if (res) { week = res; render(); toast(`Jadwal ${range()} tampil di website.`); }
+    } else if (what === 'unpublish') {
+      const res = await Admin.confirmAction({
+        title: `Tarik jadwal ${range()} dari website?`,
+        body: 'Minggu ini jadi draf lagi: hilang dari website, tapi semua sesi dan nama tetap tersimpan di dashboard.',
+        confirm: 'Tarik dari website', busy: 'Menarik…', done: 'Ditarik',
+        run: () => api('/api/admin/weeks/publish', { method: 'POST', body: { start, published: false } }),
+      });
+      if (res) { week = res; render(); toast(`Jadwal ${range()} ditarik dari website. Sekarang draf.`); }
+    }
   });
+
+  // ---------------- Tambah sesi (one date)
+  const sessDlg = $('sess-dlg'), sf = $('sess-form');
+  let opts = null, catalog = null;
+  $('add-sess').innerHTML = `${icon('plus', 16)}<span>Tambah sesi</span>`;
+  $('add-sess').addEventListener('click', () => openAddSession());
+  // which date "Tambah sesi" starts on: the day tab (if not past), else today in this week, else its first day
+  function defaultDate() {
+    const t = week.week.today;
+    if (day !== 'all' && day >= t) return day;
+    if (t >= week.week.start && t <= week.week.end) return t;
+    return week.week.start > t ? week.week.start : t;
+  }
+  async function openAddSession(date = defaultDate()) {
+    try { [opts, catalog] = await Promise.all([opts || api('/api/admin/options'), catalog || api('/api/admin/catalog')]); }
+    catch (err) { toast(err.message, { error: true }); return; }
+    sf.reset();
+    sf.date.value = date; sf.date.min = week.week.today;
+    subLine();
+    sf.class_id.innerHTML = '<option value="" disabled selected>Pilih kelas</option>' + opts.classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    sf.category.innerHTML = opts.categories.map(c => `<option>${esc(c)}</option>`).join('');
+    sf.teacher_id.innerHTML = '<option value="">—</option>' + opts.teachers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+    $('sess-error').hidden = true;
+    sessDlg.showModal();
+  }
+  // the line under the title follows the date: which week, and whether it shows on the website yet
+  function subLine() {
+    const d = sf.date.value; if (!d) { $('sess-sub').textContent = ''; return; }
+    const inWeek = d >= week.week.start && d <= week.week.end;
+    $('sess-sub').textContent = `${fmt.long(d)} · ${inWeek ? (week.publish.state === 'published' ? 'langsung tampil di website' : 'draf, belum tampil di website') : 'minggu lain — masuk draf kalau minggunya belum dirilis'}`;
+  }
+  sf.date.addEventListener('change', subLine);
+  // a class fills in its name, category, kuota and (first) teacher; all can still be changed
+  sf.class_id.addEventListener('change', () => {
+    const c = opts.classes.find(x => x.id === sf.class_id.value); if (!c) return;
+    sf.title.placeholder = c.name; sf.category.value = c.category; sf.capacity.value = c.default_capacity || 11;
+    const t = catalog.classes.find(x => x.id === c.id)?.teachers?.[0]; if (t) sf.teacher_id.value = t;
+  });
+  sf.start.addEventListener('change', () => {           // a class is an hour unless said otherwise (Express 45 min)
+    if (sf.end.value || !sf.start.value) return;
+    const [h, m] = sf.start.value.split(':').map(Number), len = sf.category.value === 'Express' ? 45 : 60, t = h * 60 + m + len;
+    sf.end.value = `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+  });
+  $('sess-close').addEventListener('click', () => closeDialog(sessDlg));
+  sf.addEventListener('submit', async e => {
+    e.preventDefault();
+    $('sess-error').hidden = true;
+    const state = Admin.busyButton($('sess-save'), 'Menambahkan…');
+    try {
+      const sessDate = sf.date.value;
+      const res = await api('/api/admin/sessions', { method: 'POST', body: {
+        date: sessDate, class_id: sf.class_id.value, title: sf.title.value.trim(), start: sf.start.value, end: sf.end.value,
+        category: sf.category.value, capacity: sf.capacity.value, teacher_id: sf.teacher_id.value || null,
+      } });
+      state.done('Ditambahkan');
+      const name = sf.title.value.trim() || sf.class_id.selectedOptions[0].text;
+      // the week of that date is shown (it may be another week than the one on screen)
+      setTimeout(() => { closeDialog(sessDlg); week = res; start = week.week.start; day = sessDate; render();
+        toast(`${name} ${fmt.dayLong(sessDate)} ${sf.start.value} ditambahkan${week.publish.state === 'published' ? ' dan tampil di website' : ' (draf)'}.`); }, 450);
+    } catch (err) { state.fail(); $('sess-error').textContent = err.message; $('sess-error').hidden = false; }
+  });
+  $('list').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) { e.preventDefault(); openAddSession(b.dataset.add); } });
 
   // ---------------- calendar popover
   const cal = $('cal'); let calMonth = '';
@@ -178,7 +309,9 @@ Admin.start(async () => {
   }
   function closeCal() { $('open-cal').setAttribute('aria-expanded', 'false'); hideSoft(cal); }
   async function drawCal() {
-    const data = await api(`/api/admin/calendar?month=${calMonth}`);
+    let data;
+    try { data = await api(`/api/admin/calendar?month=${calMonth}`); }
+    catch (err) { Admin.inlineError(cal, err, () => drawCal(), { title: 'Kalender belum bisa dimuat' }); return; }
     const first = `${calMonth}-01`, gridStart = mondayOf(first);
     const wd = ['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg'];
     const cells = [];
@@ -201,7 +334,15 @@ Admin.start(async () => {
     const nav = e.target.closest('[data-m]');
     if (nav) { const [y, m] = calMonth.split('-').map(Number); const dt = new Date(Date.UTC(y, m - 1 + Number(nav.dataset.m), 1)); calMonth = dt.toISOString().slice(0, 7); return drawCal(); }
     const pick = e.target.closest('[data-date]') || (e.target.closest('[data-today]') && { dataset: { date: week.week.today } });
-    if (pick) { day = pick.dataset.date; closeCal(); await load(mondayOf(day)); }
+    if (pick) {
+      // the week loads: the picker says so and the list dims; on failure the old week stays and a toast says why
+      const prevDay = day; day = pick.dataset.date; closeCal();
+      const state = Admin.busyButton($('open-cal'), 'Memuat minggu…');
+      document.querySelector('.sessions, #list')?.classList.add('is-loading-soft');
+      try { await load(mondayOf(day)); state.fail(); render(); }
+      catch (err) { day = prevDay; state.fail(); render(); toast(err.message, { error: true }); }
+      finally { document.querySelector('.sessions, #list')?.classList.remove('is-loading-soft'); }
+    }
   });
   document.addEventListener('click', e => { if (!cal.hidden && !cal.contains(e.target) && !$('picker').contains(e.target)) closeCal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cal.hidden) { closeCal(); $('open-cal').focus(); } });

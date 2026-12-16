@@ -5,6 +5,7 @@ import { jakartaToday, addDays } from './dates.js';
 import { getSession } from './schedule.js';
 import { entry, record } from './activity.js';
 import { packagesWhere } from './packages.js';
+import { listMembers } from './members.js';
 
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const shortDate = d => `${Number(d.slice(8))} ${BLN[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
@@ -145,7 +146,7 @@ export async function exportXlsx(env, url, email) {
   const [people, sessions, log] = await db.batch([
     db.prepare(`SELECT s.date, s.start_time, s.end_time, s.title, s.category, COALESCE(t.call_name, t.name, '') AS teacher,
         b.name, b.phone, b.status, b.show_name, b.created_at, b.created_by, b.updated_by, p.uploaded_at AS proof_at,
-        b.package_id, b.attended, b.credit_back, k.label AS package_label
+        b.package_id, b.attended, b.credit_back, b.source, k.label AS package_label
       FROM bookings b JOIN sessions s ON s.id = b.session_id LEFT JOIN teachers t ON t.id = s.teacher_id
       LEFT JOIN booking_proofs p ON p.booking_id = b.id LEFT JOIN packages k ON k.id = b.package_id
       WHERE s.date BETWEEN ?1 AND ?2 ORDER BY s.date, s.start_time, s.title, b.created_at`).bind(lo, hi),
@@ -159,8 +160,8 @@ export async function exportXlsx(env, url, email) {
     db.prepare(`SELECT at, actor, summary FROM activity WHERE date(at, '+7 hours') BETWEEN ?1 AND ?2 ORDER BY id`).bind(lo, hi),
   ]);
   const peserta = [
-    ['Tanggal', 'Hari', 'Mulai', 'Selesai', 'Kelas', 'Kategori', 'Pengajar', 'Nama', 'No. WhatsApp', 'Status', 'Paket', 'Kehadiran', 'Tampil di website', 'Bukti transfer', 'Dicatat', 'PIC', 'Diubah terakhir oleh'],
-    ...people.results.map(r => [r.date, day(r.date), r.start_time, r.end_time, r.title, r.category, r.teacher, r.name, r.phone,
+    ['Tanggal', 'Hari', 'Mulai', 'Selesai', 'Kelas', 'Kategori', 'Pengajar', 'Nama', 'No. WhatsApp', 'Asal', 'Status', 'Paket', 'Kehadiran', 'Tampil di website', 'Bukti transfer', 'Dicatat', 'PIC', 'Diubah terakhir oleh'],
+    ...people.results.map(r => [r.date, day(r.date), r.start_time, r.end_time, r.title, r.category, r.teacher, r.name, r.phone, r.source || '',
       r.package_id && r.status === 'lunas' ? 'Paket' : STATUS[r.status] || r.status,
       r.package_id ? `${r.package_label || 'Paket'} (#${r.package_id})${r.credit_back ? ' · kredit dikembalikan' : ''}` : '',
       r.attended === 'tidak' ? 'Tidak datang' : '',
@@ -180,9 +181,17 @@ export async function exportXlsx(env, url, email) {
     ...sessions.results.map(r => [r.date, day(r.date), r.start_time, r.end_time, r.title, r.category, r.teacher, r.capacity, r.filled,
       r.paid, r.held, r.waitlist, r.cancelled, r.status === 'cancelled' ? 'Dibatalkan' : 'Jalan']),
   ];
+  // Member: everyone, whatever the period (one row per WhatsApp number)
+  const mem = (await listMembers(env)).items.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+  const member = [
+    ['Nama', 'No. WhatsApp', 'Asal', 'Datang', 'Tidak datang', 'Mendatang', 'Batal', 'Pertama datang', 'Terakhir datang', 'Free trial', 'Paket aktif', 'Catatan'],
+    ...mem.map(m => [m.name, m.phone, m.source || '', m.visits, m.no_shows, m.upcoming, m.cancelled, m.first || '', m.last || '',
+      m.trial_at ? `Sudah (${m.trial_at})` : '', m.packages.map(p => `${p.label} (sisa ${p.left})`).join('; '), m.note]),
+  ];
   const file = xlsx([
-    { name: 'Peserta', rows: peserta, widths: [12, 9, 8, 8, 30, 11, 14, 26, 18, 10, 34, 13, 16, 24, 17, 28, 28] },
+    { name: 'Peserta', rows: peserta, widths: [12, 9, 8, 8, 30, 11, 14, 26, 18, 9, 10, 34, 13, 16, 24, 17, 28, 28] },
     { name: 'Sesi', rows: sesi, widths: [12, 9, 8, 8, 30, 11, 14, 7, 7, 7, 8, 9, 7, 13] },
+    { name: 'Member', rows: member, widths: [26, 18, 9, 8, 12, 11, 7, 14, 15, 18, 34, 30] },
     { name: 'Paket', rows: paket, widths: [10, 26, 18, 34, 12, 13, 11, 10, 7, 12, 12, 13, 24, 30, 28] },
     { name: 'Riwayat', rows: [['Waktu (WIB)', 'PIC', 'Aktivitas'], ...log.results.map(r => [jakartaTime(r.at), r.actor, r.summary])], widths: [17, 30, 90] },
   ]);

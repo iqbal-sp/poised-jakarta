@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Member · Admin Poised Jakarta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=66">
+</head>
+<body data-nav="member" data-page="member">
+  <div class="app">
+    <aside id="sidebar"></aside>
+    <main class="main" id="main">
+      <header class="ph">
+        <div class="ph__row">
+          <div>
+            <h1 class="ph__title">Member</h1>
+            <p class="ph__sub">Semua orang yang pernah tercatat di jadwal, dikenali dari nomor WhatsApp. Tandai free trial supaya tidak diberikan dua kali.</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="mb-stats" id="stats" aria-label="Ringkasan member"></section>
+
+      <section class="mb-filter" aria-label="Filter member">
+        <label class="mb-search"><span class="sr-only">Cari nama atau nomor</span><input class="input" type="search" id="q" placeholder="Cari nama atau nomor WhatsApp" autocomplete="off"></label>
+        <div class="mb-selects">
+          <label class="mb-sel"><span>Asal</span><select class="select" id="f-source">
+            <option value="">Semua</option><option>CP</option><option>INV</option><option>Internal</option><option value="none">Belum diisi</option></select></label>
+          <label class="mb-sel"><span>Free trial</span><select class="select" id="f-trial">
+            <option value="">Semua</option><option value="yes">Sudah</option><option value="no">Belum</option></select></label>
+          <label class="mb-sel"><span>Aktivitas</span><select class="select" id="f-act">
+            <option value="">Semua</option><option value="upcoming">Ada jadwal mendatang</option><option value="active">Datang 30 hari terakhir</option>
+            <option value="idle">Tidak datang &gt; 30 hari</option><option value="never">Belum pernah datang</option><option value="package">Punya paket aktif</option></select></label>
+          <label class="mb-sel"><span>Urutkan</span><select class="select" id="f-sort">
+            <option value="last">Terakhir datang</option><option value="visits">Paling sering datang</option><option value="name">Nama A–Z</option><option value="new">Baru bergabung</option></select></label>
+        </div>
+      </section>
+
+      <div class="mb-count"><span id="count"></span><button type="button" class="btn btn--text" id="reset" hidden>Reset filter</button></div>
+      <div class="tray__card" id="table"><p class="loading">Memuat…</p></div>
+    </main>
+  </div>
+
+  <!-- one member -->
+  <dialog class="dlg dlg--member" id="mem-dlg" aria-labelledby="mem-title">
+    <div class="dlg__body" id="mem-body"></div>
+  </dialog>
+
+  <script src="/admin/assets/icons.js?v=4"></script>
+  <script src="/admin/assets/app.js?v=19"></script>
+  <script src="/admin/assets/member.js?v=2"></script>
+</body>
+</html>

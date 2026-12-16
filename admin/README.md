@@ -44,16 +44,19 @@ npm test                           # unit tests for the pure helpers
 | GET | `/api/admin/calendar` | `?month=YYYY-MM` | calendar popover: dates with sessions |
 | GET | `/api/admin/week` | `?start=YYYY-MM-DD` (any day; snapped to Monday) | D1 Jadwal: stats + days + sessions |
 | GET | `/api/admin/sessions/:id` | | D2 Detail sesi: participants, waitlist, cancelled |
-| PATCH | `/api/admin/sessions/:id` | `{ teacher_id?, capacity?, status?: 'scheduled' \| 'cancelled' }` | D2 "Ubah sesi ini" (this date only) |
-| POST | `/api/admin/sessions/:id/bookings` | `{ name, phone?, status?, show_name?, package_id? }` | D2 "Tambah nama" (full session → `waitlist`, else `ditahan`; with a package → `lunas`) |
+| PATCH | `/api/admin/sessions/:id` | `{ teacher_id?, capacity?, status?: 'scheduled' \| 'cancelled', class_id?, start?, end? }` | D2 "Ubah sesi ini" (this date only) |
+| POST | `/api/admin/sessions/:id/bookings` | `{ name, phone?, source: 'CP' \| 'INV' \| 'Internal', status?, show_name?, package_id? }` | D2 "Tambah nama" (full session → `waitlist`, else `ditahan`; with a package → `lunas`) |
 | PATCH | `/api/admin/bookings/:id` | `{ name?, phone?, status?, show_name?, package_id?, attended?: '' \| 'tidak', credit_back? }` | D2 status dropdown / checkbox / "Pakai paket"; Paket: kehadiran, kembalikan kredit |
 | GET / POST | `/api/admin/packages` | POST `{ name, phone, type: 'regular:2', paid_on?, note? }` | Paket: the list (+ the types sold, from Konten › Pricing) / Tambah paket |
-| GET | `/api/admin/packages/lookup` | `?phone=&session=` | the packages of a WhatsApp number, each with `why` it cannot pay for that session (null = it can) |
+| GET | `/api/admin/packages/lookup` | `?phone=&session=` | the packages of a WhatsApp number, each with `why` it cannot pay for that session (null = it can), and the Asal remembered for that number (`source`) |
 | GET / PATCH | `/api/admin/packages/:id` | PATCH `{ name?, phone?, credits?, valid_days?, paid_on?, expires_on? (null = counted), note?, status?: 'active' \| 'void' }` | Paket: one package and the sessions it paid for / Ubah paket |
 | POST / GET / DELETE | `/api/admin/packages/:id/proof` | the image itself | Paket: bukti transfer (private) |
 | GET | `/api/admin/templates` | | D3 Jadwal mingguan tetap |
 | PUT | `/api/admin/templates` | `{ rows: [{ id?, weekday 1–7, start, end, class_id?, title?, category?, teacher_id?, capacity? }] }` (the whole list) | D3 "Simpan perubahan" |
-| POST | `/api/admin/weeks/release` | `{ start: YYYY-MM-DD }` (any day of the week) | D1 "Rilis minggu": put that week on the schedule from the template |
+| POST | `/api/admin/weeks/fill` | `{ start, from: 'copy' \| 'empty', source? }` | Jadwal: prepare a week by copying an earlier week (`source` = its Monday; same weekdays), or empty — days from today on. A new week is a draft. (`'template'` and `'last'` still work; the weekly pattern page is no longer linked) |
+| POST | `/api/admin/weeks/publish` | `{ start, published }` | Jadwal: "Rilis ke website" / "Tarik dari website" (back to draft) |
+| POST | `/api/admin/sessions` | `{ date, class_id, start, end, title?, category?, capacity?, teacher_id? }` | Jadwal: "Tambah sesi" on one date |
+| DELETE | `/api/admin/sessions/:id` | | Hapus a session nobody is written down for (409 otherwise: cancel it instead) |
 | GET | `/api/admin/content` | | D4 Konten: sections + fields (with the site's own text as defaults) and the saved values |
 | PUT | `/api/admin/content` | `{ values: { key: value } }` (only what changed) | D4 "Simpan". A value equal to the site's own text deletes the row, so the page is back to its HTML |
 | POST | `/api/admin/media` | the image itself (`content-type: image/webp \| image/jpeg \| image/png`, ≤ 1.4 MB) | D4 "Ganti" photo → `{ url }` |
@@ -71,8 +74,9 @@ npm test                           # unit tests for the pure helpers
 
 Rules worth knowing:
 - **Terisi** = `ditahan` + `lunas`. **Belum bayar** = `ditahan`. Waitlist order = when the name was added.
+- **Pricing categories and the You photos are the admin's.** `pricing.packages` is `{ tabs: [{ id, label, note, items }] }` (1–6 categories, 1–4 tickets each; a value saved in the old keyed shape is read as the same tabs); pricing-data.js rebuilds the tab buttons from it. `you.photos` is 1 or more photos `{ src, link, cap, alt }` (500 is only a safety cap); the site Worker refills the 12-slice wheel with the first 12 (fewer repeat, repeats hidden from screen readers). With more than 12 it also writes the whole list into a JSON script after the wheel, and `you-more.js` swaps the next photo into each slice as it passes the hidden side of the wheel (3 o'clock on desktop, 6 o'clock on phones), never showing one photo twice.
 - **Konten never edits the site's files.** The HTML in `prototypes/home-v1` stays the default; D1 table `content` holds only what an admin changed, and the site Worker applies it per page (a few seconds after Simpan). `npm test` checks that every default in `src/site-content.js` is still on its page, so update that file when the site's copy changes. Studio/You photos are not in Konten yet; the class/teacher lists are in Kelas & Pengajar.
-- **Weeks are released by hand.** Nothing appears on the schedule until the admin releases that week (`/api/admin/weeks/release`): it makes the week's sessions from the weekly template, for days from today on. Pressing it again only adds what is missing. `GET /api/admin/week` says whether the week is released and how many template rows are still missing (`release`).
+- **Weeks are prepared, then released.** A week starts as a draft (table `weeks`, published = 0: only the dashboard sees it) when it is filled (`/weeks/fill`) or a session is added; "Rilis ke website" (`/weeks/publish`) shows it on the site. Weeks without a row (from before) are on the site. Older note: Nothing appears on the schedule until the admin releases that week (`/api/admin/weeks/release`): it makes the week's sessions from the weekly template, for days from today on. Pressing it again only adds what is missing. `GET /api/admin/week` says whether the week is released and how many template rows are still missing (`release`).
 - Saving the weekly template changes **already released** sessions from today on: rows removed → their sessions go if nobody is booked; rows changed → their sessions follow (bookings kept), except dates the admin changed by hand (`overridden`). It never releases new weeks.
 - Writes need a JSON body and are refused from another origin.
 - Login: codes live 10 minutes with 5 guesses each, at most 3 codes per email per 15 minutes; only hashes of codes and
@@ -121,6 +125,13 @@ site deploy copies that file into D1. Once it is `false`, the dashboard is the s
 with a schedule `window.PoisedReleases` (src/schedule.js → `siteReleases`): released sessions from today on, cancelled
 ones left out, spots = Ditahan + Lunas, waitlist as a count (no names). Changes in menu Jadwal (Rilis minggu, Ubah sesi,
 Batalkan sesi, names added) show on the site within a few seconds; new weeks appear only after "Rilis minggu".
+
+## Member
+
+Menu Member lists everyone ever written down, one row per WhatsApp number (src/members.js): how often they came,
+no-shows, upcoming sessions, Asal, active packages, and whether they already had a **free trial** (marked by hand in
+the member's dialog; "Tambah nama" warns when that number had one). Table `members` keeps only what belongs to the
+person (Asal, trial_at, note); the rest is counted from bookings. Exported as the sheet "Member".
 
 ## Paket (class credits)
 

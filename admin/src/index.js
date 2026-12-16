@@ -9,13 +9,14 @@ import { json, errorResponse, readJson, HttpError, int } from './http.js';
 import { requireAdmin, requireSameOrigin, currentAdmin, requestCode, verifyCode, logout } from './auth.js';
 import {
   getWeek, getSession, updateSession, addBooking, updateBooking,
-  getTemplates, saveTemplates, releaseWeek, getOptions, getPublicSchedule, getCalendar,
+  getTemplates, saveTemplates, releaseWeek, fillWeek, publishWeek, createSession, deleteSession, getOptions, getPublicSchedule, getCalendar,
 } from './schedule.js';
 import { getContent, saveContent, uploadMedia, serveMedia } from './content.js';
 import { getCatalog, saveClass, saveTeacher, removeClass, removeTeacher } from './catalog.js';
 import { getSettings, saveSettings } from './settings.js';
 import { uploadProof, serveProof, deleteProof, dataStats, clearOld, exportXlsx } from './records.js';
 import { listActivity } from './activity.js';
+import { listMembers, getMember, updateMember } from './members.js';
 import {
   listPackages, getPackage, createPackage, updatePackage, lookup, uploadPackageProof, servePackageProof, deletePackageProof,
 } from './packages.js';
@@ -43,6 +44,10 @@ const routes = [
   ['PATCH', /^\/api\/admin\/bookings\/(\d+)$/, async ({ env, m, request, email }) => updateBooking(env, id(m), await readJson(request), email), ADMIN],
   ['GET', /^\/api\/admin\/templates$/, ({ env }) => getTemplates(env), ADMIN],
   ['PUT', /^\/api\/admin\/templates$/, async ({ env, request, email }) => saveTemplates(env, await readJson(request), email), ADMIN],
+  ['POST', /^\/api\/admin\/weeks\/fill$/, async ({ env, request, email }) => fillWeek(env, await readJson(request), email), ADMIN],
+  ['POST', /^\/api\/admin\/weeks\/publish$/, async ({ env, request, email }) => publishWeek(env, await readJson(request), email), ADMIN],
+  ['POST', /^\/api\/admin\/sessions$/, async ({ env, request, email }) => createSession(env, await readJson(request), email), ADMIN],
+  ['DELETE', /^\/api\/admin\/sessions\/(\d+)$/, ({ env, m, email }) => deleteSession(env, id(m), email), ADMIN],
   ['POST', /^\/api\/admin\/weeks\/release$/, async ({ env, request, email }) => releaseWeek(env, await readJson(request), email), ADMIN],
   ['GET', /^\/api\/admin\/content$/, ({ env }) => getContent(env), ADMIN],
   ['PUT', /^\/api\/admin\/content$/, async ({ env, request, email }) => saveContent(env, await readJson(request), email), ADMIN],
@@ -50,6 +55,9 @@ const routes = [
   ['POST', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, request, m, email }) => uploadProof(request, env, id(m), email), ADMIN],
   ['GET', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, m }) => serveProof(env, id(m)), ADMIN],
   ['DELETE', /^\/api\/admin\/bookings\/(\d+)\/proof$/, ({ env, m, email }) => deleteProof(env, id(m), email), ADMIN],
+  ['GET', /^\/api\/admin\/members$/, ({ env }) => listMembers(env), ADMIN],
+  ['GET', /^\/api\/admin\/members\/(\d{9,15})$/, ({ env, m }) => getMember(env, m[1]), ADMIN],
+  ['PATCH', /^\/api\/admin\/members\/(\d{9,15})$/, async ({ env, m, request, email }) => updateMember(env, m[1], await readJson(request), email), ADMIN],
   ['GET', /^\/api\/admin\/packages$/, ({ env }) => listPackages(env), ADMIN],
   ['POST', /^\/api\/admin\/packages$/, async ({ env, request, email }) => createPackage(env, await readJson(request), email), ADMIN],
   ['GET', /^\/api\/admin\/packages\/lookup$/, ({ env, url }) => lookup(env, url), ADMIN],

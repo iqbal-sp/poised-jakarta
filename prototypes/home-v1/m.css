@@ -354,7 +354,10 @@ html:has(body.m){scroll-behavior:smooth}
 .m-pr__eyebrow{position:relative;font:400 13px/1 var(--sans);color:#FF9370}   /* sentence case, no tracking */
 .m-pr__title{position:relative;margin-top:14px;font:400 46px/48px var(--serif);color:#FFB197}
 /* one joined rail under both tabs (no gap): each tab's underline runs into the next, the active part lit */
-.m-pr__tabs{position:relative;margin-top:24px;display:flex;gap:0}
+.m-pr__tabs{position:relative;margin-top:24px;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.m-pr__tabs::-webkit-scrollbar{display:none}
+.m-pr__tabs.is-scroll{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:24px}
+.m-pr__tabs.is-scroll.is-end{-webkit-mask-image:none;mask-image:none}
 .m-pr__tab{position:relative;padding:0 12px 9px;white-space:nowrap;font:400 14px/1 var(--sans);color:rgba(255,177,151,.6);transition:color .4s ease}
 .m-pr__tab:first-child{padding-left:0}
 .m-pr__tab:last-child{padding-right:0}

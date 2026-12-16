@@ -51,7 +51,7 @@
   }
 
   // ---------------- Riwayat aktivitas: who did what, newest first; filter by admin; "Muat lagi" for older
-  let logItems = [], logMore = false, logActor = '', logActors = [];
+  let logItems = [], logMore = false, logActor = '', logActors = [], logLoading = true;
   const logTime = iso => {
     const d = new Date(new Date(iso).getTime() + 7 * 3600e3), ymd = d.toISOString().slice(0, 10);
     return `${Number(ymd.slice(8))} ${['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][Number(ymd.slice(5, 7)) - 1]} · ${d.toISOString().slice(11, 16)}`;
@@ -65,6 +65,7 @@
       <div class="tray__card"><div class="log" id="log-list">${logListHTML()}</div></div></section>`;
   }
   function logListHTML() {
+    if (logLoading && !logItems.length) return Admin.loadingHTML('Memuat riwayat…');
     if (!logItems.length) return '<p class="tbl__empty">Belum ada aktivitas.</p>';
     return logItems.map(it => `<div class="log__row">
         <span class="log__who" title="${esc(it.actor)}"><i aria-hidden="true">${esc(shortWho(it.actor)[0].toUpperCase())}</i>${esc(shortWho(it.actor))}</span>
@@ -76,10 +77,22 @@
     const q = new URLSearchParams({ limit: 30 });
     if (logActor) q.set('actor', logActor);
     if (more && logItems.length) q.set('before', logItems[logItems.length - 1].id);
+    // "Muat lagi" spins; a new filter dims the list until the answer is in
+    const moreBtn = more ? document.getElementById('log-more') : null;
+    const state = moreBtn ? Admin.busyButton(moreBtn, 'Memuat…') : null;
+    const list = document.getElementById('log-list');
+    if (!more) list?.classList.add('is-loading-soft');
+    logLoading = true;
     try {
       const r = await api(`/api/admin/activity?${q}`);
       logItems = more ? [...logItems, ...r.items] : r.items; logMore = r.more; logActors = r.actors;
-    } catch (err) { toast(err.message, { error: true }); return; }
+    } catch (err) {
+      logLoading = false; state?.fail(); list?.classList.remove('is-loading-soft');
+      if (more) toast(err.message, { error: true });
+      else Admin.inlineError(document.getElementById('log-list'), err, () => loadLog(), { title: 'Riwayat belum bisa dimuat' });
+      return;
+    }
+    logLoading = false;
     const tray = document.getElementById('tray-log');
     if (tray) tray.outerHTML = logHTML();
   }
@@ -108,7 +121,7 @@
     return `<section class="tray" id="tray-data">
       <div class="tray__head"><span class="tray__title">Data peserta</span><span class="tray__meta">unduh, lalu bersihkan yang lama</span></div>
       <div class="tray__card">
-        ${rowHTML('Unduh data', 'File Excel: satu baris per nama, ringkasan per sesi, dan daftar paket.', `<div class="st-dl">
+        ${rowHTML('Unduh data', 'File Excel: satu baris per nama, ringkasan per sesi, daftar member dan paket.', `<div class="st-dl">
           <label class="st-dl__f"><span>Dari</span><input class="input input--lg" type="date" id="dl-from"></label>
           <label class="st-dl__f"><span>Sampai</span><input class="input input--lg" type="date" id="dl-to"></label>
           <button type="button" class="btn st-dl__go" id="dl-go">${icon('chart', 16)}Unduh Excel</button></div>`)}
@@ -148,23 +161,34 @@
     if (e.target.closest('#dl-go')) {
       const from = document.getElementById('dl-from').value, to = document.getElementById('dl-to').value;
       if (from && to && from > to) { toast('Tanggal "Dari" harus sebelum "Sampai".', { error: true }); return; }
-      const a = document.createElement('a');
-      a.href = `/api/admin/export.xlsx?${new URLSearchParams({ ...(from && { from }), ...(to && { to }) })}`;
-      a.download = ''; document.body.append(a); a.click(); a.remove();
-      toast('Mengunduh file Excel…');
-      setTimeout(loadLog, 2500);
+      // made on the server first (a few seconds with many names), then saved: the button says which part it is in
+      const btn = e.target.closest('#dl-go'); if (btn.disabled) return;
+      const state = Admin.busyButton(btn, 'Menyiapkan file…', { slow: 'Masih menyiapkan file…' });
+      try {
+        const res = await Admin.send(`/api/admin/export.xlsx?${new URLSearchParams({ ...(from && { from }), ...(to && { to }) })}`, {}, 60000);
+        if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.error || 'File Excel gagal dibuat. Coba lagi.'); }
+        const name = (res.headers.get('content-disposition') || '').match(/filename="([^"]+)"/)?.[1] || 'poised-data.xlsx';
+        const url = URL.createObjectURL(await res.blob());
+        const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        state.done('Terunduh');
+        toast(`File ${name} terunduh. Cek folder Downloads.`);
+        loadLog();
+      } catch (err) { state.fail(); toast(err.message, { error: true }); }
       return;
     }
     const go = e.target.closest('#clr-go');
     if (go && !go.disabled) {
       const o = stats.old, before = go.dataset.before;
-      if (!confirm(`Hapus ${o.sessions} sesi, ${o.bookings} nama dan ${o.proofs} bukti transfer sebelum ${longDate(before)}?\n\nIni tidak bisa dibatalkan. Pastikan file Excel-nya sudah diunduh.`)) return;
-      go.disabled = true; go.textContent = 'Menghapus…';
-      try {
-        const r = await api('/api/admin/data/clear', { method: 'POST', body: { before } });
-        toast(`Terhapus: ${r.deleted.sessions} sesi, ${r.deleted.bookings} nama, ${r.deleted.proofs} bukti transfer.`);
-      } catch (err) { toast(err.message, { error: true }); }
-      go.textContent = 'Hapus data lama';
+      const r = await Admin.confirmAction({
+        title: `Hapus data sebelum ${longDate(before)}?`,
+        body: `${o.sessions} sesi, ${o.bookings} nama dan ${o.proofs} bukti transfer dihapus untuk selamanya, juga paket yang sudah selesai. Pastikan file Excel-nya sudah diunduh.`,
+        confirm: 'Hapus untuk selamanya', busy: 'Menghapus…', done: 'Terhapus',
+        busyText: 'Sedang menghapus data lama. Ini bisa makan beberapa detik…',
+        run: () => api('/api/admin/data/clear', { method: 'POST', body: { before } }),
+      });
+      if (!r) return;
+      toast(`Terhapus: ${r.deleted.sessions} sesi, ${r.deleted.bookings} nama, ${r.deleted.packages || 0} paket, ${r.deleted.proofs} bukti transfer.`);
       stats = { today: stats.today }; loadData(); loadLog();
     }
   });
@@ -192,15 +216,16 @@
     const keys = dirtyKeys();
     const body = {};
     if (keys.length) body.values = Object.fromEntries(keys.map(k => [k, cur[k]]));
-    saveBtn.disabled = true; saveBtn.textContent = 'Menyimpan…';
+    const state = Admin.busyButton(saveBtn, 'Menyimpan…');
     try {
       load(await api('/api/admin/settings', { method: 'PUT', body }));
-      toast('Tersimpan. Website sudah diperbarui.');
+      state.done('Tersimpan', refresh);
+      toast('Pengaturan tersimpan. Website sudah diperbarui.');
       loadLog();
     } catch (err) {
+      state.fail(); refresh();
       toast(err.message, { error: true });
-      refresh();
-    } finally { saveBtn.textContent = 'Simpan'; }
+    }
   }
   saveBtn.addEventListener('click', save);
   document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (!saveBtn.disabled) save(); } });

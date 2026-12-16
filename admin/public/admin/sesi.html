@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/admin/assets/app.css?v=46">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=66">
 </head>
 <body data-nav="jadwal" data-page="sesi">
   <div class="app">
@@ -45,10 +45,13 @@
             <div class="tbl__row r-add">
               <label class="field"><span class="field__label">Nama</span><input class="input" name="name" placeholder="Nama lengkap" required maxlength="80" autocomplete="off"></label>
               <label class="field"><span class="field__label">No. WhatsApp</span><input class="input" name="phone" placeholder="+62" maxlength="30" inputmode="tel" autocomplete="off"></label>
+              <p class="r-add__trial" id="add-trial" role="status" hidden></p>
               <div class="r-add__pkg" id="add-pkg" hidden>
                 <label class="field"><span class="field__label">Pakai paket</span><select class="select" name="package_id" id="add-pkg-sel"></select></label>
                 <p class="r-add__pkginfo" id="add-pkg-info"></p>
               </div>
+              <label class="field"><span class="field__label">Asal <span class="r-add__src-hint" id="add-src-hint" hidden>terisi otomatis</span></span>
+                <select class="select" name="source" required><option value="" disabled selected>Pilih asal</option><option>CP</option><option>INV</option><option>Internal</option></select></label>
               <label class="field"><span class="field__label">Status</span>
                 <select class="select" name="status"><option value="ditahan">Ditahan</option><option value="lunas">Lunas</option><option value="waitlist">Waitlist</option></select></label>
               <label class="r-add__show"><input class="check" type="checkbox" name="show_name" checked>Tampilkan nama</label>
@@ -66,11 +69,14 @@
   <dialog class="dlg" id="dlg">
     <form class="dlg__body" method="dialog" id="dlg-form">
       <div><h2 class="dlg__title" id="dlg-title"></h2><p class="dlg__sub" id="dlg-sub"></p></div>
-      <div class="dlg__row">
+      <div class="sx-form">
+        <label class="field sx-wide"><span class="field__label">Kelas</span><select class="select" id="dlg-class"></select></label>
+        <label class="field"><span class="field__label">Mulai</span><input class="input" id="dlg-start" type="time" required></label>
+        <label class="field"><span class="field__label">Selesai</span><input class="input" id="dlg-end" type="time" required></label>
         <label class="field"><span class="field__label">Pengajar</span><select class="select" name="teacher_id" id="dlg-teacher"></select></label>
         <label class="field"><span class="field__label">Kuota</span><input class="input" name="capacity" id="dlg-capacity" type="number" min="1" max="50" inputmode="numeric"></label>
       </div>
-      <div class="hint"><span>Perubahan hanya berlaku untuk tanggal ini. Untuk mengubah setiap minggu, pakai <a href="/admin/jadwal-mingguan" style="font-weight:600;text-decoration:underline">Jadwal mingguan tetap</a>.</span></div>
+      <div class="hint"><span>Perubahan hanya untuk tanggal ini.</span></div>
       <p class="form-error" id="dlg-error" hidden></p>
       <div class="dlg__foot">
         <button class="btn btn--text btn--danger" type="button" id="dlg-cancel-session"></button>
@@ -91,8 +97,8 @@
   </dialog>
   <input type="file" id="proof-input" accept="image/jpeg,image/png,image/webp" hidden>
 
-  <script src="/admin/assets/icons.js?v=2"></script>
-  <script src="/admin/assets/app.js?v=13"></script>
-  <script src="/admin/assets/sesi.js?v=15"></script>
+  <script src="/admin/assets/icons.js?v=4"></script>
+  <script src="/admin/assets/app.js?v=19"></script>
+  <script src="/admin/assets/sesi.js?v=23"></script>
 </body>
 </html>
