@@ -9,7 +9,9 @@
    DATA: classes, teachers and times are the client's "Poised Schedule 10-13 Dec 26.docx" (opening week, Thu–Sun),
    copied as written (times "12:10 - 12.55" tidied to 12:10–12:55), and "Jadwal 14-20 Desember 2026.pdf" (start times
    only: each slot ends as in the opening week — Express :55, weekday evenings 60 min, weekend 08:00 and Sunday 09:30
-   75 min, the rest 60 min). Categories follow the class list in the studio docs. Capacity, spots taken and waitlist names are SAMPLE until the admin dashboard (Jadwal) feeds real sessions.
+   75 min, the rest 60 min). Categories follow the class list in the studio docs. The weeks below are the fallback (their spot numbers are sample):
+   once the dashboard is the source (settings.site_schedule_sync = false), the site Worker puts the released sessions
+   of menu Jadwal in window.PoisedReleases — real spots and waitlist counts, no names — and rolling() uses those.
 
    API: PoisedSchedule.rolling() → { days: [{ iso, date, ss, newWeek }], today, label, range }
         PoisedSchedule.sessionHTML(days, dayIdx, sIdx, { classLink, metaCat }) → one session row (article.sched__session);
@@ -120,7 +122,9 @@
     const today = new Date(now); today.setHours(0, 0, 0, 0);
     const nowMin = now.getHours() * 60 + now.getMinutes();
     const byDate = new Map();
-    RELEASES.forEach((r, ri) => r.days.forEach(([iso, ss], k) => byDate.set(iso, { iso, ss, newWeek: k === 0 && ri > 0, release: r })));
+    // the dashboard's sessions (menu Jadwal, via the site Worker) once it is the source; else the weeks above
+    const source = Array.isArray(window.PoisedReleases) ? window.PoisedReleases : RELEASES;
+    source.forEach((r, ri) => r.days.forEach(([iso, ss], k) => byDate.set(iso, { iso, ss, newWeek: k === 0 && ri > 0, release: r })));
     const days = [...byDate.values()]
       .map(d => ({ ...d, date: parse(d.iso) }))
       .filter(d => d.date >= today)
@@ -168,10 +172,10 @@
 
   function sessionHTML(days, dayIdx, sIdx, opts = {}) {
     const s = days[dayIdx].ss[sIdx];
-    const [start, end, name, teacher, cat, cap, booked, waitlist = []] = s;
+    const [start, end, name, teacher, cat, cap, booked, waitlist = [], wlCount = waitlist.length] = s;
     const left = Math.max(0, cap - booked), full = left === 0;
     const when = `${fmt(days[dayIdx].date)} at ${start}`;
-    const spots = full ? `Full · ${waitlist.length} on waitlist` : left === 1 ? '1 spot left' : `${left} of ${cap} spots left`;
+    const spots = full ? `Full · ${wlCount} on waitlist` : left === 1 ? '1 spot left' : `${left} of ${cap} spots left`;
     const dots = Array.from({ length: cap }, (_, k) => `<i class="${k < booked ? 'is-taken' : ''}"></i>`).join('');
     const action = full
       ? waitBtn(wa(`Hi Poised! Please add me to the waitlist for ${name} (${teacher}) on ${when}.`))
@@ -189,7 +193,7 @@
           })()
         : '<p>This session is full. The week ahead is posted every weekend.</p>';
       detail = `<div class="sched__detail"><div class="sched__panel">
-          <div class="sched__waitlist"><p class="sched__wl-label">Waitlist (${waitlist.length})</p><span class="sched__wl-names">${waitlist.map((n, k) => `<span class="sched__wl-name">${k + 1}. ${esc(n)}</span>`).join('')}</span></div>
+          <div class="sched__waitlist"><p class="sched__wl-label">Waitlist (${wlCount})</p>${waitlist.length ? `<span class="sched__wl-names">${waitlist.map((n, k) => `<span class="sched__wl-name">${k + 1}. ${esc(n)}</span>`).join('')}</span>` : ''}</div>
           <div class="sched__next">${next}</div>
         </div></div>`;
     }

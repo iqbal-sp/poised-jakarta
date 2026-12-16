@@ -372,6 +372,35 @@ const publicName = name => {
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0];
 };
 
+// =========================================================== the website's schedule (site Worker)
+// Once site_schedule_sync is off, the website shows the sessions released here instead of its own schedule-data.js:
+// from today on, cancelled ones left out, in the shape schedule-data.js uses (window.PoisedReleases, one entry per
+// week). Spots come from the names written down (Ditahan + Lunas); the waitlist is a count only — no names leave the
+// dashboard. null while the site still runs on its own file.
+const BLN_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export async function siteReleases(db) {
+  const sync = await db.prepare(`SELECT value FROM settings WHERE key = 'site_schedule_sync'`).first();
+  if (sync?.value === 'true') return null;
+  const { results } = await db.prepare(
+    `SELECT ${SESSION_COLUMNS} ${SESSION_FROM}
+     WHERE s.date >= ?1 AND s.status = 'scheduled'
+     GROUP BY s.id ORDER BY s.date, s.start_time, s.title`,
+  ).bind(jakartaToday()).all();
+  const weeks = [];
+  for (const r of results) {
+    const mon = mondayOf(r.date);
+    let w = weeks[weeks.length - 1];
+    if (!w || w.mon !== mon) {
+      const sun = addDays(mon, 6), m1 = BLN_EN[Number(mon.slice(5, 7)) - 1], m2 = BLN_EN[Number(sun.slice(5, 7)) - 1];
+      weeks.push(w = { mon, week: `${Number(mon.slice(8))}${m1 === m2 ? '' : ` ${m1}`} – ${Number(sun.slice(8))} ${m2} ${sun.slice(0, 4)}`, days: [] });
+    }
+    let d = w.days[w.days.length - 1];
+    if (!d || d[0] !== r.date) w.days.push(d = [r.date, []]);
+    d[1].push([r.start_time, r.end_time, r.title, r.teacher_call || r.teacher_name || '', r.category, r.capacity, r.filled, [], r.waitlist]);
+  }
+  return weeks.map(({ week, days }) => ({ week, days }));
+}
+
 export async function getPublicSchedule(env, fromParam, toParam) {
   const today = jakartaToday();
   const from = fromParam && isValidDate(fromParam) ? fromParam : today;

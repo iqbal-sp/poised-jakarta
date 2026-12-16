@@ -114,6 +114,14 @@ npx wrangler d1 execute poised-admin --remote --command "UPDATE settings SET val
 New addresses must also be verified destinations of Cloudflare Email Routing, or the login code never arrives:
 `npx wrangler email routing addresses create a@example.com` (the owner clicks the link Cloudflare emails them).
 
+## The website's schedule
+
+While `settings.site_schedule_sync` is `true`, the website shows its own `prototypes/home-v1/schedule-data.js` and every
+site deploy copies that file into D1. Once it is `false`, the dashboard is the source: the site Worker gives the pages
+with a schedule `window.PoisedReleases` (src/schedule.js → `siteReleases`): released sessions from today on, cancelled
+ones left out, spots = Ditahan + Lunas, waitlist as a count (no names). Changes in menu Jadwal (Rilis minggu, Ubah sesi,
+Batalkan sesi, names added) show on the site within a few seconds; new weeks appear only after "Rilis minggu".
+
 ## Paket (class credits)
 
 Packages are bought over WhatsApp and written down by an admin (menu Paket); nothing is paid through the dashboard.
