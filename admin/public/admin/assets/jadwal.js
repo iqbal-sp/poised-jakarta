@@ -151,14 +151,18 @@ Admin.start(async () => {
     if (s.status === 'cancelled') filled = '<span class="pill pill--dibatalkan">Dibatalkan</span>';
     else if (s.full) filled = `<span class="pill pill--penuh">Penuh · ${s.filled}/${s.capacity}</span><span class="s-count is-full">${s.filled}/${s.capacity}</span>`;
     else filled = `<span class="meter"><span class="meter__bar"><i style="width:${Math.round(s.filled / s.capacity * 100)}%"></i></span>${s.filled}/${s.capacity}</span>`;
-    return `<a class="tbl__row r-sess${s.status === 'cancelled' ? ' is-cancelled' : ''}" href="/admin/sesi?id=${s.id}">
+    // the row opens the session (its title link stretches over the row); the bin removes it: deleted outright while
+    // nobody is written down, otherwise cancelled (names stay on record). Not for past days or cancelled sessions.
+    const canRemove = s.status === 'scheduled' && s.date >= week.week.today;
+    const act = canRemove ? `<button type="button" class="s-act" data-remove="${s.id}" aria-label="${s.names ? 'Batalkan' : 'Hapus'} ${esc(s.title)} ${esc(s.start)}" title="${s.names ? 'Batalkan sesi' : 'Hapus sesi'}">${icon('hapus', 16)}</button>` : '';
+    return `<div class="tbl__row r-sess is-link${s.status === 'cancelled' ? ' is-cancelled' : ''}" data-sess="${s.id}">
       <span class="s-time"><span class="s-start">${esc(s.start)}</span><span class="s-dash"> – </span><span class="s-end">${esc(s.end)}</span></span>
-      <span class="s-main"><div class="s-name">${esc(s.title)}${s.full && s.status !== 'cancelled' ? '<span class="s-badge">Penuh</span>' : ''}</div><div class="s-cat">${s.teacher ? `<span class="s-who">${esc(s.teacher.name)} · </span>` : ''}${esc(s.category)}</div></span>
+      <span class="s-main"><div class="s-name"><a class="s-link" href="/admin/sesi?id=${s.id}">${esc(s.title)}</a>${s.full && s.status !== 'cancelled' ? '<span class="s-badge">Penuh</span>' : ''}</div><div class="s-cat">${s.teacher ? `<span class="s-who">${esc(s.teacher.name)} · </span>` : ''}${esc(s.category)}</div></span>
       <span class="s-teacher">${esc(s.teacher?.name || '—')}</span>
       <span class="s-fill">${filled}</span>
       <span class="s-wait${s.waitlist ? ' has' : ''}">${s.waitlist || '—'}</span>
-      <span class="s-go">${icon('chevron-right', 16)}</span>
-    </a>`;
+      <span class="s-go">${act}<span class="s-chev">${icon('chevron-right', 16)}</span></span>
+    </div>`;
   }
 
   // one tray per day, as in Figma (1614:10421): "Senin 14 Des … 4 sesi", then the card with the sessions
@@ -295,6 +299,44 @@ Admin.start(async () => {
     } catch (err) { state.fail(); $('sess-error').textContent = err.message; $('sess-error').hidden = false; }
   });
   $('list').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) { e.preventDefault(); openAddSession(b.dataset.add); } });
+
+  const published = () => week.publish.state === 'published';
+  // remove a session from the list: delete it if nobody is written down, otherwise cancel it (names stay on record,
+  // package credits come back on their own, the website drops it)
+  $('list').addEventListener('click', async e => {
+    const b = e.target.closest('[data-remove]'); if (!b) return;
+    e.preventDefault();
+    const s = week.days.flatMap(d => d.sessions).find(x => String(x.id) === b.dataset.remove); if (!s) return;
+    const when = `${fmt.long(s.date)} · ${s.start} – ${s.end}${s.teacher ? ` · ${s.teacher.name}` : ''}`;
+    const rowEl = b.closest('.tbl__row');
+    let res;
+    if (!s.names) {
+      res = await Admin.confirmAction({
+        title: `Hapus ${s.title}?`, danger: true,
+        body: `${when}. Belum ada nama di sesi ini, jadi sesinya dihapus dari jadwal${published() ? ' dan website' : ''}.`,
+        confirm: 'Hapus sesi', busy: 'Menghapus…', done: 'Terhapus',
+        busyText: `Sedang menghapus ${s.title} ${s.start}…`,
+        run: () => api(`/api/admin/sessions/${s.id}`, { method: 'DELETE' }),
+      });
+      if (!res) return;
+      await Admin.fadeOut(rowEl); week = res; render();
+      toast(`${s.title} ${fmt.dayLong(s.date)} ${s.start} dihapus dari jadwal.`);
+      return;
+    }
+    const who = [s.filled ? `${s.filled} peserta` : '', s.waitlist ? `${s.waitlist} waitlist` : ''].filter(Boolean).join(' dan ');
+    res = await Admin.confirmAction({
+      title: `Batalkan ${s.title}?`, danger: true,
+      body: `${when}. Sesi ini sudah ada namanya, jadi tidak dihapus tapi ditandai Dibatalkan${published() ? ' dan hilang dari website' : ''}. Catatan nama tetap tersimpan.`
+        + (s.on_package ? ` Kredit paket ${s.on_package} peserta otomatis kembali.` : '')
+        + (who ? ` Jangan lupa kabari ${who} lewat WhatsApp.` : ''),
+      confirm: 'Batalkan sesi', busy: 'Membatalkan…', done: 'Dibatalkan',
+      busyText: `Sedang membatalkan ${s.title} ${s.start}…`,
+      run: () => api(`/api/admin/sessions/${s.id}`, { method: 'PATCH', body: { status: 'cancelled' } }),
+    });
+    if (!res) return;
+    await load(start);
+    toast(`${s.title} ${fmt.dayLong(s.date)} ${s.start} dibatalkan.${who ? ` Kabari ${who} lewat WhatsApp.` : ''}`);
+  });
 
   // ---------------- calendar popover
   const cal = $('cal'); let calMonth = '';

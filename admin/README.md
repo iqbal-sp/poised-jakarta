@@ -44,7 +44,7 @@ npm test                           # unit tests for the pure helpers
 | GET | `/api/admin/calendar` | `?month=YYYY-MM` | calendar popover: dates with sessions |
 | GET | `/api/admin/week` | `?start=YYYY-MM-DD` (any day; snapped to Monday) | D1 Jadwal: stats + days + sessions |
 | GET | `/api/admin/sessions/:id` | | D2 Detail sesi: participants, waitlist, cancelled |
-| PATCH | `/api/admin/sessions/:id` | `{ teacher_id?, capacity?, status?: 'scheduled' \| 'cancelled', class_id?, start?, end? }` | D2 "Ubah sesi ini" (this date only) |
+| PATCH | `/api/admin/sessions/:id` | `{ teacher_id?, capacity?, status?: 'scheduled' \| 'cancelled', class_id?, start?, end? }` | D2 "Ubah sesi ini" (this date only); also the bin on a Jadwal row (`status: 'cancelled'` when names are written down) |
 | POST | `/api/admin/sessions/:id/bookings` | `{ name, phone?, source: 'CP' \| 'INV' \| 'Internal', status?, show_name?, package_id? }` | D2 "Tambah nama" (full session → `waitlist`, else `ditahan`; with a package → `lunas`) |
 | PATCH | `/api/admin/bookings/:id` | `{ name?, phone?, status?, show_name?, package_id?, attended?: '' \| 'tidak', credit_back? }` | D2 status dropdown / checkbox / "Pakai paket"; Paket: kehadiran, kembalikan kredit |
 | GET / POST | `/api/admin/packages` | POST `{ name, phone, type: 'regular:2', paid_on?, note? }` | Paket: the list (+ the types sold, from Konten › Pricing) / Tambah paket |
@@ -141,7 +141,8 @@ First Timer, SCBD and single classes stay per class. A package is found again by
 62…). What is left and until when is never stored — `src/packages.js` counts it from the bookings that use it:
 
 - **used** = names in a session (Ditahan/Lunas) with that package, unless the admin gave the credit back. A no-show
-  ("Tidak datang") still uses the credit, as the FAQ says; cancelling in time is Batal and does not.
+  ("Tidak datang") still uses the credit, as the FAQ says; cancelling in time is Batal and does not. A session the studio
+  cancels (Batalkan sesi) uses no credit: its names keep their package, and the credit comes back on its own.
 - **starts** at the first session booked with it; **expires** = starts + `valid_days` − 1, unless set by hand.
 - It can pay for a session when it is not cancelled, has a credit left, the session is not after it expires, and —
   for Express credits — the session is an Express class. Checked on every add, attach, status change and credit change.

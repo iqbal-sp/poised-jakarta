@@ -31,3 +31,11 @@ test('validation helpers', () => {
   assert.throws(() => int(0, 'Kuota', { min: 1, max: 50 }), HttpError);
   assert.throws(() => oneOf('paid', 'Status', ['lunas']), HttpError);
 });
+
+import { shape } from '../src/packages.js';
+test('a cancelled session gives its package credit back', () => {
+  const p = { id: 1, credits: 5, valid_days: 35, cleared_used: 0, cleared_first: null, status: 'active', expires_on: null, paid_on: '2026-12-01' };
+  const use = (date, extra = {}) => ({ status: 'lunas', credit_back: 0, date, session_status: 'scheduled', ...extra });
+  assert.equal(shape(p, [use('2026-12-10'), use('2026-12-12')], '2026-12-15').left, 3);
+  assert.equal(shape(p, [use('2026-12-10'), use('2026-12-12', { session_status: 'cancelled' })], '2026-12-15').left, 4);
+});

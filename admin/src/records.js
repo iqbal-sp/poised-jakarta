@@ -111,7 +111,7 @@ export async function clearOld(env, body, email) {
   const gone = (await packagesWhere(db)).filter(p =>
     (p.expires && p.expires < before) || ((p.state === 'habis' || p.state === 'batal') && (p.last || p.paid_on) < before)).map(p => p.id);
   const inGone = gone.length ? gone.join(',') : '0';
-  const oldUse = `FROM bookings b JOIN sessions s ON s.id = b.session_id WHERE b.package_id = packages.id AND s.date < ?1 AND b.status IN ('ditahan', 'lunas')`;
+  const oldUse = `FROM bookings b JOIN sessions s ON s.id = b.session_id WHERE b.package_id = packages.id AND s.date < ?1 AND b.status IN ('ditahan', 'lunas') AND s.status = 'scheduled'`;
   const pk = await db.batch([
     db.prepare(`UPDATE packages SET cleared_used = cleared_used + (SELECT count(*) ${oldUse} AND b.credit_back = 0),
         cleared_first = COALESCE(cleared_first, (SELECT min(s.date) ${oldUse}))

@@ -341,9 +341,9 @@ a.tbl__row:hover .s-go { transform: translateX(3px); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 /* session table columns (Jadwal): Figma proportions on wide screens, a tighter set on small laptop windows */
-:root { --s-cols: 120px minmax(220px, 1fr) 140px 170px 80px 32px; }
+:root { --s-cols: 120px minmax(220px, 1fr) 140px 170px 80px 64px; }
 @media (max-width: 1240px) {
-  :root { --s-cols: 104px minmax(170px, 1fr) 110px 132px 64px 20px; }
+  :root { --s-cols: 104px minmax(170px, 1fr) 110px 132px 64px 56px; }
   .meter__bar { width: 56px; }
   .main { padding-left: 40px; padding-right: 40px; }
 }
@@ -762,7 +762,7 @@ input[type="number"].input::-webkit-inner-spin-button { opacity: .4; }
   /* Jadwal: a card per session — times in a narrow column on the left; the class name (with a "Penuh" badge when
      full); under it teacher · category on one line and the spots taken on the right. No progress bar on phones. */
   .tbl__head.r-sess { display: none; }
-  .tbl__row.r-sess { grid-template-columns: 44px minmax(0, 1fr) auto 14px; grid-template-areas: "time name name go" "time cat fill go" "time wait wait go";
+  .tbl__row.r-sess { grid-template-columns: 44px minmax(0, 1fr) auto auto; grid-template-areas: "time name name go" "time cat fill go" "time wait wait go";
     column-gap: 12px; row-gap: 4px; padding: 14px 14px 14px 16px; align-items: center; }
   .r-sess .s-time { grid-area: time; align-self: start; display: flex; flex-direction: column; gap: 2px; padding-top: 1px; font-variant-numeric: tabular-nums; }
   .r-sess .s-start { font-size: 14px; font-weight: 600; line-height: 18px; color: var(--ink); }
@@ -1500,3 +1500,17 @@ button.tbl__row.r-mem:hover .pg-chev { color: var(--ink); transform: translateX(
   .gl__img { width: 64px; height: 76px; }
   .gl__acts { grid-column: 2; flex-direction: row; justify-content: space-between; align-items: center; }
 }
+
+/* Jadwal rows: the title link stretches over the whole row (so the row opens the session); the bin sits above it */
+.tbl__row.is-link { position: relative; cursor: pointer; }
+.tbl__row.is-link:hover { background: #FCFCFC; }
+.s-link { color: inherit; text-decoration: none; outline: none; }
+.s-link::after { content: ''; position: absolute; inset: 0; }
+.s-link:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 12px; }
+.r-sess .s-go { display: inline-flex; align-items: center; gap: 6px; }
+.s-chev { display: inline-flex; transition: transform .3s var(--ease), color .2s ease; }
+.tbl__row.is-link:hover .s-chev { transform: translateX(3px); color: var(--ink); }
+.s-act { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0;
+  border-radius: 8px; background: transparent; color: var(--faint); cursor: pointer; transition: background .2s ease, color .2s ease; }
+.s-act:hover, .s-act:focus-visible { background: var(--ox-soft); color: var(--ox); outline: none; }
+@media (max-width: 720px) { .s-act { width: 34px; height: 34px; } .r-sess .s-go { gap: 2px; } }

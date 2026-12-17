@@ -19,7 +19,8 @@ export function waKey(phone) {
 }
 
 export const STATE_LABEL = { belum: 'Belum dipakai', aktif: 'Aktif', habis: 'Habis', kedaluwarsa: 'Kedaluwarsa', batal: 'Dibatalkan' };
-const counted = u => u.status === 'ditahan' || u.status === 'lunas';
+// a seat in a session that still runs: a cancelled session gives the credit back on its own
+const counted = u => (u.status === 'ditahan' || u.status === 'lunas') && u.session_status !== 'cancelled';
 
 // p: a packages row; uses: its bookings joined with their session ({ id, status, credit_back, attended, date, … })
 export function shape(p, uses = [], today = jakartaToday()) {

@@ -21,7 +21,9 @@ const SESSION_COLUMNS = `
   s.overridden, s.teacher_id, t.name AS teacher_name, t.call_name AS teacher_call,
   COALESCE(SUM(b.status IN ('ditahan', 'lunas')), 0) AS filled,
   COALESCE(SUM(b.status = 'ditahan'), 0)            AS held,
-  COALESCE(SUM(b.status = 'waitlist'), 0)           AS waitlist`;
+  COALESCE(SUM(b.status = 'waitlist'), 0)           AS waitlist,
+  COUNT(b.id)                                       AS names,
+  COALESCE(SUM(b.status IN ('ditahan', 'lunas') AND b.package_id IS NOT NULL), 0) AS on_package`;
 const SESSION_FROM = `
   FROM sessions s
   LEFT JOIN teachers t ON t.id = s.teacher_id
@@ -31,7 +33,7 @@ const shapeSession = r => ({
   id: r.id, date: r.date, start: r.start_time, end: r.end_time, title: r.title, category: r.category,
   class_id: r.class_id, capacity: r.capacity, status: r.status, template_id: r.template_id, overridden: !!r.overridden,
   teacher: r.teacher_id ? { id: r.teacher_id, name: r.teacher_call || r.teacher_name } : null,
-  filled: r.filled, held: r.held, waitlist: r.waitlist, full: r.status === 'scheduled' && r.filled >= r.capacity,
+  filled: r.filled, held: r.held, waitlist: r.waitlist, names: r.names, on_package: r.on_package, full: r.status === 'scheduled' && r.filled >= r.capacity,
 });
 
 // While true, the website's schedule-data.js is still the source of sessions (seed/sync-site-schedule.mjs runs on
