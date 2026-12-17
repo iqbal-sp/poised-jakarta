@@ -57,7 +57,7 @@ Admin.start(async () => {
 
     const filledPill = s.status === 'cancelled' ? '<span class="pill pill--dibatalkan">Dibatalkan</span>' : s.full ? '<span class="pill pill--penuh">Penuh</span>' : '';
     $('facts').innerHTML = [
-      ['Tanggal', fmt.long(s.date)], ['Jam', `${s.start} – ${s.end}`], ['Pengajar', s.teacher?.name || '—'],
+      ['Tanggal', fmt.long(s.date)], ['Jam', s.end ? `${s.start} – ${s.end}` : s.start], ['Pengajar', s.teacher?.name || '—'],
       ['Terisi', `${s.filled} / ${s.capacity} ${filledPill}`],
     ].map(([k, v]) => `<div class="fact"><span class="fact__k">${k}</span><span class="fact__v">${k === 'Terisi' ? v : esc(v)}</span></div>`).join('');
 
@@ -67,7 +67,7 @@ Admin.start(async () => {
       : s.full ? '<span class="sum__badge">Penuh</span>' : `<span class="sum__free">${s.capacity - s.filled} spot kosong</span>`;
     $('summary').innerHTML = `
       <p class="sum__date">${esc(fmt.long(s.date))}</p>
-      <p class="sum__when"><span class="sum__time">${esc(s.start)} – ${esc(s.end)}</span>${s.teacher ? `<span class="sum__who"> · ${esc(s.teacher.name)}</span>` : ''}</p>
+      <p class="sum__when"><span class="sum__time">${esc(s.start)}${s.end ? ` – ${esc(s.end)}` : ''}</span>${s.teacher ? `<span class="sum__who"> · ${esc(s.teacher.name)}</span>` : ''}</p>
       <div class="sum__bar${s.full ? ' is-full' : ''}"><i style="width:${pct}%"></i></div>
       <div class="sum__foot"><span><b>${s.filled}</b> dari ${s.capacity} spot terisi</span>${state}</div>`;
 
@@ -361,7 +361,7 @@ Admin.start(async () => {
     options ||= await api('/api/admin/options');
     const s = data.session;
     $('dlg-title').textContent = `Ubah sesi ${fmt.dayLong(s.date)}`;
-    $('dlg-sub').textContent = `${s.title} · ${s.start} – ${s.end}`;
+    $('dlg-sub').textContent = `${s.title} · ${s.start}${s.end ? ` – ${s.end}` : ''}`;
     $('dlg-teacher').innerHTML = options.teachers.map(t => `<option value="${esc(t.id)}"${t.id === s.teacher?.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
     $('dlg-capacity').value = s.capacity;
     $('dlg-class').innerHTML = (s.class_id ? '' : `<option value="" selected>${esc(s.title)}</option>`)

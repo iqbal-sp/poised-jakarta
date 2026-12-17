@@ -156,7 +156,7 @@ Admin.start(async () => {
     const canRemove = s.status === 'scheduled' && s.date >= week.week.today;
     const act = canRemove ? `<button type="button" class="s-act" data-remove="${s.id}" aria-label="${s.names ? 'Batalkan' : 'Hapus'} ${esc(s.title)} ${esc(s.start)}" title="${s.names ? 'Batalkan sesi' : 'Hapus sesi'}">${icon('hapus', 16)}</button>` : '';
     return `<div class="tbl__row r-sess is-link${s.status === 'cancelled' ? ' is-cancelled' : ''}" data-sess="${s.id}">
-      <span class="s-time"><span class="s-start">${esc(s.start)}</span><span class="s-dash"> – </span><span class="s-end">${esc(s.end)}</span></span>
+      <span class="s-time"><span class="s-start">${esc(s.start)}</span>${s.end ? `<span class="s-dash"> – </span><span class="s-end">${esc(s.end)}</span>` : ''}</span>
       <span class="s-main"><div class="s-name"><a class="s-link" href="/admin/sesi?id=${s.id}">${esc(s.title)}</a>${s.full && s.status !== 'cancelled' ? '<span class="s-badge">Penuh</span>' : ''}</div><div class="s-cat">${s.teacher ? `<span class="s-who">${esc(s.teacher.name)} · </span>` : ''}${esc(s.category)}</div></span>
       <span class="s-teacher">${esc(s.teacher?.name || '—')}</span>
       <span class="s-fill">${filled}</span>
@@ -275,11 +275,7 @@ Admin.start(async () => {
     sf.title.placeholder = c.name; sf.category.value = c.category; sf.capacity.value = c.default_capacity || 11;
     const t = catalog.classes.find(x => x.id === c.id)?.teachers?.[0]; if (t) sf.teacher_id.value = t;
   });
-  sf.start.addEventListener('change', () => {           // a class is an hour unless said otherwise (Express 45 min)
-    if (sf.end.value || !sf.start.value) return;
-    const [h, m] = sf.start.value.split(':').map(Number), len = sf.category.value === 'Express' ? 45 : 60, t = h * 60 + m + len;
-    sf.end.value = `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-  });
+  // the end time is optional: left empty, the session shows its start only (dashboard and website)
   $('sess-close').addEventListener('click', () => closeDialog(sessDlg));
   sf.addEventListener('submit', async e => {
     e.preventDefault();
@@ -307,7 +303,7 @@ Admin.start(async () => {
     const b = e.target.closest('[data-remove]'); if (!b) return;
     e.preventDefault();
     const s = week.days.flatMap(d => d.sessions).find(x => String(x.id) === b.dataset.remove); if (!s) return;
-    const when = `${fmt.long(s.date)} · ${s.start} – ${s.end}${s.teacher ? ` · ${s.teacher.name}` : ''}`;
+    const when = `${fmt.long(s.date)} · ${s.start}${s.end ? ` – ${s.end}` : ''}${s.teacher ? ` · ${s.teacher.name}` : ''}`;
     const rowEl = b.closest('.tbl__row');
     let res;
     if (!s.names) {

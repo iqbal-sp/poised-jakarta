@@ -203,8 +203,8 @@
       : esc(name);
     return `<article class="sched__session${full ? ' is-full' : ''}">
         <div class="sched__row">
-          <p class="sched__time"><span class="sched__start">${start}</span><span class="sched__end">to ${end}</span></p>
-          <div class="sched__class"><h3 class="sched__name">${nameHTML}</h3><p class="sched__meta">${esc(teacher)} · ${mins(start, end)} min${opts.metaCat ? ` · ${esc(cat)}` : ''}</p></div>
+          <p class="sched__time"><span class="sched__start">${start}</span>${end ? `<span class="sched__end">to ${end}</span>` : ''}</p>
+          <div class="sched__class"><h3 class="sched__name">${nameHTML}</h3><p class="sched__meta">${[esc(teacher), end ? `${mins(start, end)} min` : '', opts.metaCat ? esc(cat) : ''].filter(Boolean).join(' · ')}</p></div>
           <div class="sched__cat"><span class="sched__chip">${cat}</span></div>
           <div class="sched__spots"><span class="sched__meter" aria-hidden="true">${dots}</span><span class="sched__spots-text${full || left === 1 ? ' is-low' : ''}">${spots}</span></div>
           <div class="sched__action">${action}</div>

@@ -391,16 +391,16 @@
     function fill(ses) {
       const t = sel => (ses.querySelector(sel) || {}).textContent || '';
       const name = t('.sched__name'), start = t('.sched__start'), end = t('.sched__end').replace(/^to\s*/, '');
-      const [teacher = '', dur = ''] = t('.sched__meta').split(' · ');
+      const meta = t('.sched__meta').split(' · '), teacher = meta[0] || '', dur = meta.find(x => /^\d+ min$/.test(x)) || '';   // no end time → no duration
       const cat = t('.sched__chip');
       const day = ($('.sched__day[aria-selected="true"]') || { getAttribute: () => '' }).getAttribute('aria-label').replace(/\s*\(today\)/, '');
       const ci = info(name);
       f('img').src = ci ? ci.img : (CAT_IMG[cat] || CAT_IMG.Barre);
-      f('when').textContent = `${day} · ${start} – ${end}`;
+      f('when').textContent = `${day} · ${start}${end ? ` – ${end}` : ''}`;
       f('name').textContent = name;
       fillWith(f('desc'), 'p', ci ? ci.text : []);
       fillWith(f('notes'), 'li', ci ? ci.notes : []);
-      f('teacher').textContent = teacher; f('dur').textContent = dur; f('cat').textContent = cat;
+      f('teacher').textContent = teacher; f('dur').textContent = dur; f('dur').parentElement.hidden = !dur; f('cat').textContent = cat;
       f('meter').innerHTML = (ses.querySelector('.sched__meter') || { innerHTML: '' }).innerHTML;
       const sp = ses.querySelector('.sched__spots-text');
       f('spots').textContent = sp ? sp.textContent : '';

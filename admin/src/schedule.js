@@ -172,9 +172,10 @@ export async function updateSession(env, id, body, email = null) {
     if (!more.title) { sets.push('title = ?'); binds.push(more._class.name); }
     if (!more.category) { sets.push('category = ?'); binds.push(more._class.category); }
   }
-  for (const [k, col] of [['start_time', 'start_time'], ['end_time', 'end_time'], ['title', 'title'], ['category', 'category']]) if (more[k]) { sets.push(`${col} = ?`); binds.push(more[k]); }
-  const newStart = more.start_time || before.start_time, newEnd = more.end_time || before.end_time;
-  if ((more.start_time || more.end_time) && newEnd <= newStart) throw new HttpError(400, 'Jam selesai harus setelah jam mulai.');
+  for (const [k, col] of [['start_time', 'start_time'], ['title', 'title'], ['category', 'category']]) if (more[k]) { sets.push(`${col} = ?`); binds.push(more[k]); }
+  if ('end_time' in more) { sets.push('end_time = ?'); binds.push(more.end_time); }       // '' = no end time
+  const newStart = more.start_time || before.start_time, newEnd = 'end_time' in more ? more.end_time : before.end_time;
+  if ((more.start_time || 'end_time' in more) && newEnd && newEnd <= newStart) throw new HttpError(400, 'Jam selesai harus setelah jam mulai.');
   if ('status' in body) { sets.push('status = ?'); binds.push(oneOf(body.status, 'Status sesi', ['scheduled', 'cancelled'])); }
   if (!sets.length) throw new HttpError(400, 'Tidak ada perubahan.');
   const said = [];
@@ -184,7 +185,8 @@ export async function updateSession(env, id, body, email = null) {
   }
   if ('capacity' in body && Number(body.capacity) !== before.capacity) said.push(`mengubah kuota: ${before.capacity} → ${Number(body.capacity)}`);
   if ('status' in body && body.status !== before.status) said.push(body.status === 'cancelled' ? 'membatalkan sesi' : 'mengaktifkan lagi sesi');
-  if ((more.start_time && more.start_time !== before.start_time) || (more.end_time && more.end_time !== before.end_time)) said.push(`mengubah jam: ${before.start_time}–${before.end_time} → ${newStart}–${newEnd}`);
+  const span = (a, b) => (b ? `${a}–${b}` : a);
+  if ((more.start_time && more.start_time !== before.start_time) || ('end_time' in more && more.end_time !== before.end_time)) said.push(`mengubah jam: ${span(before.start_time, before.end_time)} → ${span(newStart, newEnd)}`);
   if (more.class_id && more.class_id !== before.class_id) said.push(`mengganti kelas: ${before.title} → ${more.title || more._class.name}`);
   const stmts = [env.DB.prepare(
     `UPDATE sessions SET ${sets.join(', ')}, overridden = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
@@ -463,7 +465,11 @@ async function sessionFields(env, body, { partial }) {
     out.class_id = c.id; out._class = c;
   }
   if (!partial || 'start' in body) out.start_time = str(body.start ?? '', 'Jam mulai', { min: 5, max: 5, pattern: TIME });
-  if (!partial || 'end' in body) out.end_time = str(body.end ?? '', 'Jam selesai', { min: 5, max: 5, pattern: TIME });
+  // the end time may be left empty (stored as '') when it is not known yet
+  if (!partial || 'end' in body) {
+    const end = String(body.end ?? '').trim();
+    out.end_time = end ? str(end, 'Jam selesai', { min: 5, max: 5, pattern: TIME }) : '';
+  }
   if ('title' in body && body.title) out.title = str(body.title, 'Nama di jadwal', { min: 1, max: 80 });
   if ('category' in body && body.category) out.category = oneOf(body.category, 'Kategori', CATEGORIES);
   if ('capacity' in body && body.capacity !== '' && body.capacity != null) out.capacity = int(body.capacity, 'Kuota', { min: 1, max: 50 });
@@ -484,7 +490,7 @@ export async function createSession(env, body, email = null) {
   if (!isValidDate(date)) throw new HttpError(400, 'Tanggal tidak valid.');
   if (date < jakartaToday()) throw new HttpError(400, 'Tanggal itu sudah lewat.');
   const f = await sessionFields(env, body, { partial: false });
-  if (f.end_time <= f.start_time) throw new HttpError(400, 'Jam selesai harus setelah jam mulai.');
+  if (f.end_time && f.end_time <= f.start_time) throw new HttpError(400, 'Jam selesai harus setelah jam mulai.');
   const title = f.title || f._class.name, category = f.category || f._class.category, capacity = f.capacity || f._class.default_capacity || 11;
   const start = mondayOf(date);
   await ensureWeek(env, start);
