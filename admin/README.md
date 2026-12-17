@@ -53,8 +53,7 @@ npm test                           # unit tests for the pure helpers
 | POST / GET / DELETE | `/api/admin/packages/:id/proof` | the image itself | Paket: bukti transfer (private) |
 | GET | `/api/admin/templates` | | D3 Jadwal mingguan tetap |
 | PUT | `/api/admin/templates` | `{ rows: [{ id?, weekday 1–7, start, end, class_id?, title?, category?, teacher_id?, capacity? }] }` (the whole list) | D3 "Simpan perubahan" |
-| POST | `/api/admin/weeks/fill` | `{ start, from: 'copy' \| 'empty', source? }` | Jadwal: prepare a week by copying an earlier week (`source` = its Monday; same weekdays), or empty — days from today on. A new week is a draft. (`'template'` and `'last'` still work; the weekly pattern page is no longer linked) |
-| POST | `/api/admin/weeks/publish` | `{ start, published }` | Jadwal: "Rilis ke website" / "Tarik dari website" (back to draft) |
+| POST | `/api/admin/weeks/fill` | `{ start, from: 'copy' \| 'empty', source? }` | Jadwal: prepare a week by copying an earlier week (`source` = its Monday; same weekdays), or empty — days from today on. The sessions show on the site at once. (`'template'` and `'last'` still work; the weekly pattern page is no longer linked) |
 | POST | `/api/admin/sessions` | `{ date, class_id, start, end, title?, category?, capacity?, teacher_id? }` | Jadwal: "Tambah sesi" on one date |
 | DELETE | `/api/admin/sessions/:id` | | Hapus a session nobody is written down for (409 otherwise: cancel it instead) |
 | GET | `/api/admin/content` | | D4 Konten: sections + fields (with the site's own text as defaults) and the saved values |
@@ -76,7 +75,7 @@ Rules worth knowing:
 - **Terisi** = `ditahan` + `lunas`. **Belum bayar** = `ditahan`. Waitlist order = when the name was added.
 - **Pricing categories and the You photos are the admin's.** `pricing.packages` is `{ tabs: [{ id, label, note, items }] }` (1–6 categories, 1–4 tickets each; a value saved in the old keyed shape is read as the same tabs); pricing-data.js rebuilds the tab buttons from it. `you.photos` is 1 or more photos `{ src, link, cap, alt }` (500 is only a safety cap); the site Worker refills the 12-slice wheel with the first 12 (fewer repeat, repeats hidden from screen readers). With more than 12 it also writes the whole list into a JSON script after the wheel, and `you-more.js` swaps the next photo into each slice as it passes the hidden side of the wheel (3 o'clock on desktop, 6 o'clock on phones), never showing one photo twice.
 - **Konten never edits the site's files.** The HTML in `prototypes/home-v1` stays the default; D1 table `content` holds only what an admin changed, and the site Worker applies it per page (a few seconds after Simpan). `npm test` checks that every default in `src/site-content.js` is still on its page, so update that file when the site's copy changes. Studio/You photos are not in Konten yet; the class/teacher lists are in Kelas & Pengajar.
-- **Weeks are prepared, then released.** A week starts as a draft (table `weeks`, published = 0: only the dashboard sees it) when it is filled (`/weeks/fill`) or a session is added; "Rilis ke website" (`/weeks/publish`) shows it on the site. Weeks without a row (from before) are on the site. Older note: Nothing appears on the schedule until the admin releases that week (`/api/admin/weeks/release`): it makes the week's sessions from the weekly template, for days from today on. Pressing it again only adds what is missing. `GET /api/admin/week` says whether the week is released and how many template rows are still missing (`release`).
+- **The website follows the dashboard (no drafts).** Every session saved in Jadwal shows on the site at once. An empty week gets a card to copy an earlier week (`/weeks/fill`) or start from the first session. The `weeks` table stays, but every row is published (migration 0014; the old "Rilis ke website" / "Tarik dari website" and `/weeks/publish` are gone).
 - Saving the weekly template changes **already released** sessions from today on: rows removed → their sessions go if nobody is booked; rows changed → their sessions follow (bookings kept), except dates the admin changed by hand (`overridden`). It never releases new weeks.
 - Writes need a JSON body and are refused from another origin.
 - Login: codes live 10 minutes with 5 guesses each, at most 3 codes per email per 15 minutes; only hashes of codes and
@@ -123,8 +122,8 @@ New addresses must also be verified destinations of Cloudflare Email Routing, or
 While `settings.site_schedule_sync` is `true`, the website shows its own `prototypes/home-v1/schedule-data.js` and every
 site deploy copies that file into D1. Once it is `false`, the dashboard is the source: the site Worker gives the pages
 with a schedule `window.PoisedReleases` (src/schedule.js → `siteReleases`): released sessions from today on, cancelled
-ones left out, spots = Ditahan + Lunas, waitlist as a count (no names). Changes in menu Jadwal (Rilis minggu, Ubah sesi,
-Batalkan sesi, names added) show on the site within a few seconds; new weeks appear only after "Rilis minggu".
+ones left out, spots = Ditahan + Lunas, waitlist as a count (no names). Changes in menu Jadwal (new sessions, Ubah sesi,
+Batalkan sesi, names added) show on the site within a few seconds.
 
 ## Member
 

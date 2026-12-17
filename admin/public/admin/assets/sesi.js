@@ -309,13 +309,88 @@ Admin.start(async () => {
     pkgItems = items.filter(p => p.state !== 'batal' && (!p.why || p.state === 'aktif' || p.state === 'belum' || p.state === 'habis'));
     drawPkg();
   }
-  form.phone.addEventListener('input', () => { clearTimeout(pkgT); pkgT = setTimeout(findPkgs, 300); });
+  form.phone.addEventListener('input', () => { clearTimeout(pkgT); pkgT = setTimeout(findPkgs, 300); fillFromPhone(); });
+
+  // ---- Member: people who came before are found as their name or number is typed, and fill in name, number and Asal
+  // (then the package / free-trial check runs as if the number had been typed)
+  const pick = $('add-pick');
+  let members = null, membersAsk = null, picks = [], active = -1, picked = null;
+  const waKey = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = `62${d.slice(1)}`; else if (d.startsWith('8')) d = `62${d}`; return d; };
+  const plain = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const loadMembers = () => (membersAsk ||= api('/api/admin/members').then(r => (members = r.items)).catch(() => { membersAsk = null; return null; }));
+  const inSession = () => new Set([...data.participants, ...data.waitlist].map(b => waKey(b.phone)));
+  function matches(q) {
+    if (!members) return [];
+    const words = plain(q).split(/\s+/).filter(Boolean), digits = q.replace(/\D/g, '');
+    const byNum = digits.length >= 4 && digits.length === q.replace(/[\s+()-]/g, '').length;   // only digits typed
+    const key = byNum ? waKey(digits) : '';
+    return members.filter(m => byNum ? (m.wa.includes(digits) || m.wa.includes(key))
+      : words.every(w => plain(m.name).split(/\s+/).some(n => n.startsWith(w)) || plain(m.name).includes(w)))
+      .sort((a, b) => (b.last || b.next || '').localeCompare(a.last || a.next || '') || b.total - a.total)
+      .slice(0, 6);
+  }
+  function drawPick() {
+    const q = form.name.value.trim();
+    picks = q.length >= 2 && !picked ? matches(q) : [];
+    active = -1;
+    const here = inSession();
+    pick.innerHTML = picks.map((m, i) => {
+      const done = here.has(m.wa);
+      const seen = m.visits ? `${m.visits}× datang${m.last ? ` · terakhir ${esc(fmt.dayLong(m.last))}` : ''}` : m.upcoming ? 'Belum pernah datang · ada jadwal' : 'Belum pernah datang';
+      return `<li class="mpick__it${done ? ' is-here' : ''}" role="option" id="add-pick-${i}" data-i="${i}" aria-selected="false"${done ? ' aria-disabled="true"' : ''}>
+        <span class="mpick__name">${esc(m.name)}${m.source ? `<span class="mpick__src">${esc(m.source)}</span>` : ''}${m.trial_at ? '<span class="mpick__trial">Sudah free trial</span>' : ''}</span>
+        <span class="mpick__meta">${esc(m.phone)} · ${done ? 'sudah ada di sesi ini' : seen}${m.packages?.length ? ` · paket sisa ${m.packages[0].left}` : ''}</span></li>`;
+    }).join('') + (q.length >= 2 && !picked && !picks.length && members ? '<li class="mpick__none" role="presentation">Belum ada member dengan nama ini — isi sebagai nama baru.</li>' : '');
+    const open = !!pick.innerHTML;
+    pick.hidden = !open; form.name.setAttribute('aria-expanded', String(open && !!picks.length));
+    form.name.removeAttribute('aria-activedescendant');
+  }
+  function setActive(i) {
+    const items = [...pick.querySelectorAll('.mpick__it')]; if (!items.length) return;
+    active = (i + items.length) % items.length;
+    items.forEach((el, k) => el.setAttribute('aria-selected', String(k === active)));
+    items[active].scrollIntoView({ block: 'nearest' });
+    form.name.setAttribute('aria-activedescendant', items[active].id);
+  }
+  function choose(i) {
+    const m = picks[i]; if (!m || inSession().has(m.wa)) return;
+    picked = m;
+    form.name.value = m.name; form.phone.value = m.phone;
+    if (m.source) { form.source.value = m.source; $('add-src-hint').hidden = false; }
+    pick.hidden = true; form.name.setAttribute('aria-expanded', 'false');
+    clearTimeout(pkgT); findPkgs();                                // packages and the free-trial mark for this number
+    form.status.focus();
+  }
+  form.name.addEventListener('focus', () => { loadMembers().then(drawPick); });
+  form.name.addEventListener('input', () => { picked = null; loadMembers().then(drawPick); });
+  form.name.addEventListener('blur', () => setTimeout(() => { pick.hidden = true; form.name.setAttribute('aria-expanded', 'false'); }, 120));
+  form.name.addEventListener('keydown', e => {
+    if (pick.hidden) return;
+    if (e.key === 'Escape') { e.stopPropagation(); pick.hidden = true; return; }
+    if (!picks.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); choose(active); }
+  });
+  pick.addEventListener('pointerdown', e => {                     // before the field loses focus
+    const li = e.target.closest('.mpick__it'); if (!li) return;
+    e.preventDefault(); choose(Number(li.dataset.i));
+  });
+  // a number typed in the WhatsApp field that belongs to a member fills in the name, if it is still empty
+  function fillFromPhone() {
+    if (!members || form.name.value.trim()) return;
+    const key = waKey(form.phone.value); if (key.length < 9) return;
+    const m = members.find(x => x.wa === key); if (!m) return;
+    form.name.value = m.name; picked = m;
+    if (m.source && !form.source.value) { form.source.value = m.source; $('add-src-hint').hidden = false; }
+  }
   pkgSel.addEventListener('change', () => { drawPkgInfo(); statusOptions(); });
   form.source.addEventListener('change', () => { $('add-src-hint').hidden = true; });
 
   function openAdd() {
     form.hidden = false; form.reset(); form.classList.remove('is-closing');
     pkgItems = []; drawPkg(); $('add-src-hint').hidden = true; $('add-trial').hidden = true;
+    picked = null; pick.hidden = true; loadMembers();
     form.status.value = data.session.full ? 'waitlist' : 'ditahan';
     $('add-error').hidden = true;
     const s = data.session;
@@ -339,7 +414,7 @@ Admin.start(async () => {
   $('add-open').addEventListener('click', openAdd);
   $('add-cancel').addEventListener('click', closeAdd);
   scrim.addEventListener('click', closeAdd);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !form.hidden && !$('dlg').open) closeAdd(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !form.hidden && !$('dlg').open && pick.hidden) closeAdd(); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!form.source.value) { $('add-error').textContent = 'Pilih asal: CP, INV atau Internal.'; $('add-error').hidden = false; form.source.focus(); return; }
@@ -389,7 +464,7 @@ Admin.start(async () => {
     if ($('dlg-start').value !== s.start) body.start = $('dlg-start').value;
     if ($('dlg-end').value !== s.end) body.end = $('dlg-end').value;
     if ($('dlg-class').value && $('dlg-class').value !== s.class_id) body.class_id = $('dlg-class').value;
-    saveSession(body, 'Sesi diperbarui. Website ikut berubah kalau minggunya sudah dirilis.', $('dlg-save'), 'Menyimpan…');
+    saveSession(body, 'Sesi diperbarui. Website ikut berubah.', $('dlg-save'), 'Menyimpan…');
   });
   $('dlg-cancel-session').addEventListener('click', async () => {
     const s = data.session;

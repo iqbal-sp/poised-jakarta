@@ -9,7 +9,7 @@ import { json, errorResponse, readJson, HttpError, int } from './http.js';
 import { requireAdmin, requireSameOrigin, currentAdmin, requestCode, verifyCode, logout } from './auth.js';
 import {
   getWeek, getSession, updateSession, addBooking, updateBooking,
-  getTemplates, saveTemplates, releaseWeek, fillWeek, publishWeek, createSession, deleteSession, getOptions, getPublicSchedule, getCalendar,
+  getTemplates, saveTemplates, releaseWeek, fillWeek, createSession, deleteSession, getOptions, getPublicSchedule, getCalendar,
 } from './schedule.js';
 import { getContent, saveContent, uploadMedia, serveMedia } from './content.js';
 import { getCatalog, saveClass, saveTeacher, removeClass, removeTeacher } from './catalog.js';
@@ -45,7 +45,6 @@ const routes = [
   ['GET', /^\/api\/admin\/templates$/, ({ env }) => getTemplates(env), ADMIN],
   ['PUT', /^\/api\/admin\/templates$/, async ({ env, request, email }) => saveTemplates(env, await readJson(request), email), ADMIN],
   ['POST', /^\/api\/admin\/weeks\/fill$/, async ({ env, request, email }) => fillWeek(env, await readJson(request), email), ADMIN],
-  ['POST', /^\/api\/admin\/weeks\/publish$/, async ({ env, request, email }) => publishWeek(env, await readJson(request), email), ADMIN],
   ['POST', /^\/api\/admin\/sessions$/, async ({ env, request, email }) => createSession(env, await readJson(request), email), ADMIN],
   ['DELETE', /^\/api\/admin\/sessions\/(\d+)$/, ({ env, m, email }) => deleteSession(env, id(m), email), ADMIN],
   ['POST', /^\/api\/admin\/weeks\/release$/, async ({ env, request, email }) => releaseWeek(env, await readJson(request), email), ADMIN],

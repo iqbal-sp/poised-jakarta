@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/admin/assets/app.css?v=67">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=76">
 </head>
 <body data-nav="jadwal">
   <div class="app">
@@ -18,7 +18,7 @@
         <div class="ph__row">
           <div>
             <h1 class="ph__title">Jadwal</h1>
-            <p class="ph__sub">Siapkan jadwal per minggu, rilis ke website, lalu buka sesi untuk catat peserta.</p>
+            <p class="ph__sub">Atur jadwal per minggu — langsung tampil di website. Buka sesi untuk catat peserta.</p>
           </div>
           <div class="ph__actions">
             <div class="wp" id="picker">
@@ -32,7 +32,7 @@
       <div class="note note--quiet" id="sync-note" hidden>
         <span class="note__text"><span class="note__dot"></span>Jadwal masih mengikuti website. Sesi yang dirilis atau diubah di sini bisa tertimpa saat website diperbarui.</span>
       </div>
-      <!-- the week: draft (only the dashboard sees it) or on the website -->
+      <!-- an empty week: prepare it (copy a week or start empty); hidden once the week has sessions -->
       <div class="wk" id="week-bar" hidden></div>
 
       <section class="stats" id="stats" aria-label="Ringkasan minggu ini"></section>
@@ -66,7 +66,7 @@
   </dialog>
 
   <script src="/admin/assets/icons.js?v=4"></script>
-  <script src="/admin/assets/app.js?v=19"></script>
-  <script src="/admin/assets/jadwal.js?v=21"></script>
+  <script src="/admin/assets/app.js?v=20"></script>
+  <script src="/admin/assets/jadwal.js?v=22"></script>
 </body>
 </html>

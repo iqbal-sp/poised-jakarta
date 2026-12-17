@@ -385,7 +385,7 @@ function cleanPackages(f, raw) {
         }
         const items = (Array.isArray(c?.items) ? c.items : []).map(x => line(x, `${at}: isi paket`, 60, { need: false })).filter(Boolean);
         if (!items.length) throw new Error(`${at}: isi paket wajib diisi.`);
-        if (items.length > f.maxItems) throw new Error(`${at}: maksimal ${f.maxItems} baris isi paket.`);
+        if (items.length > f.maxItems) throw new Error(`${at}: maksimal ${f.maxItems} poin isi paket.`);
         return {
           kind: line(c?.kind, `${at}: label kecil`, 30),
           name: line(c?.name, `${at}: nama paket`, 24),

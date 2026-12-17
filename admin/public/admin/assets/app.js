@@ -299,14 +299,16 @@ window.Admin = (() => {
   });
 
   // ---- swap a block's content with a short crossfade (out 110 ms, in 260 ms). Quick repeated calls only show the last.
-  function swap(el, html, { animate = true } = {}) {
-    if (!animate || REDUCED() || !el.childElementCount) { el.innerHTML = html; return; }
-    el._next = html;
+  // done() runs once the new content is in place (after the fade when animated), for anything drawn into it
+  function swap(el, html, { animate = true, done } = {}) {
+    if (!animate || REDUCED() || !el.childElementCount) { el.innerHTML = html; done?.(); return; }
+    el._next = html; el._done = done;
     if (el._swapping) return;
     el._swapping = true;
     const out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' });
     out.onfinish = () => {
       el.innerHTML = el._next; el._swapping = false; out.cancel();
+      const d = el._done; el._done = null; d?.();
       el.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE });
     };
   }

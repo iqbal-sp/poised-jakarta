@@ -49,12 +49,11 @@ const ON_WEBSITE = `NOT EXISTS (SELECT 1 FROM weeks w WHERE w.start = date(s.dat
 async function weekRow(env, start) {
   return env.DB.prepare('SELECT published, published_at, published_by FROM weeks WHERE start = ?').bind(start).first();
 }
-// make sure a week has a row before sessions are added to it: a new week starts as a draft; a week that already
-// had sessions without a row was on the website, and stays there
+// make sure a week has a row before sessions are added to it. There are no drafts: the website follows the
+// dashboard, so every week is on it from its first session (migration 0014)
 async function ensureWeek(env, start) {
-  const n = await env.DB.prepare('SELECT count(*) AS n FROM sessions WHERE date BETWEEN ?1 AND ?2').bind(start, addDays(start, 6)).first();
-  await env.DB.prepare('INSERT OR IGNORE INTO weeks (start, published, published_at) VALUES (?1, ?2, ?3)')
-    .bind(start, n.n > 0 ? 1 : 0, n.n > 0 ? new Date().toISOString() : null).run();
+  await env.DB.prepare('INSERT OR IGNORE INTO weeks (start, published, published_at) VALUES (?1, 1, ?2)')
+    .bind(start, new Date().toISOString()).run();
 }
 const weekLabel = start => `${shortDate(start)} – ${shortDate(addDays(start, 6))}`;
 
@@ -437,24 +436,6 @@ export async function fillWeek(env, body, email = null) {
 }
 // the old "Rilis minggu" button: fill from the pattern
 export const releaseWeek = (env, body, email) => fillWeek(env, { ...body, from: 'template' }, email);
-
-// "Rilis ke website" / "Tarik dari website"
-export async function publishWeek(env, body, email = null) {
-  const startParam = typeof body.start === 'string' ? body.start : '';
-  if (!isValidDate(startParam)) throw new HttpError(400, 'Pilih minggunya.');
-  const start = mondayOf(startParam), on = bool01(body.published, 'Rilis');
-  if (on) {
-    const n = await env.DB.prepare(`SELECT count(*) AS n FROM sessions WHERE date BETWEEN ?1 AND ?2 AND status = 'scheduled'`).bind(start, addDays(start, 6)).first();
-    if (!n.n) throw new HttpError(400, 'Minggu ini belum punya sesi. Tambah sesi dulu, lalu rilis.');
-  }
-  await env.DB.batch([
-    env.DB.prepare(`INSERT INTO weeks (start, published, published_at, published_by, updated_at) VALUES (?1, ?2, ?3, ?4, ?3)
-      ON CONFLICT(start) DO UPDATE SET published = excluded.published, published_at = excluded.published_at, published_by = excluded.published_by, updated_at = excluded.updated_at`)
-      .bind(start, on, new Date().toISOString(), email),
-    entry(env.DB, email, 'week.publish', on ? `merilis jadwal ${weekLabel(start)} ke website` : `menarik jadwal ${weekLabel(start)} dari website (jadi draf)`),
-  ]);
-  return getWeek(env, start);
-}
 
 // one session on a date: class (gives the name, category and kuota unless set), times, teacher
 async function sessionFields(env, body, { partial }) {

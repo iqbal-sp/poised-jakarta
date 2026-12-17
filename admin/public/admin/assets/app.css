@@ -1514,3 +1514,79 @@ button.tbl__row.r-mem:hover .pg-chev { color: var(--ink); transform: translateX(
   border-radius: 8px; background: transparent; color: var(--faint); cursor: pointer; transition: background .2s ease, color .2s ease; }
 .s-act:hover, .s-act:focus-visible { background: var(--ox-soft); color: var(--ox); outline: none; }
 @media (max-width: 720px) { .s-act { width: 34px; height: 34px; } .r-sess .s-go { gap: 2px; } }
+
+/* Tambah nama: members who came before, suggested under the name field as it is typed */
+.r-add__name { position: relative; }
+.mpick { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; margin: 0; padding: 6px; list-style: none;
+  min-width: 300px; max-height: 320px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(26, 18, 15, .12); }
+.mpick[hidden] { display: none; }
+.mpick__it { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.mpick__it:hover, .mpick__it[aria-selected="true"] { background: #F6F4F2; }
+.mpick__it.is-here { cursor: default; opacity: .55; }
+.mpick__it.is-here:hover { background: none; }
+.mpick__name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.mpick__src, .mpick__trial { padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 16px; }
+.mpick__src { background: var(--slate-soft); color: var(--slate); }
+.mpick__trial { background: var(--amber-soft); color: var(--amber); }
+.mpick__meta { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.mpick__none { padding: 9px 10px; font-size: 13px; color: var(--sub); }
+@media (max-width: 1024px) { .mpick { min-width: 0; max-height: 260px; } }
+#add-form:not(.is-sheet) { overflow: visible; position: relative; z-index: 5; }   /* the member list drops below the form */
+
+/* Tambah nama, inline form on desktop (≥ 1025px): four fields on one line with room to breathe, then the notes
+   (free trial, package) full width, then "Tampilkan nama" on the left and the buttons on the right.
+   Notes that are hidden take no space (spacing is on the items, not row gaps). */
+@media (min-width: 1025px) {
+  #add-form:not(.is-sheet) .r-add {
+    grid-template-columns: minmax(200px, 1.5fr) minmax(170px, 1.1fr) minmax(120px, .8fr) minmax(120px, .8fr);
+    grid-template-areas: "name phone src status" "trial trial trial trial" "pkg pkg pkg pkg" "show show btns btns";
+    column-gap: 16px; row-gap: 0; padding: 18px 20px 20px; align-items: end; }
+  #add-form:not(.is-sheet) .r-add__name { grid-area: name; }
+  #add-form:not(.is-sheet) .r-add__phone { grid-area: phone; }
+  #add-form:not(.is-sheet) .r-add__src { grid-area: src; }
+  #add-form:not(.is-sheet) .r-add__status { grid-area: status; }
+  #add-form:not(.is-sheet) .r-add__trial { grid-area: trial; margin-top: 14px; }
+  #add-form:not(.is-sheet) .r-add__pkg { grid-area: pkg; margin-top: 14px; }
+  #add-form:not(.is-sheet) .r-add__show { grid-area: show; margin-top: 18px; height: 40px; }
+  #add-form:not(.is-sheet) .r-add__btns { grid-area: btns; justify-self: end; margin-top: 18px; }
+  #add-form:not(.is-sheet) .r-add__btns .btn { min-width: 96px; }
+  #add-form:not(.is-sheet) .r-add .input, #add-form:not(.is-sheet) .r-add .select { width: 100%; min-width: 0; }
+}
+
+/* Detail sesi table on small laptops (1025–1365px, with the sidebar): every column fits without spilling — the PIC
+   column steps aside (who wrote a name down is still in Riwayat) and the WhatsApp number stays on one line. */
+.b-phone .b-wa, .b-phone .b-wa span { white-space: nowrap; }
+@media (min-width: 1025px) and (max-width: 1365px) {
+  .r-book { grid-template-columns: minmax(110px, 1.3fr) 160px 104px 118px 104px 64px; column-gap: 10px; }
+  .r-book--num { grid-template-columns: 24px minmax(110px, 1.3fr) 160px 104px 118px 104px 64px; }
+  .r-book .b-picwrap, .tbl__head.r-book > :nth-last-child(2) { display: none; }
+  .tbl__head.r-book > :last-child { white-space: normal; line-height: 1.25; }
+}
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .r-book { grid-template-columns: minmax(96px, 1.3fr) 148px 104px 118px 96px 64px; }
+  .r-book--num { grid-template-columns: 24px minmax(96px, 1.3fr) 148px 104px 118px 96px 64px; }
+  .r-book .b-wa { font-size: 13px; }
+}
+
+/* Jadwal stats: the dot chart always fits its card. It takes the room left beside the number, and with many sessions
+   in a week the dots (and their gaps) get smaller instead of spilling out of the card. */
+.st { min-width: 0; overflow: hidden; }
+.st__bottom { min-width: 0; }
+.st__bottom > div:first-child { flex: none; }
+.dots { flex: 0 1 auto; min-width: 0; max-width: 62%; grid-auto-columns: minmax(1.5px, 4px); column-gap: clamp(1px, .18vw, 2.5px); justify-content: end; }
+.dots__col { gap: clamp(1px, .18vw, 2.5px); }
+.dots__d { width: 100%; height: auto; aspect-ratio: 1; }
+
+/* Konten › Pricing: "Isi paket" as points — one field per point, a dot in front like the ticket on the site */
+.pts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pts__it { position: relative; display: flex; align-items: center; gap: 10px; }
+.pts__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ox); margin-left: 4px; }
+.pts__in { flex: 1; min-width: 0; height: 44px; padding-right: 40px; }
+.pts__del { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 30px; height: 30px;
+  padding: 0; border: 0; border-radius: 8px; background: none; color: var(--faint); cursor: pointer; opacity: 0; transition: opacity .15s ease, background .15s ease, color .15s ease; }
+.pts__it:hover .pts__del, .pts__in:focus + .pts__del, .pts__del:focus-visible { opacity: 1; }
+.pts__del:hover, .pts__del:focus-visible { background: var(--ox-soft); color: var(--ox); outline: none; }
+@media (hover: none) { .pts__del { opacity: 1; } }
+.pts__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-top: 2px; }
+.pts__add { display: inline-flex; align-items: center; gap: 6px; padding: 0; font-size: 13px; }

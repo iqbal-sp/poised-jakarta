@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/admin/assets/app.css?v=67">
+  <link rel="stylesheet" href="/admin/assets/app.css?v=76">
 </head>
 <body data-nav="jadwal" data-page="sesi">
   <div class="app">
@@ -43,16 +43,18 @@
           <form class="tray__card" id="add-form" hidden style="margin-bottom:8px" aria-labelledby="add-title">
             <div class="sheet-head"><h2 class="sheet-head__title" id="add-title">Tambah nama</h2><p class="sheet-head__sub" id="add-sub"></p></div>
             <div class="tbl__row r-add">
-              <label class="field"><span class="field__label">Nama</span><input class="input" name="name" placeholder="Nama lengkap" required maxlength="80" autocomplete="off"></label>
-              <label class="field"><span class="field__label">No. WhatsApp</span><input class="input" name="phone" placeholder="+62" maxlength="30" inputmode="tel" autocomplete="off"></label>
+              <label class="field r-add__name"><span class="field__label">Nama</span><input class="input" name="name" placeholder="Ketik nama atau no. WA member" required maxlength="80" autocomplete="off"
+                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="add-pick">
+                <ul class="mpick" id="add-pick" role="listbox" aria-label="Member yang cocok" hidden></ul></label>
+              <label class="field r-add__phone"><span class="field__label">No. WhatsApp</span><input class="input" name="phone" placeholder="+62" maxlength="30" inputmode="tel" autocomplete="off"></label>
               <p class="r-add__trial" id="add-trial" role="status" hidden></p>
               <div class="r-add__pkg" id="add-pkg" hidden>
                 <label class="field"><span class="field__label">Pakai paket</span><select class="select" name="package_id" id="add-pkg-sel"></select></label>
                 <p class="r-add__pkginfo" id="add-pkg-info"></p>
               </div>
-              <label class="field"><span class="field__label">Asal <span class="r-add__src-hint" id="add-src-hint" hidden>terisi otomatis</span></span>
+              <label class="field r-add__src"><span class="field__label">Asal <span class="r-add__src-hint" id="add-src-hint" hidden>terisi otomatis</span></span>
                 <select class="select" name="source" required><option value="" disabled selected>Pilih asal</option><option>CP</option><option>INV</option><option>Internal</option></select></label>
-              <label class="field"><span class="field__label">Status</span>
+              <label class="field r-add__status"><span class="field__label">Status</span>
                 <select class="select" name="status"><option value="ditahan">Ditahan</option><option value="lunas">Lunas</option><option value="waitlist">Waitlist</option></select></label>
               <label class="r-add__show"><input class="check" type="checkbox" name="show_name" checked>Tampilkan nama</label>
               <span class="r-add__btns"><button class="btn" type="button" id="add-cancel"><span class="wide-only">Batal</span><span class="narrow-only">Tutup</span></button><button class="btn btn--glaze" type="submit">Simpan</button></span>
@@ -98,7 +100,7 @@
   <input type="file" id="proof-input" accept="image/jpeg,image/png,image/webp" hidden>
 
   <script src="/admin/assets/icons.js?v=4"></script>
-  <script src="/admin/assets/app.js?v=19"></script>
-  <script src="/admin/assets/sesi.js?v=24"></script>
+  <script src="/admin/assets/app.js?v=20"></script>
+  <script src="/admin/assets/sesi.js?v=26"></script>
 </body>
 </html>

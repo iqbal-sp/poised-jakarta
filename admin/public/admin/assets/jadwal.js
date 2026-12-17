@@ -1,5 +1,5 @@
 // D1 Jadwal: one week — 3 stats, a calendar to jump to any week, day tabs, the sessions of the chosen day, and
-// "Rilis minggu" when the week (or part of it) is not on the schedule yet.
+// a card to prepare an empty week. Every session shows on the website as soon as it is saved (no drafts).
 Admin.start(async () => {
   const { api, toast, icon, esc, fmt, addDays, mondayOf, HARI_PENDEK, setTabs, swap, hideSoft, firstPaint, closeDialog } = Admin;
   const $ = id => document.getElementById(id);
@@ -31,44 +31,26 @@ Admin.start(async () => {
     painted = true;
   }
 
-  // ---------------- the week: empty → prepare it; draft → check, then "Rilis ke website"; on the website → live
-  const stamp = iso => { const d = new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString(); return `${fmt.short(d.slice(0, 10))} ${d.slice(11, 16)}`; };
+  // ---------------- the week: the website follows the dashboard, so there is nothing to release. Only an empty week
+  // gets a card: copy a similar week, or start from the first session. A week with sessions shows no bar.
   function renderRelease() {
-    const p = week.publish, r = week.release, bar = $('week-bar'), range = fmt.range(week.week.start, week.week.end);
-    const who = e => (e ? e.split('@')[0] : '');
-    const extra = '';
-    // 1 Siapkan → 2 Sesuaikan → 3 Rilis: where this week is
-    const steps = n => `<ol class="wk__steps" aria-label="Langkah">${['Siapkan', 'Sesuaikan per tanggal', 'Rilis ke website'].map((t, k) =>
-      `<li class="${k < n ? 'is-done' : k === n ? 'is-now' : ''}"${k === n ? ' aria-current="step"' : ''}><span>${k < n ? icon('check', 12) : k + 1}</span>${t}</li>`).join('')}</ol>`;
-    if (p.state === 'empty') {
-      bar.hidden = p.past;
-      bar.className = 'wk wk--empty';
-      const has = p.copy_from.length;
-      bar.innerHTML = `${steps(0)}
-        <div class="wk__head"><span class="wk__icon">${icon('jadwal', 20)}</span>
-          <div><h2 class="wk__title">Belum ada jadwal untuk ${esc(range)}</h2>
-          <p class="wk__lead">${has ? 'Paling cepat: salin minggu yang mirip, lalu sesuaikan per tanggal.' : 'Tambah sesinya satu per satu.'} Belum tampil di website sampai kamu rilis.</p></div></div>
-        ${has ? `<div class="wk__copy">
-          <label class="wk__label" for="copy-src">Salin dari</label>
-          <select class="select" id="copy-src">${p.copy_from.map((w, i) =>
-            `<option value="${w.start}">${i === 0 && w.start === addDays(week.week.start, -7) ? 'Minggu lalu · ' : ''}${esc(fmt.range(w.start, addDays(w.start, 6)))}</option>`).join('')}</select>
-          <div class="wk__preview" id="copy-preview"></div>
-          <div class="wk__go"><button type="button" class="btn btn--glaze" data-wk="fill-copy" id="copy-go"></button>
-            <span class="wk__or">atau</span><button type="button" class="btn btn--text" data-wk="add-first">mulai dari kosong</button></div>
-        </div>` : `<div class="wk__go"><button type="button" class="btn btn--glaze" data-wk="add-first">${icon('plus', 16)}Tambah sesi pertama</button></div>`}`;
-      if (has) { drawPreview(); $('copy-src').addEventListener('change', drawPreview); }
-      return;
-    }
-    bar.hidden = false;
-    if (p.state === 'draft') {
-      bar.className = 'wk wk--draft';
-      bar.innerHTML = `${steps(1)}<div class="wk__row"><div class="wk__text"><span class="wk__pill is-draft">Draf</span><span><b>Belum tampil di website.</b> ${p.sessions ? `${p.sessions} sesi. Cek dan ubah per tanggal, lalu rilis.` : 'Tambah sesinya, lalu rilis.'}</span></div>
-        <div class="wk__acts">${extra}<button type="button" class="btn btn--glaze" data-wk="publish"${p.sessions ? '' : ' disabled'}>Rilis ke website</button></div></div>`;
-    } else {
-      bar.className = 'wk wk--live';
-      bar.innerHTML = `<div class="wk__text"><span class="wk__pill is-live">Tampil di website</span><span>${p.published_at ? `Dirilis ${esc(stamp(p.published_at))}${p.published_by ? ` oleh ${esc(who(p.published_by))}` : ''}. ` : ''}Perubahan sesi langsung tampil.</span></div>
-        <div class="wk__acts">${p.past ? '' : `${extra}<button type="button" class="btn btn--text wk__pull" data-wk="unpublish">Tarik dari website</button>`}</div>`;
-    }
+    const p = week.publish, bar = $('week-bar'), range = fmt.range(week.week.start, week.week.end);
+    if (p.state !== 'empty') { bar.hidden = true; bar.innerHTML = ''; return; }
+    bar.hidden = p.past;
+    bar.className = 'wk wk--empty';
+    const has = p.copy_from.length;
+    bar.innerHTML = `<div class="wk__head"><span class="wk__icon">${icon('jadwal', 20)}</span>
+        <div><h2 class="wk__title">Belum ada jadwal untuk ${esc(range)}</h2>
+        <p class="wk__lead">${has ? 'Paling cepat: salin minggu yang mirip, lalu sesuaikan per tanggal.' : 'Tambah sesinya satu per satu.'} Sesi langsung tampil di website.</p></div></div>
+      ${has ? `<div class="wk__copy">
+        <label class="wk__label" for="copy-src">Salin dari</label>
+        <select class="select" id="copy-src">${p.copy_from.map((w, i) =>
+          `<option value="${w.start}">${i === 0 && w.start === addDays(week.week.start, -7) ? 'Minggu lalu · ' : ''}${esc(fmt.range(w.start, addDays(w.start, 6)))}</option>`).join('')}</select>
+        <div class="wk__preview" id="copy-preview"></div>
+        <div class="wk__go"><button type="button" class="btn btn--glaze" data-wk="fill-copy" id="copy-go"></button>
+          <span class="wk__or">atau</span><button type="button" class="btn btn--text" data-wk="add-first">mulai dari kosong</button></div>
+      </div>` : `<div class="wk__go"><button type="button" class="btn btn--glaze" data-wk="add-first">${icon('plus', 16)}Tambah sesi pertama</button></div>`}`;
+    if (has) { drawPreview(); $('copy-src').addEventListener('change', drawPreview); }
   }
 
   const scheduled = () => week.days.flatMap(d => d.sessions).filter(s => s.status === 'scheduled');
@@ -201,7 +183,7 @@ Admin.start(async () => {
     $('copy-go').textContent = `Salin ${w.sessions} sesi`;
   }
 
-  // ---------------- preparing and releasing the week
+  // ---------------- preparing an empty week
   const range = () => fmt.range(week.week.start, week.week.end);
   async function fill(from, btn) {
     const source = from === 'copy' ? $('copy-src').value : undefined;
@@ -210,7 +192,7 @@ Admin.start(async () => {
       const res = await api('/api/admin/weeks/fill', { method: 'POST', body: { start, from, source } });
       week = res; state?.fail(); render();
       toast(from === 'empty' ? `Minggu ${range()} siap diisi. Tambah sesi di tiap hari.`
-        : `${res.created} sesi disalin dari ${fmt.range(source, addDays(source, 6))} sebagai draf. Sesuaikan per tanggal, lalu rilis.`);
+        : `${res.created} sesi disalin dari ${fmt.range(source, addDays(source, 6))} dan langsung tampil di website. Sesuaikan per tanggal kalau perlu.`);
     } catch (err) { state?.fail(); toast(err.message, { error: true }); }
   }
   $('week-bar').addEventListener('click', async e => {
@@ -218,24 +200,6 @@ Admin.start(async () => {
     const what = b.dataset.wk;
     if (what === 'add-first') return openAddSession();
     if (what.startsWith('fill-')) return fill(what.slice(5), b);
-    if (what === 'publish') {
-      const res = await Admin.confirmAction({
-        title: `Rilis jadwal ${range()} ke website?`,
-        body: `${week.publish.sessions} sesi langsung tampil di website dan bisa dibooking lewat WhatsApp.`,
-        confirm: 'Rilis ke website', danger: false, busy: 'Merilis…', done: 'Dirilis',
-        busyText: `Sedang menampilkan jadwal ${range()} di website…`,
-        run: () => api('/api/admin/weeks/publish', { method: 'POST', body: { start, published: true } }),
-      });
-      if (res) { week = res; render(); toast(`Jadwal ${range()} tampil di website.`); }
-    } else if (what === 'unpublish') {
-      const res = await Admin.confirmAction({
-        title: `Tarik jadwal ${range()} dari website?`,
-        body: 'Minggu ini jadi draf lagi: hilang dari website, tapi semua sesi dan nama tetap tersimpan di dashboard.',
-        confirm: 'Tarik dari website', busy: 'Menarik…', done: 'Ditarik',
-        run: () => api('/api/admin/weeks/publish', { method: 'POST', body: { start, published: false } }),
-      });
-      if (res) { week = res; render(); toast(`Jadwal ${range()} ditarik dari website. Sekarang draf.`); }
-    }
   });
 
   // ---------------- Tambah sesi (one date)
@@ -262,11 +226,10 @@ Admin.start(async () => {
     $('sess-error').hidden = true;
     sessDlg.showModal();
   }
-  // the line under the title follows the date: which week, and whether it shows on the website yet
+  // the line under the title follows the date
   function subLine() {
     const d = sf.date.value; if (!d) { $('sess-sub').textContent = ''; return; }
-    const inWeek = d >= week.week.start && d <= week.week.end;
-    $('sess-sub').textContent = `${fmt.long(d)} · ${inWeek ? (week.publish.state === 'published' ? 'langsung tampil di website' : 'draf, belum tampil di website') : 'minggu lain — masuk draf kalau minggunya belum dirilis'}`;
+    $('sess-sub').textContent = `${fmt.long(d)} · langsung tampil di website`;
   }
   sf.date.addEventListener('change', subLine);
   // a class fills in its name, category, kuota and (first) teacher; all can still be changed
@@ -291,12 +254,11 @@ Admin.start(async () => {
       const name = sf.title.value.trim() || sf.class_id.selectedOptions[0].text;
       // the week of that date is shown (it may be another week than the one on screen)
       setTimeout(() => { closeDialog(sessDlg); week = res; start = week.week.start; day = sessDate; render();
-        toast(`${name} ${fmt.dayLong(sessDate)} ${sf.start.value} ditambahkan${week.publish.state === 'published' ? ' dan tampil di website' : ' (draf)'}.`); }, 450);
+        toast(`${name} ${fmt.dayLong(sessDate)} ${sf.start.value} ditambahkan dan tampil di website.`); }, 450);
     } catch (err) { state.fail(); $('sess-error').textContent = err.message; $('sess-error').hidden = false; }
   });
   $('list').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) { e.preventDefault(); openAddSession(b.dataset.add); } });
 
-  const published = () => week.publish.state === 'published';
   // remove a session from the list: delete it if nobody is written down, otherwise cancel it (names stay on record,
   // package credits come back on their own, the website drops it)
   $('list').addEventListener('click', async e => {
@@ -309,7 +271,7 @@ Admin.start(async () => {
     if (!s.names) {
       res = await Admin.confirmAction({
         title: `Hapus ${s.title}?`, danger: true,
-        body: `${when}. Belum ada nama di sesi ini, jadi sesinya dihapus dari jadwal${published() ? ' dan website' : ''}.`,
+        body: `${when}. Belum ada nama di sesi ini, jadi sesinya dihapus dari jadwal dan website.`,
         confirm: 'Hapus sesi', busy: 'Menghapus…', done: 'Terhapus',
         busyText: `Sedang menghapus ${s.title} ${s.start}…`,
         run: () => api(`/api/admin/sessions/${s.id}`, { method: 'DELETE' }),
@@ -322,7 +284,7 @@ Admin.start(async () => {
     const who = [s.filled ? `${s.filled} peserta` : '', s.waitlist ? `${s.waitlist} waitlist` : ''].filter(Boolean).join(' dan ');
     res = await Admin.confirmAction({
       title: `Batalkan ${s.title}?`, danger: true,
-      body: `${when}. Sesi ini sudah ada namanya, jadi tidak dihapus tapi ditandai Dibatalkan${published() ? ' dan hilang dari website' : ''}. Catatan nama tetap tersimpan.`
+      body: `${when}. Sesi ini sudah ada namanya, jadi tidak dihapus tapi ditandai Dibatalkan dan hilang dari website. Catatan nama tetap tersimpan.`
         + (s.on_package ? ` Kredit paket ${s.on_package} peserta otomatis kembali.` : '')
         + (who ? ` Jangan lupa kabari ${who} lewat WhatsApp.` : ''),
       confirm: 'Batalkan sesi', busy: 'Membatalkan…', done: 'Dibatalkan',
@@ -365,7 +327,7 @@ Admin.start(async () => {
       <span>${fmt.month(calMonth)}</span><button class="cal__nav" type="button" data-m="1" aria-label="Bulan berikutnya">${icon('chevron-right', 16)}</button></div>
       <div class="cal__grid">${wd.map(w => `<span class="cal__wd">${w}</span>`).join('')}${cells.join('')}</div>
       <div class="cal__foot"><button class="btn--text btn" type="button" data-today style="color:var(--ox)">Hari ini</button>
-      <span class="cal__legend"><i class="cal__dot"></i>Ada sesi yang sudah dirilis</span></div>`;
+      <span class="cal__legend"><i class="cal__dot"></i>Ada sesi</span></div>`;
   }
   $('open-cal').addEventListener('click', () => (cal.hidden ? openCal() : closeCal()));
   cal.addEventListener('click', async e => {

@@ -232,8 +232,10 @@
             <label class="field"><span class="field__label">Harga</span><input class="input input--lg" data-pk="price" maxlength="20" value="${esc(c.price)}" placeholder="1.325.000">
               <span class="ct-hint">Angka saja, tampil sebagai IDR. Atau teks, mis. 10% off.</span></label>
             <label class="field"><span class="field__label">Masa berlaku</span><input class="input input--lg" data-pk="valid" maxlength="50" value="${esc(c.valid)}" placeholder="Valid for 5 weeks"></label>
-            <label class="field pk-wide"><span class="field__label">Isi paket</span><textarea class="input input--area" data-pk="items" rows="3" placeholder="Satu baris per poin">${esc(c.items.join('\n'))}</textarea>
-              <span class="ct-hint">Satu baris per poin, maks ${fields[key].maxItems} baris.</span></label>
+            <div class="field pk-wide"><span class="field__label" id="pts-${i}">Isi paket</span>
+              <ul class="pts" data-pts aria-labelledby="pts-${i}">${(c.items.length ? c.items : ['']).map(ptHTML).join('')}</ul>
+              <span class="pts__foot"><button type="button" class="btn btn--text pts__add" data-pk="pt-add"${c.items.length >= fields[key].maxItems ? ' disabled' : ''}>${icon('plus', 14)}Tambah poin</button>
+              <span class="ct-hint">Tekan Enter untuk poin baru. Maks ${fields[key].maxItems} poin.</span></span></div>
             ${pkTab === 'regular' || pkTab === 'express' ? `<div class="pk-wide pk__count">
               <label class="field"><span class="field__label">Jumlah sesi</span><input class="input input--lg" type="number" inputmode="numeric" min="0" max="100" data-pk="credits" value="${c.credits || ''}" placeholder="5"></label>
               <label class="field"><span class="field__label">Berlaku (hari)</span><input class="input input--lg" type="number" inputmode="numeric" min="0" max="365" data-pk="days" value="${c.days || ''}" placeholder="35"></label>
@@ -250,7 +252,7 @@
           </div>
         </div>` : ''}
       </div>`;
-    }).join('') + (items.length >= max ? `<p class="pk__max">Maksimal ${max} paket per kategori, sesuai tempat tiket di website. Butuh lebih? Tambah kategori baru di tab “+ Kategori”.</p>` : '');
+    }).join('') + (items.length >= max ? `<p class="pk__max">Maksimal ${max} paket per kategori, sesuai tempat tiket di website. Butuh lebih? Tambah kategori baru lewat tab “+ Kategori”.</p>` : '');
   }
 
   function pkBodyHTML(key) {
@@ -307,8 +309,8 @@
     const s = sections.find(x => x.id === id) || sections[0];
     if (s.id !== active) { openFaq = -1; openPk = -1; }
     active = s.id;
-    swap(editor, editorHTML(s), { animate });
-    drawPkTabs();
+    // the Pricing category tabs are drawn into the new content, so only once it is in place
+    swap(editor, editorHTML(s), { animate, done: () => { drawPkTabs(); refresh(); } });
     siteLink.href = SITE + (s.path || `/${s.anchor || ''}`);
     history.replaceState(null, '', `#${s.id}`);
     refresh();
@@ -331,6 +333,58 @@
 
   // ---------------- Pricing list
   const pkTray = () => editor.querySelector('[data-pk-tray]');
+  // Isi paket: one point per field, as they read on the ticket. Enter starts a new point (splitting the text at the
+  // caret), Backspace in an empty point removes it, the × removes one too; at most maxItems points.
+  const ptHTML = v => `<li class="pts__it"><span class="pts__dot" aria-hidden="true"></span><input class="input pts__in" data-pk="pt" maxlength="60" value="${esc(v)}" placeholder="Tulis satu poin" aria-label="Poin isi paket"><button type="button" class="pts__del" data-pk="pt-del" aria-label="Hapus poin">${icon('close', 14)}</button></li>`;
+  function syncPts(ul) {
+    const key = pkTray().dataset.pkTray, c = ptab(key).items[Number(ul.closest('.pk').dataset.i)];
+    c.items = [...ul.querySelectorAll('.pts__in')].map(x => x.value);
+    const add = ul.closest('.field').querySelector('[data-pk="pt-add"]');
+    if (add) add.disabled = c.items.length >= fields[key].maxItems;
+    drawPkTabs(); refresh();
+  }
+  function addPt(ul, after, text = '') {
+    const max = fields[pkTray().dataset.pkTray].maxItems;
+    if (ul.querySelectorAll('.pts__it').length >= max) { toast(`Maksimal ${max} poin per paket.`); return null; }
+    const t = document.createElement('template'); t.innerHTML = ptHTML(text);
+    const li = t.content.firstElementChild;
+    after ? after.after(li) : ul.append(li);
+    const inp = li.querySelector('.pts__in'); inp.focus(); inp.setSelectionRange(0, 0);
+    syncPts(ul); return inp;
+  }
+  function removePt(li) {
+    const ul = li.closest('[data-pts]'), items = [...ul.querySelectorAll('.pts__it')];
+    if (items.length === 1) { const inp = li.querySelector('.pts__in'); inp.value = ''; inp.focus(); syncPts(ul); return; }
+    const prev = items[items.indexOf(li) - 1] || items[items.indexOf(li) + 1];
+    li.remove();
+    const inp = prev.querySelector('.pts__in'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+    syncPts(ul);
+  }
+  editor.addEventListener('keydown', e => {
+    const inp = e.target.closest?.('.pts__in'); if (!inp || e.isComposing) return;
+    const li = inp.closest('.pts__it'), ul = inp.closest('[data-pts]');
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const at = inp.selectionStart ?? inp.value.length, rest = inp.value.slice(at);
+      if (ul.querySelectorAll('.pts__it').length >= fields[pkTray().dataset.pkTray].maxItems) { toast(`Maksimal ${fields[pkTray().dataset.pkTray].maxItems} poin per paket.`); return; }
+      inp.value = inp.value.slice(0, at);
+      addPt(ul, li, rest);
+    } else if (e.key === 'Backspace' && !inp.value && ul.querySelectorAll('.pts__it').length > 1) {
+      e.preventDefault(); removePt(li);
+    }
+  });
+  // a new Pricing category: a name, a note, one ticket to fill in (copied from the shown one's look)
+  function addCategory() {
+    const key = pkTray().dataset.pkTray;
+    if (cur[key].tabs.length >= MAX_TABS) return;
+    const taken = new Set(cur[key].tabs.map(t => t.id)), from = ptab(key).items[0];
+    const id = slugId('kategori baru', taken);
+    cur[key].tabs.push({ id, label: 'Kategori baru', note: '', items: [{ kind: '', name: '', price: '', valid: '', items: from ? [...from.items] : [], cta: '', msg: '', credits: 0, days: 0 }] });
+    pkTab = id; openPk = 0;
+    redrawPk(null, { body: true, anim: true });
+    const inp = pkTray().querySelector('[data-pk="label"]'); inp?.focus(); inp?.select();
+    toast('Kategori baru ditambahkan. Isi namanya dan paket pertamanya, lalu Simpan.');
+  }
   function drawPkTabs() {
     const tray = pkTray(); if (!tray) return;
     const key = tray.dataset.pkTray;
@@ -411,7 +465,8 @@
       else if (pf === 'label') t.label = el.value;
       else {
         const c = t.items[Number(el.closest('.pk').dataset.i)];
-        c[pf] = pf === 'items' ? el.value.split('\n') : pf === 'credits' || pf === 'days' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
+        if (pf === 'pt') { syncPts(el.closest('[data-pts]')); return; }
+        c[pf] = pf === 'credits' || pf === 'days' ? (el.value === '' ? 0 : Number(el.value)) : el.value;
         const row = el.closest('.pk');
         if (pf === 'name') row.querySelector('.fq__q').innerHTML = el.value ? esc(el.value) : '<em>Paket baru</em>';
         if (pf === 'price') row.querySelector('.pk__price').textContent = priceOf(c);
@@ -474,25 +529,17 @@
 
     const tab = e.target.closest('.pk-tabs .tab');
     if (tab) {
-      if (tab.dataset.key === '__add') {
-        // a new category: a name, a note, one ticket to fill in (copied from the shown one's look)
-        const key = pkTray().dataset.pkTray, taken = new Set(cur[key].tabs.map(t => t.id)), from = ptab(key).items[0];
-        const id = slugId('kategori baru', taken);
-        cur[key].tabs.push({ id, label: 'Kategori baru', note: '', items: [{ kind: '', name: '', price: '', valid: '', items: from ? [...from.items] : [], cta: '', msg: '', credits: 0, days: 0 }] });
-        pkTab = id; openPk = 0;
-        redrawPk(null, { body: true, anim: true });
-        const inp = pkTray().querySelector('[data-pk="label"]'); inp?.focus(); inp?.select();
-        toast('Kategori baru ditambahkan. Isi namanya dan paket pertamanya, lalu Simpan.');
-        return;
-      }
+      if (tab.dataset.key === '__add') { addCategory(); return; }
       if (tab.dataset.key !== pkTab) { pkTab = tab.dataset.key; openPk = -1; redrawPk(null, { body: true }); }
       return;
     }
-
     const pkRow = e.target.closest('.pk .fq__row');
     if (pkRow) { const i = Number(pkRow.closest('.pk').dataset.i); openPk = openPk === i ? -1 : i; redrawPk(openPk === i ? 'name' : null, { anim: true }); return; }
 
     const pa = e.target.closest('[data-pk]')?.dataset.pk;
+    if (pa === 'pt-add') { const ul = e.target.closest('.field').querySelector('[data-pts]'); const items = ul.querySelectorAll('.pts__it'); const last = items[items.length - 1];
+      if (last && !last.querySelector('.pts__in').value) { last.querySelector('.pts__in').focus(); return; } addPt(ul, last); return; }
+    if (pa === 'pt-del') { removePt(e.target.closest('.pts__it')); return; }
     if (pa === 'add') {
       const items = ptab(pkTray().dataset.pkTray).items, last = items[items.length - 1];
       items.push({ kind: last ? last.kind : '', name: '', price: '', valid: '', items: last ? [...last.items] : [], cta: '', msg: '', credits: 0, days: 0 });
