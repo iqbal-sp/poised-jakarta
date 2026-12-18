@@ -753,6 +753,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .policy-link{display:inline-block;padding:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-thickness:1px;
   text-underline-offset:3px;transition:opacity .3s ease}
 .policy-link:hover{opacity:.7}
+/* the new-member registration form (Google Form): schedule note + FAQ */
+.reg-link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;transition:opacity .2s}
+.reg-link:hover{opacity:.7}
 
 /* sunlight through the palms (baked from leaf-shadow.png): leaf-light.png = a warm #FFB197 patch with the palms cut out,
    under the tickets; leaf-shade.png = the same palms as an espresso shadow, over the tickets. Plain alpha: no blend

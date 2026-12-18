@@ -130,7 +130,7 @@ INSERT INTO settings (key, value) VALUES ('whatsapp', '"628138854545"');
 INSERT INTO settings (key, value) VALUES ('instagram', '"poisedjakarta"');
 INSERT INTO settings (key, value) VALUES ('email', '""');
 INSERT INTO settings (key, value) VALUES ('address', '"Treasury Office Tower, 1B\nJl. Jend. Sudirman Kav. 52-53, Lot 28 District 8\nSenayan, Jakarta Selatan 12190"');
-INSERT INTO settings (key, value) VALUES ('opening_hours', '"TBD"');
+INSERT INTO settings (key, value) VALUES ('opening_hours', '"check WhatsApp for updates"');
 INSERT INTO settings (key, value) VALUES ('maps_url', '"https://maps.app.goo.gl/wKiFP6XiaYQsVHo19"');
 INSERT INTO settings (key, value) VALUES ('announcement', '{"on":false,"text":""}');
 INSERT INTO settings (key, value) VALUES ('admin_emails', '["admin1@poisedjakarta.com","admin2@poisedjakarta.com"]');

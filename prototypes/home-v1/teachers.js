@@ -327,9 +327,7 @@
     // (no scroll weight here: the dwell below is what holds the reader — weight + dwell + pin felt sluggish)
 
     // ---- hand-off to Studio ----
-    // 1. dwell: Teachers settles full-screen and stays there. The reader can scroll into it, but the page eases to
-    //    a stop at a soft wall until they have been with the teachers for DWELL seconds (scrolling back up is
-    //    always free). Then the wall is gone and the rest is driven by the scroll.
+    // 1. Teachers pins full-screen for a short still part, then the scroll drives the rest.
     // 2. hand-off (scrubbed): the camera pushes in toward the crown star, the heading lifts away, Teachers dims, and
     //    Studio rises from below inside a dome — a circle that shares the orbit's curve, arched at first and
     //    flattening as it grows until it covers the screen — with a soft glowing ring riding its edge.
@@ -337,7 +335,6 @@
     const stage = $('.ch5__stage'), head = $('.ch5__head'), dim = $('[data-ch5-dim]');
     const LENIS = typeof lenis !== 'undefined' ? lenis : null;      // main.js
     if (studio && stage) {
-      const DWELL = 2;                    // seconds with the teachers before the hand-off can start
       const HOLD = .35, HAND = 1;         // pinned scroll, in screens: still → hand-off
       const hasCE = typeof CustomEase !== 'undefined';
       if (hasCE) gsap.registerPlugin(CustomEase);
@@ -373,51 +370,15 @@
         .to(head, { yPercent: -18, autoAlpha: 0, ease: LIFT, duration: HAND * .55 }, HOLD)
         .to(dim, { opacity: .35, ease: 'power1.in' }, HOLD);
       const handP = p => gsap.utils.clamp(0, 1, (p * T - HOLD) / HAND);
-      let pin = null, since = 0, open = false, easing = false;
-      const wall = () => (pin ? pin.start : 0) + HOLD * innerHeight * .4;   // a little way into the still part
-      const ready = () => open || (since && performance.now() - since >= DWELL * 1000 && (open = true));
-      pin = ScrollTrigger.create({
+      ScrollTrigger.create({
         trigger: sec, pin: true, start: 'top top', end: () => `+=${T * innerHeight}`,
         scrub: LENIS ? true : 1, animation: camera, invalidateOnRefresh: true,   // Lenis already smooths the scroll: no second lag on top
-        onUpdate: self => { handoff(handP(self.progress)); guard(); },
-        onRefresh: self => { sizeDome(); handoff(handP(self.progress)); if (pin && !since && self.scroll() > wall() + 2) open = true; },   // (re)loaded further down
+        onUpdate: self => handoff(handP(self.progress)),
+        onRefresh: self => { sizeDome(); handoff(handP(self.progress)); },
         onLeave: () => handoff(1), onLeaveBack: () => handoff(0),
       });
 
-      // ---- the dwell ----
-      ScrollTrigger.create({
-        trigger: sec, start: 'top 15%',                                // the teachers fill the screen: start the clock
-        onEnter: () => { if (!since) since = performance.now(); },
-      });
-      ScrollTrigger.create({
-        trigger: sec, start: 'top bottom',                             // left back up past Teachers: next visit dwells again
-        onLeaveBack: () => { since = 0; open = false; },
-      });
-      if (LENIS) {
-        // wheel / trackpad: let the scroll glide up to the wall and settle there (never past it) until it opens
-        // (chains with the pause on Classes, which classes.js set up first)
-        const prevVS = LENIS.options.virtualScroll;
-        LENIS.options.virtualScroll = data => {
-          if (data.deltaY > 0 && !ready()) {
-            const room = wall() - LENIS.targetScroll;
-            if (room > .5) data.deltaY = Math.min(data.deltaY, room);
-            else { if (data.event.cancelable) data.event.preventDefault(); return false; }
-          }
-          return prevVS ? prevVS(data) : true;
-        };
-      }
-      // jumping by the menu / an anchor isn't browsing past the teachers: let it through
-      document.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) open = true; }, true);
-      // keyboard / scrollbar drags skip the wheel path: ease them back to the wall
-      function guard() {
-        if (!pin || easing || ready()) return;
-        const y = LENIS ? LENIS.scroll : scrollY;
-        if (y <= wall() + 2) return;
-        if (y >= pin.end - 2) { open = true; return; }                 // jumped well past Teachers (End key, scrollbar): don't drag them back
-        easing = true;
-        const done = () => { easing = false; };
-        LENIS ? LENIS.scrollTo(wall(), { duration: .8, onComplete: done, force: true }) : (scrollTo({ top: wall(), behavior: 'smooth' }), setTimeout(done, 800));
-      }
+      // (no dwell any more: the soft wall that held the page for 2 s made the scroll feel stuck)
     }
     // the section simply scrolls in after Classes (no overlap); its content plays in once most of it is up
     ScrollTrigger.create({

@@ -79,7 +79,7 @@ const settings = {
   instagram: 'poisedjakarta',
   email: '',
   address: 'Treasury Office Tower, 1B\nJl. Jend. Sudirman Kav. 52-53, Lot 28 District 8\nSenayan, Jakarta Selatan 12190',   // as the footer prints it
-  opening_hours: 'TBD',
+  opening_hours: 'check WhatsApp for updates',
   maps_url: 'https://maps.app.goo.gl/wKiFP6XiaYQsVHo19',
   announcement: { on: false, text: '' },
   // DUMMY until the owner gives the real addresses: replace them in Pengaturan › Admin (and in the Access policy)

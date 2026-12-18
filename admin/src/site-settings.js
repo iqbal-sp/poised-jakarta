@@ -16,7 +16,7 @@ export const SETTINGS = [
   { key: 'instagram', group: 'kontak', label: 'Instagram', type: 'handle', def: SITE_IG },
   { key: 'email', group: 'kontak', label: 'Email', hint: 'Tampil di footer. Kosongkan jika tidak dipakai.', type: 'email', def: '' },
   { key: 'address', group: 'lokasi', label: 'Alamat', hint: 'Satu baris di sini = satu baris di footer.', type: 'textarea', def: SITE_ADDRESS, max: 200 },
-  { key: 'opening_hours', group: 'lokasi', label: 'Jam buka', hint: 'Tampil sebagai “Opening hours — …”.', type: 'text', def: 'TBD', max: 80 },
+  { key: 'opening_hours', group: 'lokasi', label: 'Jam buka', hint: 'Tampil sebagai “Opening hours — …”.', type: 'text', def: 'check WhatsApp for updates', max: 80 },
   { key: 'maps_url', group: 'lokasi', label: 'Link Google Maps', hint: 'Tombol “Open in Maps” membuka link ini.', type: 'url', def: SITE_MAPS },
   { key: 'logo', group: 'tampilan', label: 'Logo', hint: 'Website menulis namanya dengan huruf Svetze, belum dari file logo.', type: 'logo' },
   { key: 'announcement', group: 'tampilan', label: 'Pengumuman', hint: 'Baris tipis di atas semua halaman.', type: 'announcement', def: { on: false, text: '' } },

@@ -23,7 +23,7 @@ export function pageOf(pathname) {
 }
 
 const FAQ = [
-  ['How do I book a class?', 'Check which sessions still have spots on our schedule, then tap “Book via WhatsApp” — your message is prefilled with the class, date and time. Your spot is confirmed once payment is received.'],
+  ['How do I book a class?', 'Check which sessions still have spots on our schedule, then tap “Book via WhatsApp” — your message is prefilled with the class, date and time. Your spot is confirmed once payment is received.\n\nNew to Poised? Please fill in our registration form first.'],
   ['When is my spot confirmed?', 'A booking is only confirmed once successfully completed through our booking system via WhatsApp — your spot is confirmed once payment is received. Class bookings are confirmed on a first-come, first-served basis and are subject to availability.'],
   ['What happens when a class is full?', 'Join the waiting list via WhatsApp and we’ll let you know.'],
   ['Do I need grip socks?', 'Yes for Pilates — grip socks are required in all Poised Pilates classes.'],
@@ -432,7 +432,10 @@ export const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ---- the site Worker: swap the saved values into a page as it streams out
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const paras = a => a.split(/\n\s*\n/).map(p => `<p>${esc(p.replace(/\s*\n\s*/g, ' '))}</p>`).join('');
+// the new-member registration form (Google Form): the words "registration form" in an FAQ answer link to it
+export const REG_FORM = 'https://forms.gle/7Jee6quN4zXheSEr9';
+const regLink = h => h.replace(/registration form/i, m => `<a class="reg-link" href="${REG_FORM}" target="_blank" rel="noopener">${m}</a>`);
+const paras = a => a.split(/\n\s*\n/).map(p => `<p>${regLink(esc(p.replace(/\s*\n\s*/g, ' ')))}</p>`).join('');
 const no = i => String(i + 1).padStart(2, '0');
 
 function faqDesktop(items) {

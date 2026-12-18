@@ -7,7 +7,7 @@ import { SECTIONS, FIELDS, PAGE_FILES, pageOf, cleanValue, rulesFor } from '../s
 
 const SITE = new URL('../../prototypes/home-v1/', import.meta.url);
 const text = file => readFileSync(new URL(file, SITE), 'utf8')
-  .replace(/<span class="nb">([^<]*)<\/span>/g, '$1').replace(/<br>/g, ' ').replace(/&amp;/g, '&');
+  .replace(/<span class="nb">([^<]*)<\/span>/g, '$1').replace(/<a class="reg-link"[^>]*>([^<]*)<\/a>/g, '$1').replace(/<br>/g, ' ').replace(/&amp;/g, '&');
 
 test('every default is on the pages it is used on', () => {
   for (const s of SECTIONS) for (const [page, , , keys] of s.targets) {
@@ -21,7 +21,7 @@ test('every default is on the pages it is used on', () => {
         continue;
       }
       const parts = FIELDS[k].type === 'gallery' ? def.flatMap(p => [p.src.replace(/^\//, ''), p.link, p.cap, p.alt].filter(Boolean))
-        : Array.isArray(def) ? def.flatMap(it => [it.q, it.a]) : [def.replace(/^\//, '')];
+        : Array.isArray(def) ? def.flatMap(it => [it.q, ...it.a.split(/\n\s*\n/)]) : [def.replace(/^\//, '')];
       for (const p of parts) assert.ok(html.includes(p), `${k} → "${p.slice(0, 50)}" not found in ${PAGE_FILES[page]}`);
     }
   }
@@ -115,7 +115,7 @@ test('settings are cleaned and the site defaults are on the pages', async () => 
   const home = text('index.html'), contact = text('contact.html');
   assert.ok(home.includes(`wa.me/${SITE_WA}`) && home.includes(`instagram.com/${SITE_IG}/`) && home.includes(SITE_MAPS));
   assert.ok(home.includes(SETTING.address.def.split('\n').join(' ')), 'footer address');
-  assert.ok(contact.includes(waDisplay(SITE_WA)) && home.includes('Opening hours — TBD'));
+  assert.ok(contact.includes(waDisplay(SITE_WA)) && home.includes('Opening hours — check WhatsApp for updates'));
 });
 
 test('paket: what is left, until when, and what it can pay for', async () => {
